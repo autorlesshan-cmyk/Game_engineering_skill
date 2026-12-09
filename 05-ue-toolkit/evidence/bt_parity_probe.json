@@ -10,7 +10,6 @@
     "BTTask_HasTarget": true,
     "BTTask_Log": true,
     "BTTask_CastBestSkill": true,
-    "UTSkillCooldownSubsystem": false,
     "RuntimeTestRunnerParity": true
   },
   "enum_names": [
@@ -51,27 +50,45 @@
     "static_enum",
     "value"
   ],
-  "guard": {
-    "node_name": "守卫（条件失效则中断）",
-    "flow_abort_mode": "<BTFlowAbortMode.SELF: 2>",
-    "condition_type": "<UTGuardConditionType.BLACKBOARD_KEY: 0>"
-  },
-  "cast_best": {
-    "skill_ids": "[\"skill_a\", \"skill_b\"]",
-    "skill_cooldowns": "[6.000000, 5.000000]"
-  },
-  "set_bb_defaults": {
-    "value_type": "<UTBlackboardValueType.FLOAT: 0>",
-    "key": "TargetActor"
-  },
-  "set_bb_after_enum": "<UTBlackboardValueType.INT: 1>",
   "reactive_selector": {
     "node_name": "响应式选择（每帧重评）",
+    "props": {
+      "enable_preemption": "True",
+      "log_preemption": "True"
+    },
     "services": [
       "BTService_ReactiveSelectorDriver"
     ]
   },
   "invert": {
-    "node_name": "反转（单子节点）"
+    "node_name": "反转（单子节点）",
+    "props": {
+      "invert_result": "True",
+      "log_result": "True"
+    }
+  },
+  "guard": {
+    "node_name": "守卫（条件失效则中断）",
+    "props": {
+      "flow_abort_mode": "<BTFlowAbortMode.SELF: 2>",
+      "condition_type": "<UTGuardConditionType.BLACKBOARD_KEY: 0>",
+      "key": "bPanic",
+      "value_type": "<UTBlackboardValueType.BOOL: 2>"
+    }
+  },
+  "driver": {
+    "node_name": "响应式选择驱动",
+    "props": {
+      "enabled": "True",
+      "interval": "0.0"
+    }
+  },
+  "cast_best": {
+    "skill_ids": "[\"skill_a\", \"skill_b\"]",
+    "skill_cooldowns": "[6.000000, 5.000000]"
+  },
+  "set_blackboard": {
+    "value_type": "<UTBlackboardValueType.INT: 1>",
+    "key": "TargetActor"
   }
 }

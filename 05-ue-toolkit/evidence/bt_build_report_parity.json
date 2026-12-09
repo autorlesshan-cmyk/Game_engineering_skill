@@ -211,7 +211,7 @@
           "type": "Guard",
           "ue": "BTDecorator_Guard",
           "props": {
-            "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+            "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
             "key": "bPanic",
             "target_key": "TargetActor",
             "expected_int": "0",
@@ -263,7 +263,7 @@
     {
       "node": "SelectTarget",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "target_key": "TargetActor",
         "radius": "1500.0"
       }
@@ -271,14 +271,14 @@
     {
       "node": "IsTargetValid",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "target_key": "TargetActor"
       }
     },
     {
       "node": "HasTarget",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "target_key": "TargetActor"
       }
     },
@@ -366,7 +366,7 @@
     {
       "node": "CastBestSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "default_cooldown": "4.0",
         "duration": "0.4000000059604645",
         "hit_radius": "200.0",
@@ -378,7 +378,7 @@
     {
       "node": "CastSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "skill_id": "melee_01",
         "duration": "1.2000000476837158",
         "cooldown": "3.0",
@@ -389,7 +389,7 @@
     {
       "node": "HitBox",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x59cc3708c00) Class 'Class'>",
         "radius": "200.0",
         "forward_offset": "100.0",
         "damage": "25.0"
@@ -435,7 +435,7 @@
     {
       "depth": 0,
       "class": "BTComposite_ReactiveSelector",
-      "name": "BTComposite_ReactiveSelector_0",
+      "name": "BTComposite_ReactiveSelector_1",
       "decorators": [],
       "services": [
         "BTService_ReactiveSelectorDriver"
@@ -444,7 +444,7 @@
     {
       "depth": 1,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_0",
+      "name": "BTComposite_Sequence_4",
       "decorators": [
         {
           "class": "BTDecorator_Guard"
@@ -454,37 +454,37 @@
     {
       "depth": 2,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_0",
+      "name": "BTTask_Log_2",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Invert",
-      "name": "BTComposite_Invert_0",
+      "name": "BTComposite_Invert_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_0",
+      "name": "BTTask_CheckBlackboard_2",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_0",
+      "name": "BTTask_Wait_3",
       "decorators": []
     },
     {
       "depth": 1,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_0",
+      "name": "BTComposite_Selector_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_1",
+      "name": "BTComposite_Sequence_5",
       "decorators": [
         {
           "class": "BTDecorator_Guard"
@@ -494,133 +494,133 @@
     {
       "depth": 3,
       "class": "BTTask_SelectTarget",
-      "name": "BTTask_SelectTarget_0",
+      "name": "BTTask_SelectTarget_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_IsTargetValid",
-      "name": "BTTask_IsTargetValid_0",
+      "name": "BTTask_IsTargetValid_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_HasTarget",
-      "name": "BTTask_HasTarget_0",
+      "name": "BTTask_HasTarget_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_LockTarget",
-      "name": "BTTask_LockTarget_0",
+      "name": "BTTask_LockTarget_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_0",
+      "name": "BTTask_SetBlackboard_4",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_1",
+      "name": "BTTask_SetBlackboard_5",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_2",
+      "name": "BTTask_SetBlackboard_6",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_3",
+      "name": "BTTask_SetBlackboard_7",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_AddBlackboard",
-      "name": "BTTask_AddBlackboard_0",
+      "name": "BTTask_AddBlackboard_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_1",
+      "name": "BTTask_CheckBlackboard_3",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_MoveToTarget",
-      "name": "BTTask_MoveToTarget_0",
+      "name": "BTTask_MoveToTarget_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CastBestSkill",
-      "name": "BTTask_CastBestSkill_0",
+      "name": "BTTask_CastBestSkill_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CastSkill",
-      "name": "BTTask_CastSkill_0",
+      "name": "BTTask_CastSkill_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_HitBox",
-      "name": "BTTask_HitBox_0",
+      "name": "BTTask_HitBox_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_EnterStun",
-      "name": "BTTask_EnterStun_0",
+      "name": "BTTask_EnterStun_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_ReturnToSpawn",
-      "name": "BTTask_ReturnToSpawn_0",
+      "name": "BTTask_ReturnToSpawn_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Die",
-      "name": "BTTask_Die_0",
+      "name": "BTTask_Die_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_SimpleParallel",
-      "name": "BTComposite_SimpleParallel_0",
+      "name": "BTComposite_SimpleParallel_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_1",
+      "name": "BTTask_Wait_4",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_2",
+      "name": "BTComposite_Sequence_6",
       "decorators": []
     },
     {
       "depth": 4,
       "class": "BTTask_Patrol",
-      "name": "BTTask_Patrol_0",
+      "name": "BTTask_Patrol_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_3",
+      "name": "BTComposite_Sequence_7",
       "decorators": [
         {
           "class": "BTDecorator_Loop",
@@ -631,13 +631,13 @@
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_1",
+      "name": "BTTask_Log_3",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_2",
+      "name": "BTTask_Wait_5",
       "decorators": []
     }
   ],

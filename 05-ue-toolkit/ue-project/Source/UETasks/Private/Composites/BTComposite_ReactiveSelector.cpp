@@ -87,6 +87,11 @@ void UBTComposite_ReactiveSelector::CleanupMemory(UBehaviorTreeComponent& OwnerC
 
 bool UBTComposite_ReactiveSelector::TryPreempt(UBehaviorTreeComponent& OwnerComp)
 {
+    if (!bEnablePreemption)
+    {
+        return false;
+    }
+
     if (Children.Num() < 2)
     {
         return false;
@@ -131,9 +136,12 @@ bool UBTComposite_ReactiveSelector::TryPreempt(UBehaviorTreeComponent& OwnerComp
         Memory->LastPreemptFrame = static_cast<uint64>(GFrameCounter);
         Memory->LastPreemptChild = ChildIdx;
 
-        UE_LOG(LogTemp, Log,
-            TEXT("[BT] ReactiveSelector preempt activeChild=%d preemptChild=%d depth=%d result=abort-old-branch"),
-            ActiveChild, ChildIdx, static_cast<int32>(GetTreeDepth()));
+        if (bLogPreemption)
+        {
+            UE_LOG(LogTemp, Log,
+                TEXT("[BT] ReactiveSelector preempt activeChild=%d preemptChild=%d depth=%d result=abort-old-branch"),
+                ActiveChild, ChildIdx, static_cast<int32>(GetTreeDepth()));
+        }
 
         // Aborted + 子节点下标 = “切到更高优先级分支”：中断当前任务、从该分支重新开始搜索。
         OwnerComp.RequestExecution(this, InstanceIdx, this, ChildIdx, EBTNodeResult::Aborted);

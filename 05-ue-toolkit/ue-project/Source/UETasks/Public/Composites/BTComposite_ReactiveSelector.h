@@ -50,6 +50,14 @@ public:
     /** 由驱动服务每帧调用：更高优先级分支可用时抢占当前低优先级分支。返回是否发起了抢占。 */
     bool TryPreempt(UBehaviorTreeComponent& OwnerComp);
 
+    /** 是否启用“每帧重评 + 抢占”；关掉后行为退化为普通 Selector（调试/对照用） */
+    UPROPERTY(EditAnywhere, Category = "ReactiveSelector")
+    bool bEnablePreemption = true;
+
+    /** 抢占时是否打 [BT] 日志 */
+    UPROPERTY(EditAnywhere, Category = "ReactiveSelector")
+    bool bLogPreemption = true;
+
 #if WITH_EDITOR
     virtual bool CanAbortLowerPriority() const override;
     virtual FName GetNodeIconName() const override;

@@ -80,6 +80,7 @@ v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并�
 - 驱动：`UBTService_ReactiveSelectorDriver` 作为组合节点的 `Services` 默认子对象存在，
   `bTickIntervals=false` 每帧 tick（不是每 0.5s）。C++ 构造函数挂载，`InitializeFromAsset` 兜底，
   生成器也会回读 `services`（报告字段 `composite_services_readback`）。
+- 参数：`bEnablePreemption`（关掉后退化为普通 Selector，对照用）、`bLogPreemption`。
 - 与 Unity `ReactiveSelector` 的差异（如实）：
   - Unity 每帧会真正 tick 第一个子节点；UE 的“可用”只能是条件闸门，所以**条件要写成装饰器**
     （如 `Guard`），不能指望“子节点跑一趟才知道行不行”；
@@ -108,6 +109,7 @@ v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并�
 
 - 类：`UBTComposite_Invert`（`/Script/UETasks.BTComposite_Invert`），**单子节点**复合。
 - 行为：子节点 Succeeded ↔ Failed 互换；Running 原样；Aborted（父节点抢占）不反转。
+- 参数：`bInvertResult`（关掉后变成“透传单子节点”，对照用）、`bLogResult`。
 - 实现：反转在 `NotifyNodeDeactivation`（搜索离开本节点、结果向上冒泡之前）里做，
   所以**任务子节点和整棵子树子节点都覆盖**（子树在 UE 里是组合节点，走的是同一条结果冒泡路径）。
 - v1.4.0 曾验证“用装饰器 `BTDecorator_Inverter` 映射”不可行（引擎无此类、装饰器只做条件闸门）；
@@ -323,6 +325,7 @@ unreal.EditorAssetLibrary.save_loaded_asset(bt)
 | FName 属性 | 直接传 str 静默失败 | 传 `unreal.Name(...)`；生成报告用 `props_applied` 回读 |
 | 枚举属性 | 传字符串/int 都失败 | `getattr(unreal.<Enum>, <UPPER_SNAKE>)` |
 | 数组属性 | 某些版本要求包装 | 先传 list；失败时回退 `unreal.Array(values)`（生成器已实现） |
+| 布尔属性名 | `bEnablePreemption` 在 Python 里是 `enable_preemption`（UHT 生成 Python 属性名时去掉前导 `b`） | 用 `get/set_editor_property("enable_preemption", True)`；探针 `evidence/bt_parity_probe.json` 有回读 |
 | outer 传 None | 节点不归属/失败 | `outer=bt` |
 | 资产已存在 | `create_asset` 返回 None | 先 `load_asset`，清 `root_node`/`root_decorators` 再重建 |
 | `TickTask` 不执行 | 任务停在 InProgress 不返回 | 自定义任务构造函数必须 `INIT_TASK_NODE_NOTIFY_FLAGS()`（v1.5.0 踩到） |

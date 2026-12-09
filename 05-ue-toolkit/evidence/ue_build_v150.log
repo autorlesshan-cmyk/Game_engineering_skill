@@ -1,4 +1,4 @@
-# v1.5.0 首次编译（新增 9 个节点 / 10 个新 cpp）
+# v1.5.0 首次编译（新增 8 个节点类 / 1 个驱动服务 / 1 个子系统 / 1 个 runner）
 [1/20] Compile [Apple] BTComposite_Invert.cpp [NoUba]
 [2/20] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
 [3/20] Compile [Apple] BTTask_AddBlackboard.cpp [NoUba]
@@ -22,7 +22,15 @@
 Result: Succeeded
 Total execution time: 15.12 seconds
 
-# 修 TickTask 标志后的第二次增量编译（BTTask_CastBestSkill）
+# 修 TickTask 标志后的增量编译（BTTask_CastBestSkill）
 [1/2] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
 [2/2] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+Result: Succeeded
+
+# 复合节点/驱动服务补 UPROPERTY(EditAnywhere) 参数后的增量编译
+[1/5] Compile [Apple] BTService_ReactiveSelectorDriver.cpp [NoUba]
+[2/5] Compile [Apple] BTComposite_Invert.cpp [NoUba]
+[3/5] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
+[4/5] Compile [Apple] Module.UETasks.cpp [NoUba]
+[5/5] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
 Result: Succeeded

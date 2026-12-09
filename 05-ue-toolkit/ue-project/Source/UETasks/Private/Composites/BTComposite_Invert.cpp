@@ -24,19 +24,34 @@ void UBTComposite_Invert::NotifyNodeDeactivation(FBehaviorTreeSearchData& Search
 {
     // 搜索离开本节点、结果向上冒泡之前调用：Succeeded <-> Failed 互换。
     // Aborted（父节点抢占）表示这是流控制，不反转。
+    if (!bInvertResult || NodeResult == EBTNodeResult::Aborted)
+    {
+        if (bLogResult)
+        {
+            UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=%s -> %s (not inverted)"),
+                NodeResult == EBTNodeResult::Succeeded ? TEXT("Succeeded") :
+                NodeResult == EBTNodeResult::Failed ? TEXT("Failed") : TEXT("Aborted"),
+                NodeResult == EBTNodeResult::Succeeded ? TEXT("Succeeded") :
+                NodeResult == EBTNodeResult::Failed ? TEXT("Failed") : TEXT("Aborted"));
+        }
+        return;
+    }
+
     if (NodeResult == EBTNodeResult::Succeeded)
     {
         NodeResult = EBTNodeResult::Failed;
-        UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=Succeeded -> Failed"));
+        if (bLogResult)
+        {
+            UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=Succeeded -> Failed"));
+        }
     }
     else if (NodeResult == EBTNodeResult::Failed)
     {
         NodeResult = EBTNodeResult::Succeeded;
-        UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=Failed -> Succeeded"));
-    }
-    else if (NodeResult == EBTNodeResult::Aborted)
-    {
-        UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=Aborted -> Aborted (not inverted)"));
+        if (bLogResult)
+        {
+            UE_LOG(LogTemp, Log, TEXT("[BT] Invert child=Failed -> Succeeded"));
+        }
     }
 }
 

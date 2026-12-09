@@ -264,7 +264,7 @@
     {
       "node": "SelectTarget",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xa5037785400) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x457d56b8400) Class 'Class'>",
         "target_key": "TargetActor",
         "radius": "1500.0"
       }
@@ -398,7 +398,7 @@
     {
       "node": "HasTarget",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xa5037785400) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x457d56b8400) Class 'Class'>",
         "target_key": "TargetActor"
       }
     },
@@ -452,7 +452,7 @@
     {
       "node": "CastBestSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xa5037785400) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x457d56b8400) Class 'Class'>",
         "default_cooldown": "4.0",
         "duration": "0.4000000059604645",
         "hit_radius": "500.0",
@@ -474,7 +474,7 @@
     {
       "depth": 0,
       "class": "BTComposite_ReactiveSelector",
-      "name": "BTComposite_ReactiveSelector_1",
+      "name": "BTComposite_ReactiveSelector_0",
       "decorators": [],
       "services": [
         "BTService_ReactiveSelectorDriver"
@@ -483,7 +483,7 @@
     {
       "depth": 1,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_2",
+      "name": "BTComposite_Sequence_0",
       "decorators": [
         {
           "class": "BTDecorator_Guard"
@@ -493,223 +493,223 @@
     {
       "depth": 2,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_8",
+      "name": "BTTask_Log_0",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_3",
+      "name": "BTTask_Wait_0",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_9",
+      "name": "BTTask_Log_1",
       "decorators": []
     },
     {
       "depth": 1,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_3",
+      "name": "BTComposite_Sequence_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_10",
+      "name": "BTTask_Log_2",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_5",
+      "name": "BTComposite_Selector_0",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_4",
+      "name": "BTComposite_Sequence_5",
       "decorators": []
     },
     {
       "depth": 4,
       "class": "BTTask_SelectTarget",
-      "name": "BTTask_SelectTarget_0",
+      "name": "BTTask_SelectTarget_1",
       "decorators": []
     },
     {
       "depth": 4,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_11",
+      "name": "BTTask_Log_3",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_12",
+      "name": "BTTask_Log_4",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_4",
+      "name": "BTTask_SetBlackboard_0",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_5",
+      "name": "BTTask_SetBlackboard_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_6",
+      "name": "BTTask_SetBlackboard_2",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_SetBlackboard",
-      "name": "BTTask_SetBlackboard_7",
+      "name": "BTTask_SetBlackboard_3",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_AddBlackboard",
-      "name": "BTTask_AddBlackboard_1",
+      "name": "BTTask_AddBlackboard_0",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_6",
+      "name": "BTTask_CheckBlackboard_0",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_7",
+      "name": "BTTask_CheckBlackboard_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_8",
+      "name": "BTTask_CheckBlackboard_2",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_6",
+      "name": "BTComposite_Selector_1",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_9",
+      "name": "BTTask_CheckBlackboard_3",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_13",
+      "name": "BTTask_Log_5",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_7",
+      "name": "BTComposite_Selector_2",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_HasTarget",
-      "name": "BTTask_HasTarget_1",
+      "name": "BTTask_HasTarget_0",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_14",
+      "name": "BTTask_Log_6",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_8",
+      "name": "BTComposite_Selector_3",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTComposite_Invert",
-      "name": "BTComposite_Invert_2",
+      "name": "BTComposite_Invert_0",
       "decorators": []
     },
     {
       "depth": 4,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_10",
+      "name": "BTTask_CheckBlackboard_4",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_15",
+      "name": "BTTask_Log_7",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_9",
+      "name": "BTComposite_Selector_4",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTComposite_Invert",
-      "name": "BTComposite_Invert_3",
+      "name": "BTComposite_Invert_1",
       "decorators": []
     },
     {
       "depth": 4,
       "class": "BTTask_CheckBlackboard",
-      "name": "BTTask_CheckBlackboard_11",
+      "name": "BTTask_CheckBlackboard_5",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_16",
+      "name": "BTTask_Log_18",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_10",
+      "name": "BTComposite_Selector_11",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_CastBestSkill",
-      "name": "BTTask_CastBestSkill_1",
+      "name": "BTTask_CastBestSkill_0",
       "decorators": []
     },
     {
       "depth": 3,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_4",
+      "name": "BTTask_Wait_1",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Log",
-      "name": "BTTask_Log_17",
+      "name": "BTTask_Log_19",
       "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_Wait",
-      "name": "BTTask_Wait_5",
+      "name": "BTTask_Wait_2",
       "decorators": []
     }
   ],

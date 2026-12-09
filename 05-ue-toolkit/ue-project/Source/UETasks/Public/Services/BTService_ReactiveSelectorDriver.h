@@ -19,4 +19,8 @@ public:
 
 protected:
     virtual void TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
+
+    /** 是否每帧驱动父组合节点的重评/抢占（调试时可关掉） */
+    UPROPERTY(EditAnywhere, Category = "ReactiveSelector")
+    bool bEnabled = true;
 };

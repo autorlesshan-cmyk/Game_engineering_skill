@@ -15,7 +15,7 @@
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterParity_BB.BT_MonsterParity_BB' (0xb2334ee16e0) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterParity_BB.BT_MonsterParity_BB' (0xbaaebe539c0) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",

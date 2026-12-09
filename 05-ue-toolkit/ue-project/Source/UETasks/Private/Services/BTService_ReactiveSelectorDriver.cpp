@@ -16,6 +16,10 @@ UBTService_ReactiveSelectorDriver::UBTService_ReactiveSelectorDriver(const FObje
 void UBTService_ReactiveSelectorDriver::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory,
                                                  float DeltaSeconds)
 {
+    if (!bEnabled)
+    {
+        return;
+    }
     if (UBTComposite_ReactiveSelector* Parent = Cast<UBTComposite_ReactiveSelector>(GetParentNode()))
     {
         Parent->TryPreempt(OwnerComp);

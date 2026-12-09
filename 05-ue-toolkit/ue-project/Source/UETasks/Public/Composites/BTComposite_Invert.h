@@ -25,6 +25,14 @@ public:
     virtual int32 GetNextChildHandler(struct FBehaviorTreeSearchData& SearchData, int32 PrevChild,
                                       EBTNodeResult::Type LastResult) const override;
 
+    /** 是否反转子节点结果；关掉后等价于“透传单子节点”（调试/对照用） */
+    UPROPERTY(EditAnywhere, Category = "Invert")
+    bool bInvertResult = true;
+
+    /** 反转时是否打 [BT] 日志 */
+    UPROPERTY(EditAnywhere, Category = "Invert")
+    bool bLogResult = true;
+
 protected:
     virtual void NotifyNodeDeactivation(struct FBehaviorTreeSearchData& SearchData,
                                         EBTNodeResult::Type& NodeResult) const override;

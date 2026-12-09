@@ -126,6 +126,8 @@ public:
 - 复合节点构造函数用 `CreateDefaultSubobject<驱动服务>()` + `Services.AddUnique()`，
   并在 `InitializeFromAsset` 兜底补建（BehaviorTreeManager 在遍历 Services 之前调 `InitializeFromAsset`，
   所以兜底补建的服务会被正常实例化、tick）；
+- 复合节点/驱动服务都有 `UPROPERTY(EditAnywhere)` 开关参数（`bEnablePreemption`/`bLogPreemption`、
+  `bInvertResult`/`bLogResult`、`bEnabled`）；注意 Python 侧属性名去掉前导 `b`（`enable_preemption`）；
 - `UBTComposite_Invert` 的反转放在 `NotifyNodeDeactivation`（结果向上冒泡前），
   这样任务子节点和整棵子树子节点都能覆盖；`Aborted` 不反转；
 - `UBTDecorator_Guard` 的 `FlowAbortMode` 在构造函数里设 `Self`（不主动抢占），
