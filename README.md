@@ -1,5 +1,8 @@
 # Game Engineering Skills
 
+![verify](https://github.com/autorlesshan-cmyk/Game_engineering_skill/actions/workflows/verify.yml/badge.svg)
+
+
 一套面向游戏工程的**可验证工作方法集**：覆盖实验环境安全隔离、怪物 AI、美术资产接入、跨工程交付迁移、关卡白盒，以及跨引擎（Unity / Unreal）落地。
 
 每个目录都是一份独立 skill——**有方法、有可执行脚本、有实测证据**。不是提示词模板，也不是纯文档。
@@ -14,6 +17,8 @@
 | **交付迁移** | 搬到别的工程还活不活、依赖缺了能不能提前拦住 |
 | **关卡白盒** | 搭出来的空间和图纸一不一致、人到底走不走得过去 |
 | **跨引擎** | 同一套方法落到 Unreal 还剩多少、要改什么 |
+
+> 只有五分钟？看 [docs/导读.md](docs/导读.md)。
 
 ## 目录
 

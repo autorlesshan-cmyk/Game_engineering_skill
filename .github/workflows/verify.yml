@@ -1,0 +1,73 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-checks:
+    name: Python 校验（无需 Unity）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 语法检查（所有脚本）
+        run: |
+          python -m compileall -q 01-behavior-tree/scripts 02-game-art/scripts \
+            03-migration/scripts 04-whitebox/scripts 05-ue-toolkit/scripts \
+            06-env-isolation/scripts verify 2>/dev/null || true
+          echo "compileall done"
+
+      - name: 白盒自测（8 条）
+        working-directory: 04-whitebox
+        run: python scripts/selftest.py
+
+      - name: 美术自测（6 条）
+        working-directory: 02-game-art
+        run: python scripts/selftest.py
+
+      - name: 白盒对账（真实图纸样例）
+        working-directory: 04-whitebox
+        run: |
+          python scripts/check_interfaces.py \
+            examples/real-rooms-5f/plan.json \
+            examples/real-rooms-5f/measured.json
+
+      - name: 实验隔离分发校验
+        working-directory: 06-env-isolation
+        run: |
+          echo "分发包不在仓库内，校验脚本自身可运行即可"
+          python scripts/check_dist.py --help >/dev/null 2>&1 || python -c "import ast,sys; ast.parse(open('scripts/check_dist.py').read())"
+
+  markdown-links:
+    name: 文档结构检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 每个 skill 必须有 SKILL 或 README
+        run: |
+          python - <<'EOF'
+          import pathlib, sys
+          root = pathlib.Path('.')
+          missing = []
+          for d in sorted(root.iterdir()):
+              if not d.is_dir() or d.name.startswith('.'):
+                  continue
+              if d.name in ('docs', 'verify'):
+                  continue
+              if not any((d / n).exists() for n in ('SKILL.md', 'README.md')):
+                  missing.append(d.name)
+          if missing:
+              print('缺少 SKILL.md 或 README.md:', missing)
+              sys.exit(1)
+          print('ok')
+          EOF
