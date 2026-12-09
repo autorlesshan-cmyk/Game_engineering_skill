@@ -3,7 +3,7 @@ name: monster-complete-migration
 description: Deliver a monster from one project to another so it still runs. Use when the user wants to package a monster, move it to another branch/project, check why an imported monster does not move, or verify that a delivery is actually complete. Treats assets, behavior data, state lifecycle, registrations, configuration and runtime loading as one delivery unit; separates "files copied" from "capability works". Do NOT use for: designing the behavior itself (use monster-behavior-design), authoring art (use natural-language-game-art), or generic build/deploy tasks unrelated to a single entity.
 compatibility: 引擎无关的方法；示例以 Unity 为准。不依赖任何商业插件，也不需要能访问目标工程——无目标时可交付"源端候选包 + 适配契约"，但不得声称"目标可运行"。
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   status: "method complete; case library abstracted; one real cross-project migration reproduced (2026-12-05)"
 ---
 

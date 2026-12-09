@@ -3,7 +3,7 @@ name: monster-behavior-design
 description: Design, review, generate and verify monster AI behavior trees. Trees are plain JSON and run on a bundled zero-dependency runtime, so no commercial plugin is required. Use when the user describes monster AI, aggro, target selection, patrol, chase, skills, buffs, wants a runnable tree, or says "the tree is built but the behavior is wrong". Also use for node contracts and acceptance matrices. Do NOT use for: art assets (use natural-language-game-art), packaging a monster for another project (use monster-complete-migration), or tuning unrelated gameplay numbers.
 compatibility: 无外部依赖。运行时只依赖 .NET/Mono 标准库，Unity 2022.3 或任何 .NET 环境均可；不需要 Behavior Designer。Behavior Designer 的映射见 docs/bd-mapping.md（附录，非地基）。
 metadata:
-  version: "2.10.0"
+  version: "2.10.1"
   status: "runtime self-tests green (113/113); Unity multi-skill + 8-monster 30s + animEnd e2e verified"
 ---
 

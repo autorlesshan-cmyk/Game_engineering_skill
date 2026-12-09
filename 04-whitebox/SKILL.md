@@ -3,7 +3,7 @@ name: plan-to-playable-whitebox
 description: Turn a building floor plan (or a set of level plans) into a walkable Unity whitebox, then prove it matches the drawing. Use when the user gives a plan, a floor-plan screenshot or asks to build rooms, fix missing doors or seams, or make multi-floor stairs walkable. Covers scale calibration, freezing the expected opening list before building, shared-wall ownership, stair math, two-way passability tests, and a plan-vs-measured reconciliation. Do NOT use for: final art (use natural-language-game-art), monster AI (use monster-behavior-design), or buildings without any dimension reference.
 compatibility: 需要 Unity（推荐 2022.3）+ ProBuilder（免费包）；脚本只用 Python 标准库。没有任何工程或公司路径依赖——默认值（层高、墙厚）都可替换。
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   status: "method and reconciliation script tested; no real scene built in this repo"
 ---
 
