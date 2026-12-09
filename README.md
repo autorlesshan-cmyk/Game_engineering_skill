@@ -78,6 +78,17 @@ python3 verify_all.py
 3. **合成与真实分开标注**：用内置合成工程跑出的结果，报告里显著标注，不冒充真实项目验证；
 4. **隔离优先**：任何"能直接改正式工程"的便利都视为风险，不做。
 
+## 新增 skill
+
+本仓库是所有 skill 的**唯一发布出口**。新 skill 一律并入，不再分散。
+
+1. 桌面开发（自带 `SKILL.md`、`scripts/`、`tests/`、`README.md`）；
+2. 在 [`skills.tsv`](skills.tsv) 加一行：`目录名<TAB>桌面包名<TAB>说明`；
+3. 根 README 补目录表条目；
+4. `./sync.sh --push`。
+
+详见 [CONTRIBUTING.md](CONTRIBUTING.md)。同步是**单向**的（包 → 仓库），不要在本仓库里直接改内容。
+
 ## 许可
 
 - 代码与脚本：MIT（见各目录 `LICENSE`）

@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# 把六个 skill 包同步进 monorepo（单向上行），并按需提交/推送。
+# 把桌面上各 skill 包同步进本仓库（单向上行）。
 #   ./sync.sh            同步 + 显示差异
 #   ./sync.sh --commit   同步 + commit
 #   ./sync.sh --push     同步 + commit + push
+#
+# 新增 skill：在 skills.tsv 里加一行（目录名 + 桌面包名），再跑本脚本即可。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DESKTOP="$(dirname "$HERE")"
+MANIFEST="$HERE/skills.tsv"
 DO_COMMIT=0; DO_PUSH=0
 for arg in "$@"; do
   case "$arg" in
@@ -20,22 +23,22 @@ EXC=(--exclude=.git --exclude=__pycache__ --exclude='*.pyc'
      --exclude=Library/ --exclude=Temp/ --exclude=Logs/ --exclude=obj/
      --exclude=.DS_Store --exclude=runtime-win/)
 
-syncone() {
-  local src="$1" dst="$2"
-  if [ ! -d "$DESKTOP/$src" ]; then echo "跳过（不存在）：$src"; return 0; fi
-  mkdir -p "$HERE/$dst"
-  rsync -a --delete "${EXC[@]}" "$DESKTOP/$src/" "$HERE/$dst/"
-  echo "同步 $src -> $dst"
-}
+[ -f "$MANIFEST" ] || { echo "缺少 $MANIFEST"; exit 1; }
 
-syncone behavior-skill-v2              01-behavior-tree
-syncone natural-language-game-art-v2   02-game-art
-syncone monster-complete-migration-v2  03-migration
-syncone plan-to-playable-whitebox-v2   04-whitebox
-syncone ue-toolkit                     05-ue-toolkit
-syncone experiment-env-isolation-skill 06-env-isolation
-syncone skill-verify-kit               verify
+while IFS=$'\t' read -r folder pkg note; do
+  case "$folder" in ''|'#'*) continue ;; esac
+  if [ ! -d "$DESKTOP/$pkg" ]; then echo "跳过（桌面上没有）：${pkg}"; continue; fi
+  mkdir -p "${HERE}/${folder}"
+  rsync -a --delete "${EXC[@]}" "${DESKTOP}/${pkg}/" "${HERE}/${folder}/"
+  echo "同步 ${pkg} -> ${folder}（${note:-}）"
+done < "$MANIFEST"
 
+# 验收工具与总览单独处理
+if [ -d "$DESKTOP/skill-verify-kit" ]; then
+  mkdir -p "$HERE/verify"
+  rsync -a --delete "${EXC[@]}" "$DESKTOP/skill-verify-kit/" "$HERE/verify/"
+  echo "同步 skill-verify-kit -> verify"
+fi
 if [ -f "$DESKTOP/Skill完成度总览.md" ]; then
   mkdir -p "$HERE/docs"
   cp "$DESKTOP/Skill完成度总览.md" "$HERE/docs/完成度总览.md"
