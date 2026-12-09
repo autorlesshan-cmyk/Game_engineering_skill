@@ -1,0 +1,77 @@
+{
+  "name": "BT_MonsterFull",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "bTargetLocked",
+      "type": "Bool"
+    }
+  ],
+  "root": {
+    "type": "Selector",
+    "children": [
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "SelectTarget",
+            "args": {
+              "radius": 2000,
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "IsTargetValid",
+            "args": {
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "LockTarget",
+            "args": {
+              "targetKey": "TargetActor",
+              "lockKey": "bTargetLocked"
+            }
+          },
+          {
+            "type": "MoveToTarget",
+            "args": {
+              "targetKey": "TargetActor",
+              "stopDistance": 120,
+              "moveSpeed": 300
+            }
+          },
+          {
+            "type": "CastSkill",
+            "args": {
+              "skillId": "melee_01",
+              "duration": 1.2,
+              "cooldown": 3.0,
+              "hitRadius": 200,
+              "damage": 25,
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "type": "ReturnToSpawn",
+        "args": {
+          "arriveDistance": 80,
+          "moveSpeed": 300
+        }
+      }
+    ]
+  }
+}

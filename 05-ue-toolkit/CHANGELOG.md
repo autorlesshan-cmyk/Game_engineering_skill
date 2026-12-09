@@ -1,5 +1,25 @@
 # 变更记录
 
+## 1.3.0 — 5 个战斗节点 + 全链路运行期验证
+
+- 新增 C++ 任务（`ue-project/Source/UETasks/`）：`BTTask_MoveToTarget`、`BTTask_IsTargetValid`、
+  `BTTask_LockTarget`、`BTTask_CastSkill`（简化版：`Duration*0.6` 判定帧 + 施放结束起算冷却）、
+  `BTTask_ReturnToSpawn`。全部带 `UPROPERTY(EditAnywhere)` 参数、中文 NodeName、`[BT]` 前缀日志；
+  无 NavMesh 时 `MoveToTarget`/`ReturnToSpawn` 退化直线移动。
+- `scripts/bt_from_json.py` 的 `CUSTOM_TASKS` 注册 5 个节点（FName 走 `str_props`、`TSubclassOf` 走
+  `class_props`）；生成报告新增 `props_applied` 回读参数；修复无 `props` 节点触发的 `KeyError`；
+  `str_props` 改用 `unreal.Name` 写入 FName。
+- `scripts/validate_bt.py` 结构映射补齐 5 个节点；新增 `trees/monster_full.json`
+  （`Selector[ Sequence[SelectTarget, IsTargetValid, LockTarget, MoveToTarget, CastSkill, Wait], ReturnToSpawn ]`）。
+- 运行期新增 `ATestAgentPawn` / `ARuntimeTestRunnerFull`（`place_full_runner.py` 放进 TestMap），
+  `-game -nullrhi` 跑 8 秒。日志证明：选敌 → 锁定 → 移动（位置变化）→ 施法命中 → 冷却中拒绝 → 回出生点；
+  证据 `evidence/ue_runtime_full.log`。
+- 修工具链两个实战 bug：`run_ue.py` 用 `PIPE` 收输出时被 `UnrealTraceServer` 守护进程继承写端卡死
+  （改临时文件）；`scripts/deps_report.py` 输出依赖 cwd（`UnrealEditor-Cmd` 会切到
+  `Engine/Binaries/Mac`），改为 `DSH_DEPS_OUT` + 工具包根目录默认。
+- 文档：`docs/ue-mapping.md` 节点覆盖 **5/23 → 10/23** 并补 5 个节点行为说明；
+  `docs/verification.md` 新增全链路运行期证据与踩坑记录。
+
 ## 1.2.0 — 从 .uproject 反查引擎（Windows）
 
 - `scripts/ue_env.py` 新增 `UE_PROJECT`：读 `.uproject` 的 `EngineAssociation`，按

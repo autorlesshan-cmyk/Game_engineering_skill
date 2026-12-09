@@ -86,16 +86,20 @@ python run_ue.py "D:\unreal engine\project\我的项目\我的项目.uproject" t
 ## 实测结果
 
 ```
-build:    ok=True   dump = Selector → [Sequence → [Wait, Wait], Wait]   ✅
-validate: 7/7（含黑板键完整、无重定向器）              ✅
-deps:     依赖 2 项（BB + AIModule），independent = true                ✅
+build:    ok=True   dump = Selector[ Sequence[SelectTarget, IsTargetValid, LockTarget,
+                         MoveToTarget, CastSkill, Wait], ReturnToSpawn ]           ✅
+validate: 7/7（含黑板键完整、无重定向器）                                         ✅
+deps:     3 项（BB + AIModule + UETasks），independent = true                    ✅
+运行期:   BT_MonsterFull 真跑 8 秒：选敌 → 锁定 → 移动 → 施法命中 → 冷却拒绝 → 回出生点 ✅
 ```
 
 ## 限制（如实）
 
 - ~~黑板键不能脚本创建~~ → **已解决**：按路径 `load_class("/Script/AIModule.BlackboardKeyType_Object")` + `post_edit_change()`；
-- **战斗节点要 Blueprint**：选敌/命中/硬直没有原生任务，映射表见 `docs/ue-mapping.md`；
-- **没跑运行期**：headless commandlet 不跑 AI，所以"树能执行"未经 UE 实跑验证。
+- ~~战斗节点要 Blueprint~~ → **已解决**：10 个节点是 C++ 自定义任务（含无 NavMesh 直线退化），映射表见 `docs/ue-mapping.md`；
+- ~~没跑运行期~~ → **已解决**：`BT_MonsterFull` 在 `-game -nullrhi` 下真跑 8 秒，证据 `evidence/ue_runtime_full.log`；
+- **有 NavMesh 的路径分支未实测**：本工程没有烘焙 NavMesh，只验证了 `nav=0 fallback=direct` 直线退化路径；
+- **打包后运行未验证**：只在 `-game` 未打包环境跑过。
 
 ## C++ 自定义任务（Xcode 装好后已打通）
 
@@ -106,12 +110,15 @@ Build.sh UETasksEditor Mac Development -project=... -NoUBA
 → 生成的树回读为 BTTask_HitBox
 ```
 
-源码在 `ue-project/`，说明见 `docs/ue-cpp.md`。
+v1.3.0 起共 9 个 C++ 任务类：`HitBox` / `SelectTarget` / `EnterStun` / `Die` /
+`MoveToTarget` / `IsTargetValid` / `LockTarget` / `CastSkill` / `ReturnToSpawn`
+（加上原生 `Wait` 共 10 个已移植节点）。源码在 `ue-project/`，说明见 `docs/ue-cpp.md`。
 
-## 为什么主要走 Python 而不是 C++
+## 为什么资产走 Python、行为走 C++
 
-本机没有 Xcode，C++ 插件编译不了。UE 的 Python 编辑器 API 足以创建资产、组装节点、保存并回读——
-所以这条路既能验证，又不需要动工具链。
+建资产（树/黑板/节点组装）用 UE 的 Python 编辑器 API，不需要 C++ 编译；行为语义（移动、判定、冷却）
+用 C++ 任务实现，因为原生任务没有这些战斗节点。本机已装 Xcode，C++ 模块可编译。
+
 
 ## 目录
 
@@ -124,8 +131,10 @@ scripts/validate_bt.py    结构校验
 scripts/deps_report.py    Asset Registry 依赖报告
 tests/test_ue_project.py  UE_PROJECT 反查 / 中文空格 / 混用斜杠 / {GUID} 单元测试
 trees/monster_melee.json  示例树（含黑板键）
-docs/ue-mapping.md        节点映射 + 三个坑 + 扩展方法
+trees/monster_full.json   战斗全链路树（10 节点，运行期验证用）
+docs/ue-mapping.md        节点映射 + 坑 + 扩展方法
 docs/windows-engine.md    Windows 指定引擎/工程、注册表反查与排错
 docs/verification.md      验证记录与限制
-evidence/                 构建/校验/依赖报告
+evidence/                 构建/校验/依赖报告与运行期日志（ue_runtime_full.log）
+ue-project/               被测 UE C++ 工程骨架（含 9 个自定义任务与运行期 runner）
 ```

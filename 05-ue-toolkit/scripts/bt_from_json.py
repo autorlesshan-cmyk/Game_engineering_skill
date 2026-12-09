@@ -70,6 +70,22 @@ CUSTOM_TASKS = {
                      "class_props": {"targetClass": "target_class"}},
     "EnterStun": {"class": "/Script/UETasks.BTTask_EnterStun", "props": {"seconds": "seconds"}},
     "Die": {"class": "/Script/UETasks.BTTask_Die"},
+    # 战斗全链路（v1.3.0 新增 5 个），FName 走 str_props，TSubclassOf 走 class_props
+    "MoveToTarget": {"class": "/Script/UETasks.BTTask_MoveToTarget",
+                     "props": {"stopDistance": "stop_distance", "moveSpeed": "move_speed"},
+                     "str_props": {"targetKey": "target_key"}},
+    "IsTargetValid": {"class": "/Script/UETasks.BTTask_IsTargetValid",
+                      "str_props": {"targetKey": "target_key"},
+                      "class_props": {"targetClass": "target_class"}},
+    "LockTarget": {"class": "/Script/UETasks.BTTask_LockTarget",
+                   "str_props": {"targetKey": "target_key", "lockKey": "lock_key"}},
+    "CastSkill": {"class": "/Script/UETasks.BTTask_CastSkill",
+                  "props": {"duration": "duration", "cooldown": "cooldown",
+                            "hitRadius": "hit_radius", "damage": "damage"},
+                  "str_props": {"skillId": "skill_id"},
+                  "class_props": {"targetClass": "target_class"}},
+    "ReturnToSpawn": {"class": "/Script/UETasks.BTTask_ReturnToSpawn",
+                      "props": {"arriveDistance": "arrive_distance", "moveSpeed": "move_speed"}},
 }
 
 
@@ -87,16 +103,34 @@ def make_task(kind, args, bt):
                     task.set_editor_property(prop, cls_ref)
         for arg_key, prop in spec.get("str_props", {}).items():
             if arg_key in args:
+                value = str(args[arg_key])
+                # FName 属性要传 unreal.Name；直接传 str 会 nativize 失败（且被 try 吞掉）
+                written = False
                 try:
-                    task.set_editor_property(prop, str(args[arg_key]))
+                    task.set_editor_property(prop, unreal.Name(value))
+                    written = True
                 except Exception:
-                    pass
-        for arg_key, prop in spec["props"].items():
+                    try:
+                        task.set_editor_property(prop, value)
+                        written = True
+                    except Exception:
+                        pass
+                if not written:
+                    report.setdefault("warnings", []).append(f"{kind}.{prop} 写入失败：{value!r}")
+        for arg_key, prop in spec.get("props", {}).items():
             if arg_key in args:
                 try:
                     task.set_editor_property(prop, float(args[arg_key]))
                 except Exception:
                     pass
+        # 回读参数，证明 JSON 参数真的落到节点上（FName/类引用最容易静默失败）
+        applied = {}
+        for prop in list(spec.get("class_props", {}).values()) + list(spec.get("str_props", {}).values()) + list(spec.get("props", {}).values()):
+            try:
+                applied[prop] = str(task.get_editor_property(prop))
+            except Exception:
+                applied[prop] = "<读取失败>"
+        report.setdefault("props_applied", []).append({"node": kind, "values": applied})
         return task, cls.get_name()
     if kind == "Wait":
         task = unreal.new_object(unreal.BTTask_Wait, outer=bt)

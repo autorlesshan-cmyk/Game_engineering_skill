@@ -23,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,24 +39,29 @@ def _load_env():
 
 
 def _run(argv, env, timeout):
-    try:
-        proc = subprocess.run(
-            argv,
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            universal_newlines=True,
-            errors="replace",
-            timeout=timeout,
-        )
-        return proc.returncode, proc.stdout or ""
-    except subprocess.TimeoutExpired as exc:
-        out = exc.output or ""
-        if isinstance(out, bytes):
-            out = out.decode("utf-8", "replace")
-        return 124, out + "\n[timeout] 超过 %s 秒被终止\n" % timeout
-    except OSError as exc:
-        return 127, "[无法启动] %s: %s\n" % (argv[0], exc)
+    """执行子进程并收集输出。
+
+    输出走临时文件而不是 subprocess.PIPE：UE 的 UnrealTraceServer 会 fork 成守护进程
+    并继承父进程的 stdout；用 PIPE 时 editor 退出后守护进程仍占着写端，
+    subprocess.run 会一直等 EOF，整条流水线卡死（macOS 实测踩到）。
+    """
+    with tempfile.TemporaryFile() as out_file:
+        try:
+            proc = subprocess.run(
+                argv,
+                env=env,
+                stdout=out_file,
+                stderr=subprocess.STDOUT,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            out_file.seek(0)
+            out = out_file.read().decode("utf-8", "replace")
+            return 124, out + "\n[timeout] 超过 %s 秒被终止\n" % timeout
+        except OSError as exc:
+            return 127, "[无法启动] %s: %s\n" % (argv[0], exc)
+        out_file.seek(0)
+        return proc.returncode, out_file.read().decode("utf-8", "replace")
 
 
 def _filter(out, limit=3):
@@ -136,7 +142,8 @@ def main(argv=None):
         ("2/3 校验结构", "validate_bt.py",
          {"DSH_BT_SPEC": spec, "DSH_BT_ASSET": "%s/%s" % (args.asset_path, name)}),
         ("3/3 依赖报告", "deps_report.py",
-         {"DSH_ASSET": "%s/%s" % (args.asset_path, name)}),
+         {"DSH_ASSET": "%s/%s" % (args.asset_path, name),
+          "DSH_DEPS_OUT": os.path.join(os.path.dirname(spec), "deps_report.json")}),
     ]
 
     failed = False
@@ -199,6 +206,17 @@ def main(argv=None):
             failed = True
     else:
         print("bt_validate_report.json: 未生成")
+        failed = True
+
+    deps_path = os.path.join(base, "deps_report.json")
+    deps = _load_json(deps_path) if fresh(deps_path) else None
+    if deps:
+        print("deps_report.json:        %d 项依赖 independent=%s missing=%s" % (
+            len(deps.get("dependencies", [])), deps.get("independent"), deps.get("missing")))
+        if deps.get("independent") is False:
+            failed = True
+    else:
+        print("deps_report.json:        未生成")
         failed = True
 
     return 1 if failed else 0

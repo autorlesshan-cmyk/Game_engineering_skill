@@ -1,31 +1,31 @@
 {
-  "spec": "/Users/hanzijian/Documents/deepseek-harness/default-workspace/ue-toolkit/trees/monster_attack_runtime.json",
-  "asset": "/Game/AI/BT_MonsterAttack",
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_full.json",
+  "asset": "/Game/AI/BT_MonsterFull",
   "checks": [
     {
       "name": "资产存在",
       "ok": true,
-      "detail": "/Game/AI/BT_MonsterAttack"
+      "detail": "/Game/AI/BT_MonsterFull"
     },
     {
       "name": "命名前缀 BT_",
       "ok": true,
-      "detail": "BT_MonsterAttack"
+      "detail": "BT_MonsterFull"
     },
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterAttack_BB.BT_MonsterAttack_BB' (0xbf864605100) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterFull_BB.BT_MonsterFull_BB' (0x5a646fc1200) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
       "ok": true,
-      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"ThreatValue\")]"
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\")]"
     },
     {
       "name": "树结构一致",
       "ok": true,
-      "detail": "want=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_SelectTarget', []), ('BTTask_Wait', []), ('BTTask_HitBox', []), ('BTTask_EnterStun', [])]), ('BTTask_Wait', [])]) got=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_SelectTarget', []), ('BTTask_Wait', []), ('BTTask_HitBox', []), ('BTTask_EnterStun', [])]), ('BTTask_Wait', [])])"
+      "detail": "want=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_SelectTarget', []), ('BTTask_IsTargetValid', []), ('BTTask_LockTarget', []), ('BTTask_MoveToTarget', []), ('BTTask_CastSkill', []), ('BTTask_Wait', [])]), ('BTTask_ReturnToSpawn', [])]) got=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_SelectTarget', []), ('BTTask_IsTargetValid', []), ('BTTask_LockTarget', []), ('BTTask_MoveToTarget', []), ('BTTask_CastSkill', []), ('BTTask_Wait', [])]), ('BTTask_ReturnToSpawn', [])])"
     },
     {
       "name": "黑板资产存在",

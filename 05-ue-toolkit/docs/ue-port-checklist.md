@@ -22,8 +22,8 @@
 | U3 | 前摇 | 用 `Wait` 近似 | 是否需要独立 `BTTask_Windup` |
 | U4 | 受击打断技能 | 无 | 需要"打断当前任务"的机制（UE 的 `StopTree` 粒度太粗） |
 | U5 | 死亡 | `BTTask_Die` 销毁 | 是否应改为播放死亡动画后销毁 |
-| U6 | 追击 | 未实现 | 用 `BTTask_MoveTo` + 黑板目标 |
-| U7 | 回脱 | 未实现 | 用 `BTTask_MoveTo` 回出生点 + 仇恨清零 |
+| U6 | 追击 | ✅ `BTTask_MoveToTarget`（无 NavMesh 走直线退化） | 有 NavMesh 时补路径分支实测 |
+| U7 | 回脱 | ✅ `BTTask_ReturnToSpawn`（树初始化时缓存出生点） | 仇恨清零仍属适配层 |
 
 ## 三、UE 侧已知的坑（已踩过，移植时注意）
 

@@ -26,7 +26,10 @@ def expected_shape(node):
     mapping = {"Sequence": "BTComposite_Sequence", "Selector": "BTComposite_Selector",
                "Parallel": "BTComposite_SimpleParallel", "Wait": "BTTask_Wait",
                "HitBox": "BTTask_HitBox", "SelectTarget": "BTTask_SelectTarget",
-               "EnterStun": "BTTask_EnterStun", "Die": "BTTask_Die"}
+               "EnterStun": "BTTask_EnterStun", "Die": "BTTask_Die",
+               "MoveToTarget": "BTTask_MoveToTarget", "IsTargetValid": "BTTask_IsTargetValid",
+               "LockTarget": "BTTask_LockTarget", "CastSkill": "BTTask_CastSkill",
+               "ReturnToSpawn": "BTTask_ReturnToSpawn"}
     return mapping.get(kind, f"UNMAPPED:{kind}"), [expected_shape(c) for c in node.get("children", [])]
 
 

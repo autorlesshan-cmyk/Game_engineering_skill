@@ -37,6 +37,13 @@ else:
     report["missing"] = [x["path"] for x in report["dependencies"] if x["path"] == ""]
     report["independent"] = len(report["missing"]) == 0
 
-out = "/tmp/uetest/deps_report.json" if os.path.isdir("/tmp/uetest") else "deps_report.json"
+OUT_ENV = os.environ.get("DSH_DEPS_OUT", "")
+if OUT_ENV:
+    out = OUT_ENV
+elif os.path.isdir("/tmp/uetest"):
+    out = "/tmp/uetest/deps_report.json"
+else:
+    # 默认输出到工具包根目录：不能依赖 cwd，UnrealEditor-Cmd 会把工作目录切到 Engine/Binaries/Mac
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deps_report.json")
 with open(out, "w", encoding="utf-8") as fh:
     json.dump(report, fh, ensure_ascii=False, indent=2)
