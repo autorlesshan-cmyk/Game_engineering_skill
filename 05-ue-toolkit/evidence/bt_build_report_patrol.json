@@ -1,0 +1,123 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_patrol.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 2,
+      "node": "MoveToTarget",
+      "ue": "BTTask_MoveToTarget"
+    },
+    {
+      "depth": 2,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "Patrol",
+      "ue": "BTTask_Patrol"
+    },
+    {
+      "depth": 0,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterPatrol_BB.BT_MonsterPatrol_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "props_applied": [
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xb347e754c00) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "1500.0"
+      }
+    },
+    {
+      "node": "MoveToTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "stop_distance": "120.0",
+        "move_speed": "300.0"
+      }
+    },
+    {
+      "node": "CastSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xb347e754c00) Class 'Class'>",
+        "skill_id": "melee_01",
+        "duration": "1.2000000476837158",
+        "cooldown": "3.0",
+        "hit_radius": "200.0",
+        "damage": "25.0"
+      }
+    },
+    {
+      "node": "Patrol",
+      "values": {
+        "point_count": "4",
+        "radius": "300.0",
+        "arrive_distance": "60.0",
+        "wait_seconds": "0.4000000059604645",
+        "move_speed": "600.0"
+      }
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterPatrol.BT_MonsterPatrol",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_1",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_MoveToTarget",
+      "name": "BTTask_MoveToTarget_1",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Patrol",
+      "name": "BTTask_Patrol_1",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

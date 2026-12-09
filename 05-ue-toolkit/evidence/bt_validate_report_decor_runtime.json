@@ -1,0 +1,67 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_decor_runtime.json",
+  "asset": "/Game/AI/BT_MonsterDecorRuntime",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterDecorRuntime"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterDecorRuntime"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterDecorRuntime_BB.BT_MonsterDecorRuntime_BB' (0xbf264d9d200) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Sequence[BTTask_SelectTarget{BTDecorator_Loop:2}, BTTask_Wait, BTTask_Patrol] got=BTComposite_Sequence[BTTask_SelectTarget{BTDecorator_Loop:2}, BTTask_Wait, BTTask_Patrol]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={'root/0': [('BTDecorator_Loop', 2)]} got={'root/0': [('BTDecorator_Loop', 2)]}"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ]
+    },
+    "got": {
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ]
+    }
+  },
+  "redirectors": [],
+  "ok": true
+}

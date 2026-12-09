@@ -113,6 +113,121 @@ runner：`ARuntimeTestRunnerFull`（放到 `TestMap`，`-game -nullrhi` 启动�
 | `run_ue.py` 用 `subprocess.PIPE` 收输出 | macOS 上 `UnrealTraceServer` fork 成守护进程继承 stdout 写端，editor 退出后管道等不到 EOF，整条流水线卡死 | `_run()` 改用临时文件收输出 |
 | `deps_report.py` 输出相对 cwd | `UnrealEditor-Cmd` 会把 cwd 切到 `Engine/Binaries/Mac`，报告写到引擎目录 | 支持 `DSH_DEPS_OUT`，`run_ue.py` 指定到规格目录；默认也改到工具包根目录 |
 
+## 原生复合/装饰器 + 巡逻（v1.4.0，2026-12-09）
+
+v1.4.0 补 4 个节点：`Parallel`（原生 `BTComposite_SimpleParallel`）、
+`Repeater`（原生 `BTDecorator_Loop` 装饰器）、`Patrol`（新增 C++ 任务），
+并给 `Inverter` 做了技术验证（结论：UE 5.8 无对应类，不可行）。
+
+### 编译
+
+```bash
+"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh" \
+  UETasksEditor Mac Development -project="$HOME/Documents/ue-cpp/UETasks.uproject" -NoUBA
+# Result: Succeeded（第一次编译暴露 UE_LOG 格式串错误，修掉后 2 个动作通过）
+```
+
+编译期真问题：`UE_LOG("...%s", SomeFString)` 在 UE 5.8 会被
+`UE_VALIDATE_FORMAT_STRING` 静态断言拦下（`'%s' expects dereferenced FString`，且非 POD 不能过可变参数），
+必须写 `*SomeFString`。`BTTask_Patrol.cpp` 里 5 处日志已改。
+
+### 装饰器能否脚本化（技术验证）
+
+结论：**能，但只对 UE 里真实存在的装饰器类**。验证脚本 `scripts/probe_decorators.py`
+（`create` / `verify` 两个编辑器进程），证据：
+
+| 项 | 结果 |
+|---|---|
+| 装饰器挂在哪 | 非根节点在父组合节点的 `FBTCompositeChild::Decorators`；根节点在 `UBehaviorTree::RootDecorators`；组合节点自身没有 `decorators` 属性 |
+| Python 可写 | ✅ `new_object` + `append` + `set_editor_property` |
+| 跨进程持久化 | ✅ `create` 后另起进程 `verify`，根 Loop(5) / 组合连线 Loop(3) / 任务连线 Loop(2) 全部还在（`evidence/bt_decorator_probe_verify.json`） |
+| `NumLoops` 写入 | ✅ `unreal.ValueOrBBKey_Int32().import_text("(DefaultValue=N)")` → 回读 `(DefaultValue=3,Key="")`；直接传 int 报 `Cannot nativize 'int' as 'NumLoops'` |
+| `Inverter` | ❌ UE 5.8 没有 `UBTDecorator_Inverter`：`hasattr(unreal, "BTDecorator_Inverter") == False`、`load_class()` 返回 `None`；引擎原生装饰器清单里没有它。生成器标 `unsupported`，校验器记 warning |
+| 运行期是否生效 | ✅ 见下“运行期装饰器证据”：`Repeater(NumLoops=2)` 让 `SelectTarget` 连续执行两次 |
+
+### 生成 → 校验（三棵树都通过）
+
+```bash
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_mixed.json /Game/AI
+## bt_build_report.json:    ok=True issues=[]
+## bt_validate_report.json: ok=True issues=[]
+## 校验 11/11：结构 + 装饰器 + SimpleParallel 子节点约束
+
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_patrol.json /Game/AI
+## 校验 8/8（结构 + 装饰器 + 黑板 + 无重定向器）
+
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_decor_runtime.json /Game/AI
+## 校验 8/8，生成报告里有 decorators_applied
+```
+
+- `BT_MonsterMixed` = `Selector{Loop:2}[ Sequence{Loop:3}[SelectTarget, Parallel[CastSkill, Sequence[Wait]]], Patrol ]`：
+  `Parallel` 回读为 `BTComposite_SimpleParallel`，校验额外 3 条（子节点数=2、第 1 个是任务、第 2 个是组合）；
+  根/非根装饰器的 `NumLoops` 都与 JSON 一致（`want == got`）。
+- `BT_MonsterPatrol` = `Selector[ Sequence[SelectTarget, MoveToTarget, CastSkill], Patrol ]`，
+  `Patrol` 参数回读：`point_count=4 / radius=300 / arrive_distance=60 / wait_seconds=0.4 / move_speed=600`。
+- `BT_MonsterInverterUnsupported`：`unsupported` 记录 Inverter 不可行的完整原因，树其余部分正常生成，
+  校验只记 warning（`evidence/bt_build_report_inverter.json`）。
+
+### 运行期巡逻证据（真跑 8 秒）
+
+runner：`ARuntimeTestRunnerFull`（v1.4.0 增加 `TreePath` / `DestroyTargetAt` 参数），
+用它加载 `/Game/AI/BT_MonsterPatrol`，**`t=2.0s` 时销毁 Dummy 模拟“目标清空”**。
+证据：`evidence/ue_runtime_patrol.log`（72 行）。
+
+```
+[TEST] runner begin tree=/Game/AI/BT_MonsterPatrol.BT_MonsterPatrol runSeconds=8.0 destroyTargetAt=2.0
+[BT] SelectTarget=TargetDummy_0 dist=400
+[BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=25
+[TEST] dummy hit dmg=25.0 hp=75.0 hits=1                      # 有目标时打怪：技能命中
+[TEST] target cleared t=2.00 dummy=TargetDummy_0 pos=(400,400,0) (simulate target lost)
+[BT] SelectTarget=None dist=1500                              # 目标清空 → 选敌失败
+[BT] Patrol begin spawn=(0,400,0) points=4 radius=300 arrive=60 wait=0.40 speed=600
+[BT] Patrol point=1/4 pos=(280,400,0) arrived=1
+[BT] Patrol point=2/4 pos=(41,656,0) arrived=1
+[BT] Patrol point=3/4 pos=(-252,436,0) arrived=1
+[BT] Patrol point=4/4 pos=(-36,148,0) arrived=1
+[BT] Patrol point=1/4 pos=(252,364,0) arrived=1               # 走完一圈回到第 1 个点
+[BT] Patrol point=2/4 pos=(36,652,0) arrived=1
+[TEST] RESULT t=8.00 hits=-1 hp=-1 final=(-173,495,0) spawn=(0,400,0) distToSpawn=197
+```
+
+| 要求 | 日志证据 |
+|---|---|
+| 有目标时打怪 | `SelectTarget=TargetDummy_0` → `MoveToTarget arrived` → `skill hit ... dmg=25` → `dummy hit ... hits=1` |
+| 目标清空 | `[TEST] target cleared t=2.00 ...`，随后 `SelectTarget=None` |
+| 自动进入巡逻 | 同一帧之后 `[BT] Patrol begin ...`，无目标期间一直在 Patrol 分支 |
+| 位置在多个点间变化 | 4 个路径点依次到达（坐标各不相同），之后回到 `point=1/4/2/4` 继续循环；runner 每 0.5s 采样位置也在变（`t=2.50 (280,400)` → `t=3.00 (102,591)` → … → `t=8.00 (-173,495)`） |
+
+### 运行期装饰器证据（真跑 5 秒）
+
+树：`BT_MonsterDecorRuntime` = `Sequence[ SelectTarget{Repeater(NumLoops=2)}, Wait(0.3), Patrol ]`。
+证据：`evidence/ue_runtime_decorator.log`。
+
+```
+[TEST] RunBehaviorTree=1 tree=BT_MonsterDecorRuntime runSeconds=5.0
+[BT] SelectTarget=TargetDummy_0 dist=400
+[BT] SelectTarget=TargetDummy_0 dist=400        # 连续两次：Loop 装饰器强制同一任务再执行一次
+[BT] Patrol begin spawn=(0,400,0) points=3 radius=300 arrive=60 wait=0.20 speed=600
+[BT] Patrol point=1/3 pos=(240,400,0) arrived=1
+...
+[TEST] RESULT t=5.00 hits=0 hp=100 final=(-128,358,0) spawn=(0,400,0) distToSpawn=135
+```
+
+没有装饰器时 `Sequence` 里的 `SelectTarget` 只会执行一次；连续两行说明装饰器不仅被保存，**运行期真的在生效**。
+
+> 观察：本机 headless `-game -nullrhi` 下日志墙钟间隔通常短于游戏时间（8 秒游戏时间约 2 秒墙钟），
+> 核对时长请用日志里的 `t=` 和帧号，不要用时间戳差值。
+
+### 本版修掉的问题
+
+| 问题 | 现象 | 修法 |
+|---|---|---|
+| `%s` 传 FString | 编译静态断言 `'%s' expects dereferenced FString` + 非 POD 不能过可变参数 | UE_LOG 里写成 `*FStringValue` |
+| Python 原生类取类名 | `cls.get_name()` 报 `unbound method ... needs an argument` | 生成报告用 `cls.__name__` |
+| 探针脚本 append 错误 | `children.append(task)` 报 `Cannot nativize 'BTTask_Wait' as 'Children'` | `children` 里是 `BTCompositeChild` 包装结构，要先 `set_editor_property("child_task", task)` 再 append |
+| 世界时间 vs 墙钟 | 日志时间戳看起来“卡点变快” | 时序以 `t=`/帧号为准（见上） |
+
 ## 引擎探测回归（2026-12-09）
 
 新增 `UE_PROJECT` 反查后，在 macOS 上做的回归与单元测试：
@@ -135,17 +250,35 @@ runner：`ARuntimeTestRunnerFull`（放到 `TestMap`，`-game -nullrhi` 启动�
 
 | 项 | 原因 |
 |---|---|
-| 有 NavMesh 时的路径移动分支 | 本工程未烘焙 NavMesh，`MoveToTarget`/`ReturnToSpawn` 只实测了直线退化路径（`nav=0 fallback=direct`） |
+| 有 NavMesh 时的路径移动分支 | 本工程未烘焙 NavMesh，`MoveToTarget`/`ReturnToSpawn`/`Patrol` 只实测了直线退化路径（`nav=0 fallback=direct`） |
 | 多 AI 共享同一棵树的冷却记账 | 冷却状态存在节点实例内存（per tree instance），但本次只用一个 AI 验证 |
 | 技能被打断 | `OnTaskFinished` 里按打断时刻记冷却，未单独构造打断用例 |
 | 打包后运行 | 只在 `-game` 未打包环境跑过 |
-| `Parallel` | 已映射未单独实测 |
+| `Parallel` 运行期语义 | 只验证到生成 + 结构校验；SimpleParallel 的中断/背景树清理需要单独用例 |
+| `Inverter` | UE 5.8 无原生类，**生成器不支持**（只能自定义 C++/Blueprint 任务实现等价语义） |
+| 巡逻被高优先级分支打断 | 巡逻树的目标清空是单向的（清空后不再恢复），没构造“巡逻中发现新目标、切回战斗”的用例 |
 | `IsTargetValid` 失败分支 | 空/已销毁/类不匹配是编译期逻辑，运行期只跑了成功路径 |
 
 ## 证据文件
 
 | 文件 | 内容 |
 |---|---|
+| `evidence/ue_runtime_patrol.log` | **v1.4.0 巡逻运行期日志**（72 行：打怪命中 → 清目标 → 4 个巡逻点循环） |
+| `evidence/ue_runtime_decorator.log` | **v1.4.0 装饰器运行期日志**（51 行：`Repeater(2)` 让 SelectTarget 连续执行两次） |
+| `evidence/bt_decorator_probe_create.json` | 装饰器脚本化探针（create）：类能力、SimpleParallel、根/连线装饰器、保存 |
+| `evidence/bt_decorator_probe_verify.json` | 装饰器脚本化探针（verify）：新进程回读，证明持久化 |
+| `evidence/bt_build_report_patrol.json` | `BT_MonsterPatrol` 生成报告（含 `props_applied`、`dump`） |
+| `evidence/bt_validate_report_patrol.json` | `BT_MonsterPatrol` 结构校验 8/8 |
+| `evidence/deps_report_patrol.json` | `BT_MonsterPatrol` 依赖报告（3 项，`independent: true`） |
+| `evidence/bt_build_report_mixed.json` | `BT_MonsterMixed` 生成报告（`Parallel` + 根/连线装饰器） |
+| `evidence/bt_validate_report_mixed.json` | `BT_MonsterMixed` 结构校验 11/11（含 SimpleParallel 3 条约束） |
+| `evidence/deps_report_mixed.json` | `BT_MonsterMixed` 依赖报告 |
+| `evidence/bt_build_report_decor_runtime.json` | `BT_MonsterDecorRuntime` 生成报告（`decorators_applied`） |
+| `evidence/bt_validate_report_decor_runtime.json` | `BT_MonsterDecorRuntime` 结构校验 8/8 |
+| `evidence/deps_report_decor_runtime.json` | `BT_MonsterDecorRuntime` 依赖报告 |
+| `evidence/bt_build_report_inverter.json` | **Inverter 不可行**的构建报告（`unsupported` 里有完整原因） |
+| `evidence/bt_validate_report_inverter.json` | Inverter 树校验（ok，warning: 无原生类跳过） |
+| `evidence/deps_report_inverter.json` | Inverter 树依赖报告 |
 | `evidence/ue_runtime_full.log` | v1.3.0 战斗全链路运行期日志（114 行） |
 | `evidence/bt_build_report_full.json` | `BT_MonsterFull` 生成报告（含 `props_applied`） |
 | `evidence/bt_validate_report_full.json` | 结构校验 7/7 |

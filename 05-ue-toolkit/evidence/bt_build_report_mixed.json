@@ -1,0 +1,175 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_mixed.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 3,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
+    },
+    {
+      "depth": 4,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 3,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 2,
+      "node": "Parallel",
+      "ue": "BTComposite_SimpleParallel"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "Patrol",
+      "ue": "BTTask_Patrol"
+    },
+    {
+      "depth": 0,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterMixed_BB.BT_MonsterMixed_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "decorators_applied": [
+    {
+      "node": "Selector",
+      "is_root": true,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=2,Key=\"\")"
+          }
+        }
+      ]
+    },
+    {
+      "node": "Sequence",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=3,Key=\"\")"
+          }
+        }
+      ]
+    }
+  ],
+  "props_applied": [
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xa76ad737000) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "1500.0"
+      }
+    },
+    {
+      "node": "CastSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xa76ad737000) Class 'Class'>",
+        "skill_id": "melee_01",
+        "duration": "1.2000000476837158",
+        "cooldown": "0.5",
+        "hit_radius": "200.0",
+        "damage": "25.0"
+      }
+    },
+    {
+      "node": "Patrol",
+      "values": {
+        "point_count": "4",
+        "radius": "500.0",
+        "arrive_distance": "60.0",
+        "wait_seconds": "0.4000000059604645",
+        "move_speed": "600.0"
+      }
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterMixed.BT_MonsterMixed",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_1",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=2,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_2",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=3,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_1",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_SimpleParallel",
+      "name": "BTComposite_SimpleParallel_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_3",
+      "decorators": []
+    },
+    {
+      "depth": 4,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Patrol",
+      "name": "BTTask_Patrol_1",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

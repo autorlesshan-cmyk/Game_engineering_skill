@@ -1,0 +1,56 @@
+{
+  "name": "BT_MonsterPatrol",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "Selector",
+    "children": [
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "SelectTarget",
+            "args": {
+              "radius": 1500,
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "MoveToTarget",
+            "args": {
+              "targetKey": "TargetActor",
+              "stopDistance": 120,
+              "moveSpeed": 300
+            }
+          },
+          {
+            "type": "CastSkill",
+            "args": {
+              "skillId": "melee_01",
+              "duration": 1.2,
+              "cooldown": 3.0,
+              "hitRadius": 200,
+              "damage": 25,
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          }
+        ]
+      },
+      {
+        "type": "Patrol",
+        "args": {
+          "PointCount": 4,
+          "Radius": 300,
+          "ArriveDistance": 60,
+          "WaitSeconds": 0.4,
+          "MoveSpeed": 600
+        }
+      }
+    ]
+  }
+}

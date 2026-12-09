@@ -1,0 +1,25 @@
+{
+  "name": "BT_MonsterInverterUnsupported",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "Sequence",
+    "children": [
+      {
+        "type": "Wait",
+        "decorators": [
+          {
+            "type": "Inverter"
+          }
+        ],
+        "args": {
+          "seconds": 0.2
+        }
+      }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ Xcode 装好并接受许可后，UE C++ 才能编译。本目录是验证过的�
 | 编译 | `Build.sh UETasksEditor Mac Development -project=... -NoUBA` | ✅ `Result: Succeeded` |
 | 类被编辑器识别 | Python `hasattr(unreal, "BTTask_HitBox")` | ✅ 默认值可读 |
 | 进入生成的树 | JSON 里的 `HitBox` 节点 | ✅ 回读为 `BTTask_HitBox` |
+| v1.4.0 新任务 | `BTTask_Patrol` + 扩展后的 `RuntimeTestRunnerFull` | ✅ 编译通过，运行期 8 秒验证（见 `docs/verification.md`） |
 
 ## 两个关键坑
 
@@ -73,6 +74,55 @@ CUSTOM_TASKS = {
 | `?game=/Script/...` 覆盖 | GameMode 不生效 | 改成"把 Actor 放进关卡"更稳 |
 | 日志位置 | stdout 里看不到 | 去 `~/Library/Logs/<Project>/<Project>.log` |
 
+
+## 巡逻任务 `BTTask_Patrol`（v1.4.0）
+
+```cpp
+UCLASS()
+class UETASKS_API UBTTask_Patrol : public UBTTaskNode
+{
+    GENERATED_BODY()
+public:
+    UPROPERTY(EditAnywhere, Category = "Patrol") int32 PointCount = 4;
+    UPROPERTY(EditAnywhere, Category = "Patrol") float Radius = 500.f;
+    UPROPERTY(EditAnywhere, Category = "Patrol") float ArriveDistance = 60.f;
+    UPROPERTY(EditAnywhere, Category = "Patrol") float WaitSeconds = 1.f;
+    UPROPERTY(EditAnywhere, Category = "Patrol") float MoveSpeed = 300.f;
+};
+```
+
+实现要点：
+
+- 出生点在 `InitializeMemory`（树实例初始化，Pawn 还在出生点）缓存，和 `ReturnToSpawn` 同一时机；
+- 路径点 = 出生点 + `(cos θ, sin θ) * Radius`，θ = `2π * i / PointCount`，不需要存 TArray
+  （节点实例内存保持可平凡析构，避开放置 new/析构的坑）；
+- 到点后 `WaitSeconds` 倒计时，到时间再走下一个；最后一个点回到第一个点，永不返回 Succeeded；
+- 有 NavData 走 `MoveToLocation`，没有则直线退化（`AddActorWorldOffset` + 挡路告警），和 `MoveToTarget` 一致；
+- 到点日志固定格式：`[BT] Patrol point=2/4 pos=(41,656,0) arrived=1`。
+
+## 运行期 runner：换树不用改 C++（v1.4.0）
+
+`ARuntimeTestRunnerFull` 新增两个 `UPROPERTY(EditAnywhere)`：
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `TreePath` | `/Game/AI/BT_MonsterFull.BT_MonsterFull` | 要加载的行为树 |
+| `DestroyTargetAt` | `-1` | 多少秒后销毁 Dummy 模拟“目标清空”；<=0 不销毁 |
+| `RunSeconds` | `8` | 跑多久后打 RESULT 并退出 |
+
+把 runner 放进关卡用 `ue-project/place_tree_runner.py`（可直接指定树和计时）：
+
+```bash
+DSH_TREE=/Game/AI/BT_MonsterPatrol.BT_MonsterPatrol DSH_DESTROY_AT=2.0 \
+"/path/to/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject \
+  -run=pythonscript -script=ue-project/place_tree_runner.py -nullrhi -unattended -nosplash -stdout
+
+# 然后 -game 跑起来，日志在 ~/Library/Logs/UETasks/UETasks.log
+"/path/to/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject /Game/Maps/TestMap \
+  -game -nullrhi -unattended -nosplash -stdout
+```
+
+> 本机 headless `-game` 下世界时间推进比墙钟快，核对时长用日志里的 `t=`/帧号，不要用时间戳差值。
 
 ## 实战 bug：一刀打三下 + 误伤友军
 

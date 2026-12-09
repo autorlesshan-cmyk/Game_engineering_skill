@@ -1,0 +1,46 @@
+{
+  "name": "BT_MonsterDecorRuntime",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "Sequence",
+    "children": [
+      {
+        "type": "SelectTarget",
+        "decorators": [
+          {
+            "type": "Repeater",
+            "args": {
+              "NumLoops": 2
+            }
+          }
+        ],
+        "args": {
+          "radius": 1500,
+          "targetKey": "TargetActor",
+          "targetClass": "/Script/UETasks.TargetDummy"
+        }
+      },
+      {
+        "type": "Wait",
+        "args": {
+          "seconds": 0.3
+        }
+      },
+      {
+        "type": "Patrol",
+        "args": {
+          "PointCount": 3,
+          "Radius": 300,
+          "ArriveDistance": 60,
+          "WaitSeconds": 0.2,
+          "MoveSpeed": 600
+        }
+      }
+    ]
+  }
+}

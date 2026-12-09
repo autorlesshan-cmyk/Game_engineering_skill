@@ -1,0 +1,104 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_decor_runtime.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 1,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Patrol",
+      "ue": "BTTask_Patrol"
+    },
+    {
+      "depth": 0,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [
+    "TargetActor"
+  ],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterDecorRuntime_BB.BT_MonsterDecorRuntime_BB",
+    "state": "created"
+  },
+  "reused": false,
+  "props_applied": [
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5986b725800) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "1500.0"
+      }
+    },
+    {
+      "node": "Patrol",
+      "values": {
+        "point_count": "3",
+        "radius": "300.0",
+        "arrive_distance": "60.0",
+        "wait_seconds": "0.20000000298023224",
+        "move_speed": "600.0"
+      }
+    }
+  ],
+  "decorators_applied": [
+    {
+      "node": "SelectTarget",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=2,Key=\"\")"
+          }
+        }
+      ]
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterDecorRuntime.BT_MonsterDecorRuntime",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_0",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=2,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Patrol",
+      "name": "BTTask_Patrol_0",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

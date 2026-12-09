@@ -32,7 +32,8 @@ void ARuntimeTestRunnerFull::BeginPlay()
         return;
     }
 
-    UE_LOG(LogTemp, Log, TEXT("[TEST] full runner begin (BT_MonsterFull)"));
+    UE_LOG(LogTemp, Log, TEXT("[TEST] runner begin tree=%s runSeconds=%.1f destroyTargetAt=%.1f"),
+        *TreePath, RunSeconds, DestroyTargetAt);
 
     // 出生点放在 y=400 的直线上：避开 -game 模式下 GameMode 在原点附近生成的 DefaultPawn
     // （它带胶囊碰撞，会把测试 Agent 的 sweep 移动挡住，导致“位置不变”）
@@ -69,10 +70,10 @@ void ARuntimeTestRunnerFull::BeginPlay()
         UE_LOG(LogTemp, Error, TEXT("[TEST] agent has NO root component"));
     }
 
-    UBehaviorTree* Tree = LoadObject<UBehaviorTree>(nullptr, TEXT("/Game/AI/BT_MonsterFull.BT_MonsterFull"));
+    UBehaviorTree* Tree = LoadObject<UBehaviorTree>(nullptr, *TreePath);
     if (!Tree)
     {
-        UE_LOG(LogTemp, Error, TEXT("[TEST] BT asset not found: /Game/AI/BT_MonsterFull"));
+        UE_LOG(LogTemp, Error, TEXT("[TEST] BT asset not found: %s"), *TreePath);
         FGenericPlatformMisc::RequestExit(false);
         return;
     }
@@ -88,6 +89,28 @@ void ARuntimeTestRunnerFull::BeginPlay()
 
     World->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &ARuntimeTestRunnerFull::LogState), 0.5f, true);
     World->GetTimerManager().SetTimer(EndTimerHandle, FTimerDelegate::CreateUObject(this, &ARuntimeTestRunnerFull::FinishTest), RunSeconds, false);
+    if (DestroyTargetAt > 0.f)
+    {
+        // 模拟“目标清空”：到时销毁 Dummy，让 SelectTarget 失败，树改走 Patrol 分支
+        World->GetTimerManager().SetTimer(ClearTargetTimerHandle,
+            FTimerDelegate::CreateUObject(this, &ARuntimeTestRunnerFull::ClearTarget), DestroyTargetAt, false);
+    }
+}
+
+void ARuntimeTestRunnerFull::ClearTarget()
+{
+    UWorld* World = GetWorld();
+    const float Now = World ? World->GetTimeSeconds() : -1.f;
+    if (!Dummy.IsValid())
+    {
+        UE_LOG(LogTemp, Log, TEXT("[TEST] target clear skipped: dummy already gone t=%.2f"), Now);
+        return;
+    }
+
+    UE_LOG(LogTemp, Log, TEXT("[TEST] target cleared t=%.2f dummy=%s pos=%s (simulate target lost)"),
+        Now, *Dummy->GetName(), *FormatLocation(Dummy->GetActorLocation()));
+    Dummy->Destroy();
+    Dummy = nullptr;
 }
 
 void ARuntimeTestRunnerFull::LogState()

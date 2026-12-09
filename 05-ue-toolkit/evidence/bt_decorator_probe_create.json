@@ -1,0 +1,115 @@
+{
+  "mode": "create",
+  "asset": "/Game/AI/BT_DecorProbeV2",
+  "steps": [
+    {
+      "step": "类能力探测（Inverter / SimpleParallel）",
+      "ok": true,
+      "value": {
+        "has_BTDecorator_Loop": true,
+        "has_BTDecorator_Inverter": false,
+        "load_class_Inverter": "None",
+        "has_BTComposite_SimpleParallel": true,
+        "all_native_decorators": [
+          "BTDecorator_Blackboard",
+          "BTDecorator_BlackboardBase",
+          "BTDecorator_BlueprintBase",
+          "BTDecorator_CheckGameplayTagsOnActor",
+          "BTDecorator_CompareBBEntries",
+          "BTDecorator_ConditionalLoop",
+          "BTDecorator_ConeCheck",
+          "BTDecorator_Cooldown",
+          "BTDecorator_DoesPathExist",
+          "BTDecorator_ForceSuccess",
+          "BTDecorator_IsAtLocation",
+          "BTDecorator_IsBBEntryOfClass",
+          "BTDecorator_KeepInCone",
+          "BTDecorator_Loop",
+          "BTDecorator_LoopUntil",
+          "BTDecorator_Optional",
+          "BTDecorator_ReachedMoveGoal",
+          "BTDecorator_SetTagCooldown",
+          "BTDecorator_TagCooldown",
+          "BTDecorator_TimeLimit"
+        ],
+        "SimpleParallel": {
+          "children": 2,
+          "finish_mode_default": "<BTParallelMode.ABORT_BACKGROUND: 0>",
+          "finish_mode_write_ok": true,
+          "finish_mode_after": "<BTParallelMode.WAIT_FOR_BACKGROUND: 1>"
+        }
+      }
+    }
+  ],
+  "result": {
+    "reused": false,
+    "bt": "/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2",
+    "capabilities": {
+      "has_BTDecorator_Loop": true,
+      "has_BTDecorator_Inverter": false,
+      "load_class_Inverter": "None",
+      "has_BTComposite_SimpleParallel": true,
+      "all_native_decorators": [
+        "BTDecorator_Blackboard",
+        "BTDecorator_BlackboardBase",
+        "BTDecorator_BlueprintBase",
+        "BTDecorator_CheckGameplayTagsOnActor",
+        "BTDecorator_CompareBBEntries",
+        "BTDecorator_ConditionalLoop",
+        "BTDecorator_ConeCheck",
+        "BTDecorator_Cooldown",
+        "BTDecorator_DoesPathExist",
+        "BTDecorator_ForceSuccess",
+        "BTDecorator_IsAtLocation",
+        "BTDecorator_IsBBEntryOfClass",
+        "BTDecorator_KeepInCone",
+        "BTDecorator_Loop",
+        "BTDecorator_LoopUntil",
+        "BTDecorator_Optional",
+        "BTDecorator_ReachedMoveGoal",
+        "BTDecorator_SetTagCooldown",
+        "BTDecorator_TagCooldown",
+        "BTDecorator_TimeLimit"
+      ],
+      "SimpleParallel": {
+        "children": 2,
+        "finish_mode_default": "<BTParallelMode.ABORT_BACKGROUND: 0>",
+        "finish_mode_write_ok": true,
+        "finish_mode_after": "<BTParallelMode.WAIT_FOR_BACKGROUND: 1>"
+      }
+    },
+    "snapshot_before_save": {
+      "root_decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=5,Key=\"\")"
+        }
+      ],
+      "root": {
+        "class": "BTComposite_Selector",
+        "children": [
+          {
+            "class": "BTComposite_Sequence",
+            "link_decorators": [
+              {
+                "class": "BTDecorator_Loop",
+                "num_loops": "(DefaultValue=3,Key=\"\")"
+              }
+            ]
+          },
+          {
+            "class": "BTTask_Wait",
+            "link_decorators": [
+              {
+                "class": "BTDecorator_Loop",
+                "num_loops": "(DefaultValue=2,Key=\"\")"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "saved": true
+  },
+  "ok": true
+}

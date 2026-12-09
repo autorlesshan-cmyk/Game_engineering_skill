@@ -1,0 +1,39 @@
+{
+  "mode": "verify",
+  "asset": "/Game/AI/BT_DecorProbeV2",
+  "steps": [],
+  "result": {
+    "snapshot": {
+      "root_decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=5,Key=\"\")"
+        }
+      ],
+      "root": {
+        "class": "BTComposite_Selector",
+        "children": [
+          {
+            "class": "BTComposite_Sequence",
+            "link_decorators": [
+              {
+                "class": "BTDecorator_Loop",
+                "num_loops": "(DefaultValue=3,Key=\"\")"
+              }
+            ]
+          },
+          {
+            "class": "BTTask_Wait",
+            "link_decorators": [
+              {
+                "class": "BTDecorator_Loop",
+                "num_loops": "(DefaultValue=2,Key=\"\")"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "ok": true
+}

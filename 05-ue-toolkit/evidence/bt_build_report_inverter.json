@@ -1,0 +1,53 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/probe_inverter_unsupported.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 0,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    }
+  ],
+  "unsupported": [
+    {
+      "node": "Inverter",
+      "kind": "decorator",
+      "reason": "UE 5.8 没有 UBTDecorator_Inverter：AIModule 的 19 个原生装饰器里没有它，Python 绑定与 load_class('/Script/AIModule.BTDecorator_Inverter') 都拿不到；UE 的装饰器是“进入节点前的条件闸门”，不反转子节点返回值，唯一的 NOT 是装饰器逻辑运算 FBTDecoratorLogic::Not（Python 里 Operation/Number 是 protected 写不了，且只反转条件）。因此生成器不支持 Inverter；要等价语义只能自定义 C++/Blueprint 任务。"
+    }
+  ],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterInverterUnsupported_BB.BT_MonsterInverterUnsupported_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "decorators_applied": [
+    {
+      "node": "Wait",
+      "is_root": false,
+      "applied": []
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterInverterUnsupported.BT_MonsterInverterUnsupported",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

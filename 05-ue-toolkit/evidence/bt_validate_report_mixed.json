@@ -1,0 +1,94 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_mixed.json",
+  "asset": "/Game/AI/BT_MonsterMixed",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterMixed"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterMixed"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterMixed_BB.BT_MonsterMixed_BB' (0xa8d476157c0) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Selector{BTDecorator_Loop:2}[BTComposite_Sequence{BTDecorator_Loop:3}[BTTask_SelectTarget, BTComposite_SimpleParallel[BTTask_CastSkill, BTComposite_Sequence[BTTask_Wait]]], BTTask_Patrol] got=BTComposite_Selector{BTDecorator_Loop:2}[BTComposite_Sequence{BTDecorator_Loop:3}[BTTask_SelectTarget, BTComposite_SimpleParallel[BTTask_CastSkill, BTComposite_Sequence[BTTask_Wait]]], BTTask_Patrol]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={'root': [('BTDecorator_Loop', 2)], 'root/0': [('BTDecorator_Loop', 3)]} got={'root': [('BTDecorator_Loop', 2)], 'root/0': [('BTDecorator_Loop', 3)]}"
+    },
+    {
+      "name": "SimpleParallel 子节点数=2（）",
+      "ok": true,
+      "detail": "实际 2 个：BTComposite_SimpleParallel[BTTask_CastSkill, BTComposite_Sequence[BTTask_Wait]]"
+    },
+    {
+      "name": "SimpleParallel 第 1 个子节点是任务",
+      "ok": true,
+      "detail": "BTTask_CastSkill"
+    },
+    {
+      "name": "SimpleParallel 第 2 个子节点是组合",
+      "ok": true,
+      "detail": "BTComposite_Sequence"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {
+      "root": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ],
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          3
+        ]
+      ]
+    },
+    "got": {
+      "root": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ],
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          3
+        ]
+      ]
+    }
+  },
+  "redirectors": [],
+  "ok": true
+}

@@ -1,21 +1,11 @@
 {
-  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_full.json",
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_patrol.json",
   "asset_dir": "/Game/AI",
   "created": [
     {
       "depth": 2,
       "node": "SelectTarget",
       "ue": "BTTask_SelectTarget"
-    },
-    {
-      "depth": 2,
-      "node": "IsTargetValid",
-      "ue": "BTTask_IsTargetValid"
-    },
-    {
-      "depth": 2,
-      "node": "LockTarget",
-      "ue": "BTTask_LockTarget"
     },
     {
       "depth": 2,
@@ -28,19 +18,14 @@
       "ue": "BTTask_CastSkill"
     },
     {
-      "depth": 2,
-      "node": "Wait",
-      "ue": "BTTask_Wait"
-    },
-    {
       "depth": 1,
       "node": "Sequence",
       "ue": "BTComposite_Sequence"
     },
     {
       "depth": 1,
-      "node": "ReturnToSpawn",
-      "ue": "BTTask_ReturnToSpawn"
+      "node": "Patrol",
+      "ue": "BTTask_Patrol"
     },
     {
       "depth": 0,
@@ -52,7 +37,7 @@
   "errors": [],
   "blackboard_keys_added": [],
   "blackboard": {
-    "path": "/Game/AI/BT_MonsterFull_BB.BT_MonsterFull_BB",
+    "path": "/Game/AI/BT_MonsterPatrol_BB.BT_MonsterPatrol_BB",
     "state": "created"
   },
   "reused": true,
@@ -60,23 +45,9 @@
     {
       "node": "SelectTarget",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x7b3227f6400) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xb347e754c00) Class 'Class'>",
         "target_key": "TargetActor",
-        "radius": "2000.0"
-      }
-    },
-    {
-      "node": "IsTargetValid",
-      "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x7b3227f6400) Class 'Class'>",
-        "target_key": "TargetActor"
-      }
-    },
-    {
-      "node": "LockTarget",
-      "values": {
-        "target_key": "TargetActor",
-        "lock_key": "bTargetLocked"
+        "radius": "1500.0"
       }
     },
     {
@@ -90,7 +61,7 @@
     {
       "node": "CastSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x7b3227f6400) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xb347e754c00) Class 'Class'>",
         "skill_id": "melee_01",
         "duration": "1.2000000476837158",
         "cooldown": "3.0",
@@ -99,59 +70,53 @@
       }
     },
     {
-      "node": "ReturnToSpawn",
+      "node": "Patrol",
       "values": {
-        "arrive_distance": "80.0",
-        "move_speed": "300.0"
+        "point_count": "4",
+        "radius": "300.0",
+        "arrive_distance": "60.0",
+        "wait_seconds": "0.4000000059604645",
+        "move_speed": "600.0"
       }
     }
   ],
-  "asset": "/Game/AI/BT_MonsterFull.BT_MonsterFull",
+  "asset": "/Game/AI/BT_MonsterPatrol.BT_MonsterPatrol",
   "dump": [
     {
       "depth": 0,
       "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_1"
+      "name": "BTComposite_Selector_1",
+      "decorators": []
     },
     {
       "depth": 1,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_1"
+      "name": "BTComposite_Sequence_1",
+      "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_SelectTarget",
-      "name": "BTTask_SelectTarget_1"
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_IsTargetValid",
-      "name": "BTTask_IsTargetValid_1"
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_LockTarget",
-      "name": "BTTask_LockTarget_1"
+      "name": "BTTask_SelectTarget_1",
+      "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_MoveToTarget",
-      "name": "BTTask_MoveToTarget_1"
+      "name": "BTTask_MoveToTarget_1",
+      "decorators": []
     },
     {
       "depth": 2,
       "class": "BTTask_CastSkill",
-      "name": "BTTask_CastSkill_1"
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_Wait",
-      "name": "BTTask_Wait_1"
+      "name": "BTTask_CastSkill_1",
+      "decorators": []
     },
     {
       "depth": 1,
-      "class": "BTTask_ReturnToSpawn",
-      "name": "BTTask_ReturnToSpawn_1"
+      "class": "BTTask_Patrol",
+      "name": "BTTask_Patrol_1",
+      "decorators": []
     }
   ],
   "ok": true

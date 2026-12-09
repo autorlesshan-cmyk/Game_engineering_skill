@@ -4,10 +4,19 @@
   UnrealEditor-Cmd <Project>.uproject -run=pythonscript -script="<path>/bt_from_json.py" -nullrhi -unattended -nosplash -stdout
 
 输入：环境变量 DSH_BT_JSON 指向树 JSON；DSH_BT_PATH 为资产路径（默认 /Game/AI）。
-输出：资产 + 同目录同名 .report.json（记录生成了什么、哪些节点不支持）。
+输出：资产 + 同目录同名 .report.json（记录生成了什么、哪些节点/装饰器不支持）。
+
+支持的 JSON 扩展（v1.4.0）：
+  - 复合节点 `Parallel` → BTComposite_SimpleParallel（SimpleParallel 必须是 2 个子节点：
+    主任务 + 背景子树，顺序固定）。
+  - 节点级装饰器：`"decorators": [{"type": "Repeater", "args": {"NumLoops": 3}}]`。
+    UE 的装饰器不是子节点，挂在“父组合节点到该子节点的连线”上（FBTCompositeChild::Decorators）；
+    根节点的装饰器写在 UBehaviorTree::RootDecorators。实测可脚本化并持久化。
+  - `Inverter` 在 UE 5.8 没有对应类（无 UBTDecorator_Inverter），生成器如实记入 unsupported。
 """
 import json
 import os
+
 import unreal
 
 JSON_PATH = os.environ.get("DSH_BT_JSON", "")
@@ -86,6 +95,38 @@ CUSTOM_TASKS = {
                   "class_props": {"targetClass": "target_class"}},
     "ReturnToSpawn": {"class": "/Script/UETasks.BTTask_ReturnToSpawn",
                       "props": {"arriveDistance": "arrive_distance", "moveSpeed": "move_speed"}},
+    # v1.4.0：巡逻（C++ 新增）
+    "Patrol": {"class": "/Script/UETasks.BTTask_Patrol",
+               "int_props": {"PointCount": "point_count"},
+               "props": {"Radius": "radius", "ArriveDistance": "arrive_distance",
+                         "WaitSeconds": "wait_seconds", "MoveSpeed": "move_speed"}},
+}
+
+# 原生复合节点。Parallel 是 BTComposite_SimpleParallel：固定 2 个子节点（主任务 + 背景子树）。
+NATIVE_COMPOSITES = {
+    "Sequence": unreal.BTComposite_Sequence,
+    "Selector": unreal.BTComposite_Selector,
+    "Parallel": unreal.BTComposite_SimpleParallel,
+}
+
+# 装饰器映射：JSON type → UE 类 + 参数映射。
+# 注意：UE 装饰器不是子节点，挂在父组合节点的 FBTCompositeChild 上（根节点例外）。
+DECORATORS = {
+    # Unity 的 Repeater → UE 的 Loop 装饰器。NumLoops 在 5.8 是 FValueOrBBKey_Int32 结构体，
+    # 直接传 int 会报 “Cannot nativize 'int' as 'NumLoops'”，必须 import_text。
+    "Repeater": {"class": "/Script/AIModule.BTDecorator_Loop",
+                 "loops_args": ("NumLoops", "times"),
+                 "default_loops": 3},
+}
+
+# 引擎里没有原生类的装饰器：如实记录“生成器不支持”，不静默跳过。
+UNSUPPORTED_DECORATORS = {
+    "Inverter": ("UE 5.8 没有 UBTDecorator_Inverter：AIModule 的 19 个原生装饰器里没有它，"
+                 "Python 绑定与 load_class('/Script/AIModule.BTDecorator_Inverter') 都拿不到；"
+                 "UE 的装饰器是“进入节点前的条件闸门”，不反转子节点返回值，"
+                 "唯一的 NOT 是装饰器逻辑运算 FBTDecoratorLogic::Not（Python 里 Operation/Number "
+                 "是 protected 写不了，且只反转条件）。因此生成器不支持 Inverter；"
+                 "要等价语义只能自定义 C++/Blueprint 任务。"),
 }
 
 
@@ -117,15 +158,23 @@ def make_task(kind, args, bt):
                         pass
                 if not written:
                     report.setdefault("warnings", []).append(f"{kind}.{prop} 写入失败：{value!r}")
+        for arg_key, prop in spec.get("int_props", {}).items():
+            if arg_key in args:
+                try:
+                    task.set_editor_property(prop, int(args[arg_key]))
+                except Exception as exc:
+                    report.setdefault("warnings", []).append(f"{kind}.{prop} 写入失败：{exc}")
         for arg_key, prop in spec.get("props", {}).items():
             if arg_key in args:
                 try:
                     task.set_editor_property(prop, float(args[arg_key]))
                 except Exception:
                     pass
-        # 回读参数，证明 JSON 参数真的落到节点上（FName/类引用最容易静默失败）
+        # 回读参数，证明 JSON 参数真的落到节点上（FName/类引用/整数最容易被吞）
         applied = {}
-        for prop in list(spec.get("class_props", {}).values()) + list(spec.get("str_props", {}).values()) + list(spec.get("props", {}).values()):
+        readback_props = (list(spec.get("class_props", {}).values()) + list(spec.get("str_props", {}).values())
+                          + list(spec.get("int_props", {}).values()) + list(spec.get("props", {}).values()))
+        for prop in readback_props:
             try:
                 applied[prop] = str(task.get_editor_property(prop))
             except Exception:
@@ -142,23 +191,109 @@ def make_task(kind, args, bt):
     return None, None
 
 
-def build(node, bt, parent_children, depth=0):
+def make_decorator(spec, bt):
+    """按 JSON 规格创建一个装饰器对象；不支持的类型返回 (None, None) 并写报告。"""
+    kind = spec.get("type")
+    if kind in UNSUPPORTED_DECORATORS:
+        report["unsupported"].append({"node": kind, "kind": "decorator",
+                                      "reason": UNSUPPORTED_DECORATORS[kind]})
+        return None, None
+    entry = DECORATORS.get(kind)
+    if entry is None:
+        report["unsupported"].append({"node": kind, "kind": "decorator", "reason": "无装饰器映射"})
+        return None, None
+    cls = unreal.load_class(None, entry["class"])
+    if cls is None:
+        report["unsupported"].append({"node": kind, "kind": "decorator",
+                                      "reason": f"类加载失败：{entry['class']}"})
+        return None, None
+
+    dec = unreal.new_object(cls, outer=bt)
+    args = spec.get("args", {})
+    info = {"type": kind, "ue": cls.get_name(), "props": {}}
+
+    # Repeater → Loop：NumLoops 是 FValueOrBBKey_Int32
+    loops = None
+    for arg_name in entry.get("loops_args", ()):
+        if arg_name in args:
+            loops = int(args[arg_name])
+            break
+    if loops is None:
+        loops = entry.get("default_loops", 3)
+    try:
+        value = unreal.ValueOrBBKey_Int32()
+        value.import_text(f"(DefaultValue={loops})")
+        dec.set_editor_property("num_loops", value)
+        info["props"]["num_loops"] = dec.get_editor_property("num_loops").export_text()
+    except Exception as exc:
+        info["props"]["num_loops"] = f"<写入失败：{exc}>"
+        report.setdefault("warnings", []).append(f"Repeater.NumLoops 写入失败：{exc}")
+    return dec, info
+
+
+def apply_decorators(node, bt, child_struct=None, is_root=False):
+    """把 JSON 里的 decorators 挂到节点上。
+
+    非根节点：挂在父组合节点的 FBTCompositeChild::Decorators 上（UE 没有“装饰器子节点”这种东西）；
+    根节点：写在 UBehaviorTree::RootDecorators 上。
+    """
+    specs = node.get("decorators") or []
+    if not specs:
+        return []
+    applied = []
+    if is_root:
+        arr = bt.get_editor_property("root_decorators")
+    else:
+        arr = child_struct.get_editor_property("decorators")
+    for spec in specs:
+        dec, info = make_decorator(spec, bt)
+        if dec is not None:
+            arr.append(dec)
+            applied.append(info)
+    if is_root:
+        bt.set_editor_property("root_decorators", arr)
+    else:
+        child_struct.set_editor_property("decorators", arr)
+    report.setdefault("decorators_applied", []).append(
+        {"node": node.get("type"), "is_root": is_root, "applied": applied})
+    return applied
+
+
+def attach_child(parent_node, child_struct):
+    arr = parent_node.get_editor_property("children")
+    arr.append(child_struct)
+    parent_node.set_editor_property("children", arr)
+
+
+def build(node, bt, parent_node, depth=0):
     kind = node.get("type")
-    if kind in ("Sequence", "Selector", "Parallel"):
-        cls = {"Sequence": unreal.BTComposite_Sequence,
-               "Selector": unreal.BTComposite_Selector,
-               "Parallel": unreal.BTComposite_SimpleParallel}[kind]
+    if kind in NATIVE_COMPOSITES:
+        cls = NATIVE_COMPOSITES[kind]
         comp = unreal.new_object(cls, outer=bt)
-        for child in node.get("children", []):
-            build(child, bt, comp, depth + 1)
+
+        if kind == "Parallel":
+            kids = node.get("children", [])
+            if len(kids) != 2:
+                report.setdefault("warnings", []).append(
+                    f"Parallel(BTComposite_SimpleParallel) 需要且只接受 2 个子节点"
+                    f"（主任务 + 背景子树），JSON 里是 {len(kids)} 个")
+            elif kids[1].get("type") not in NATIVE_COMPOSITES:
+                report.setdefault("warnings", []).append(
+                    "Parallel 的第二个子节点在 UE 里必须是完整子树（组合节点），当前不是")
+
+        # 装饰器要先写到“父节点的子节点连线”上，再挂到父节点
         if depth == 0:
             bt.set_editor_property("root_node", comp)
-        elif parent_children is not None:
+            apply_decorators(node, bt, is_root=True)
+        else:
             child = unreal.BTCompositeChild()
             child.set_editor_property("child_composite", comp)
-            arr = parent_children.get_editor_property("children")
-            arr.append(child)
-            parent_children.set_editor_property("children", arr)
+            apply_decorators(node, bt, child_struct=child, is_root=False)
+            if parent_node is not None:
+                attach_child(parent_node, child)
+
+        for sub in node.get("children", []):
+            build(sub, bt, comp, depth + 1)
         report["created"].append({"depth": depth, "node": kind, "ue": cls.__name__})
         return comp
 
@@ -166,25 +301,43 @@ def build(node, bt, parent_children, depth=0):
     if task is None:
         report["unsupported"].append({"node": kind, "reason": "无原生任务；需自定义 Blueprint 任务"})
         return None
-    if parent_children is not None:
+    if parent_node is not None:
         child = unreal.BTCompositeChild()
         child.set_editor_property("child_task", task)
-        arr = parent_children.get_editor_property("children")
-        arr.append(child)
-        parent_children.set_editor_property("children", arr)
+        apply_decorators(node, bt, child_struct=child, is_root=False)
+        attach_child(parent_node, child)
     report["created"].append({"depth": depth, "node": kind, "ue": ue_name})
     return task
 
 
-def dump_tree(bt, limit=200):
+def read_decorators(arr):
+    out = []
+    for dec in arr:
+        entry = {"class": dec.get_class().get_name()}
+        try:
+            entry["num_loops"] = dec.get_editor_property("num_loops").export_text()
+        except Exception:
+            pass
+        out.append(entry)
+    return out
+
+
+def dump_tree(bt, limit=400):
     root = bt.get_editor_property("root_node")
     if root is None:
         return {"error": "root_node 为空"}
+    try:
+        root_decorators = read_decorators(bt.get_editor_property("root_decorators"))
+    except Exception:
+        root_decorators = []
+
     lines = []
-    def walk(node, depth):
+
+    def walk(node, decorators, depth):
         if node is None or len(lines) > limit:
             return
-        lines.append({"depth": depth, "class": node.get_class().get_name(), "name": node.get_name()})
+        lines.append({"depth": depth, "class": node.get_class().get_name(),
+                      "name": node.get_name(), "decorators": decorators})
         try:
             children = node.get_editor_property("children")
         except Exception:
@@ -198,8 +351,13 @@ def dump_tree(bt, limit=200):
                     sub = None
                 if sub is not None:
                     break
-            walk(sub, depth + 1)
-    walk(root, 0)
+            try:
+                dec = read_decorators(child.get_editor_property("decorators"))
+            except Exception:
+                dec = []
+            walk(sub, dec, depth + 1)
+
+    walk(root, root_decorators, 0)
     return lines
 
 
@@ -214,6 +372,7 @@ def main():
         if unreal.EditorAssetLibrary.does_asset_exist(existing):
             bt = unreal.EditorAssetLibrary.load_asset(existing)
             bt.set_editor_property("root_node", None)   # 重建前清空根
+            bt.set_editor_property("root_decorators", [])
             report["reused"] = True
         else:
             bt = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, ASSET_DIR, unreal.BehaviorTree, None)

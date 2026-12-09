@@ -1,0 +1,80 @@
+{
+  "name": "BT_MonsterMixed",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "Selector",
+    "decorators": [
+      {
+        "type": "Repeater",
+        "args": {
+          "NumLoops": 2
+        }
+      }
+    ],
+    "children": [
+      {
+        "type": "Sequence",
+        "decorators": [
+          {
+            "type": "Repeater",
+            "args": {
+              "NumLoops": 3
+            }
+          }
+        ],
+        "children": [
+          {
+            "type": "SelectTarget",
+            "args": {
+              "radius": 1500,
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "Parallel",
+            "children": [
+              {
+                "type": "CastSkill",
+                "args": {
+                  "skillId": "melee_01",
+                  "duration": 1.2,
+                  "cooldown": 0.5,
+                  "hitRadius": 200,
+                  "damage": 25,
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "Sequence",
+                "children": [
+                  {
+                    "type": "Wait",
+                    "args": {
+                      "seconds": 0.2
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Patrol",
+        "args": {
+          "PointCount": 4,
+          "Radius": 500,
+          "ArriveDistance": 60,
+          "WaitSeconds": 0.4,
+          "MoveSpeed": 600
+        }
+      }
+    ]
+  }
+}

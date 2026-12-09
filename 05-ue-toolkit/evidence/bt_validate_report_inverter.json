@@ -1,0 +1,56 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/probe_inverter_unsupported.json",
+  "asset": "/Game/AI/BT_MonsterInverterUnsupported",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterInverterUnsupported"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterInverterUnsupported"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterInverterUnsupported_BB.BT_MonsterInverterUnsupported_BB' (0xbc0adea1140) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Sequence[BTTask_Wait] got=BTComposite_Sequence[BTTask_Wait]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={} got={}"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "warnings": [
+    "装饰器 Inverter 在 UE 5.8 无原生类，生成器标记 unsupported，校验跳过"
+  ],
+  "decorators": {
+    "want": {},
+    "got": {}
+  },
+  "redirectors": [],
+  "ok": true
+}

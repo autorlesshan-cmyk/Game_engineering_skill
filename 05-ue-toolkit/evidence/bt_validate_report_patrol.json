@@ -1,0 +1,53 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_patrol.json",
+  "asset": "/Game/AI/BT_MonsterPatrol",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterPatrol"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterPatrol"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterPatrol_BB.BT_MonsterPatrol_BB' (0x66db6dca920) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_MoveToTarget, BTTask_CastSkill], BTTask_Patrol] got=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_MoveToTarget, BTTask_CastSkill], BTTask_Patrol]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={} got={}"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {},
+    "got": {}
+  },
+  "redirectors": [],
+  "ok": true
+}

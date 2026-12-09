@@ -1,0 +1,14 @@
+{
+  "asset": "/Game/AI/BT_MonsterInverterUnsupported",
+  "dependencies": [
+    {
+      "path": "/Game/AI/BT_MonsterInverterUnsupported_BB"
+    },
+    {
+      "path": "/Script/AIModule"
+    }
+  ],
+  "missing": [],
+  "externals": [],
+  "independent": true
+}

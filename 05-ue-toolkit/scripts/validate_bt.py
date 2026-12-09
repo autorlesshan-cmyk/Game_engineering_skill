@@ -1,12 +1,20 @@
-"""校验：UE 行为树资产结构 vs JSON 规格；命名、黑板、重定向器。
+"""校验：UE 行为树资产结构 vs JSON 规格；命名、黑板、复合节点、装饰器、重定向器。
 
 环境变量：
   DSH_BT_SPEC   JSON 规格路径（含 name/root/blackboard）
   DSH_BT_ASSET  资产路径，如 /Game/AI/BT_MonsterMelee
 输出：与 spec 同目录的 bt_validate_report.json
+
+v1.4.0 起期望结构包含装饰器：
+  - 非根节点的装饰器挂在“父组合节点到该子节点的连线”上（FBTCompositeChild::Decorators）；
+  - 根节点的装饰器在 UBehaviorTree::RootDecorators；
+  - 目前支持 Repeater → BTDecorator_Loop（同时比对 NumLoops 默认值）；
+  - Inverter 在 UE 5.8 无原生类，生成器不支持，校验时跳过并记 warning。
 """
 import json
 import os
+import re
+
 import unreal
 
 SPEC = os.environ.get("DSH_BT_SPEC", "")
@@ -20,20 +28,72 @@ def check(name, ok, detail=""):
         report["issues"].append(f"{name}: {detail}")
 
 
+COMPOSITES = {"Sequence": "BTComposite_Sequence", "Selector": "BTComposite_Selector",
+              "Parallel": "BTComposite_SimpleParallel"}
+TASKS = {"Wait": "BTTask_Wait",
+         "HitBox": "BTTask_HitBox", "SelectTarget": "BTTask_SelectTarget",
+         "EnterStun": "BTTask_EnterStun", "Die": "BTTask_Die",
+         "MoveToTarget": "BTTask_MoveToTarget", "IsTargetValid": "BTTask_IsTargetValid",
+         "LockTarget": "BTTask_LockTarget", "CastSkill": "BTTask_CastSkill",
+         "ReturnToSpawn": "BTTask_ReturnToSpawn", "Patrol": "BTTask_Patrol"}
+DECORATORS = {"Repeater": "BTDecorator_Loop"}
+# 已知 UE 无原生实现、生成器会记 unsupported 的装饰器：校验时跳过结构比对并记 warning
+NO_NATIVE_DECORATORS = {"Inverter"}
+
+
+def expected_decorators(node):
+    """JSON 的 decorators → [(UE 类名, NumLoops)].
+
+    NumLoops 只对 Loop 装饰器有意义；其它装饰器第二位为 None。
+    """
+    out = []
+    for spec in node.get("decorators") or []:
+        kind = spec.get("type")
+        if kind in NO_NATIVE_DECORATORS:
+            report.setdefault("warnings", []).append(
+                f"装饰器 {kind} 在 UE 5.8 无原生类，生成器标记 unsupported，校验跳过")
+            continue
+        ue = DECORATORS.get(kind)
+        if ue is None:
+            report.setdefault("warnings", []).append(f"装饰器 {kind} 无映射，校验跳过")
+            continue
+        args = spec.get("args", {})
+        loops = None
+        if ue == "BTDecorator_Loop":
+            loops = int(args.get("NumLoops", args.get("times", 3)))
+        out.append((ue, loops))
+    return out
+
+
 def expected_shape(node):
-    """把 JSON 树压成 (class_kind, [children]) 便于结构比对。"""
+    """把 JSON 树压成 {class, decorators, children} 便于结构比对。"""
     kind = node.get("type")
-    mapping = {"Sequence": "BTComposite_Sequence", "Selector": "BTComposite_Selector",
-               "Parallel": "BTComposite_SimpleParallel", "Wait": "BTTask_Wait",
-               "HitBox": "BTTask_HitBox", "SelectTarget": "BTTask_SelectTarget",
-               "EnterStun": "BTTask_EnterStun", "Die": "BTTask_Die",
-               "MoveToTarget": "BTTask_MoveToTarget", "IsTargetValid": "BTTask_IsTargetValid",
-               "LockTarget": "BTTask_LockTarget", "CastSkill": "BTTask_CastSkill",
-               "ReturnToSpawn": "BTTask_ReturnToSpawn"}
-    return mapping.get(kind, f"UNMAPPED:{kind}"), [expected_shape(c) for c in node.get("children", [])]
+    cls = COMPOSITES.get(kind) or TASKS.get(kind) or f"UNMAPPED:{kind}"
+    return {"class": cls, "decorators": expected_decorators(node),
+            "children": [expected_shape(c) for c in node.get("children", [])]}
 
 
-def actual_shape(node):
+def parse_int_default(export_text):
+    """从 FValueOrBBKey_Int32 的 export_text 里取 DefaultValue：'(DefaultValue=3,Key="")'。"""
+    match = re.search(r"DefaultValue=(-?\d+)", export_text or "")
+    return int(match.group(1)) if match else None
+
+
+def actual_decorators(arr):
+    out = []
+    for dec in arr:
+        ue = dec.get_class().get_name()
+        loops = None
+        if ue == "BTDecorator_Loop":
+            try:
+                loops = parse_int_default(dec.get_editor_property("num_loops").export_text())
+            except Exception:
+                loops = None
+        out.append((ue, loops))
+    return out
+
+
+def actual_shape(node, decorators):
     if node is None:
         return None
     cls = node.get_class().get_name()
@@ -51,8 +111,47 @@ def actual_shape(node):
                 sub = None
             if sub is not None:
                 break
-        kids.append(actual_shape(sub))
-    return cls, kids
+        try:
+            dec = actual_decorators(child.get_editor_property("decorators"))
+        except Exception:
+            dec = []
+        kids.append(actual_shape(sub, dec))
+    return {"class": cls, "decorators": decorators, "children": kids}
+
+
+def structure_of(shape):
+    """只保留类名与子结构（去掉装饰器），单独比对。"""
+    if shape is None:
+        return None
+    return {"class": shape["class"], "children": [structure_of(c) for c in shape["children"]]}
+
+
+def collect_decorators(shape, path="root", out=None):
+    """把装饰器摊平成 {路径: [(类名, NumLoops)]}，方便精确报差异。"""
+    if out is None:
+        out = {}
+    if shape is None:
+        return out
+    if shape.get("decorators"):
+        out[path] = shape["decorators"]
+    for index, child in enumerate(shape.get("children") or []):
+        collect_decorators(child, f"{path}/{index}", out)
+    return out
+
+
+def describe(shape, max_depth=6):
+    """紧凑的可读结构，用于失败时写进报告（避免报告里一大坨 JSON）。"""
+    def rec(node, depth):
+        if node is None:
+            return "None"
+        name = node["class"]
+        if node.get("decorators"):
+            name += "{" + ",".join(f"{d[0]}" + (f":{d[1]}" if d[1] is not None else "")
+                                   for d in node["decorators"]) + "}"
+        if depth >= max_depth or not node.get("children"):
+            return name
+        return name + "[" + ", ".join(rec(c, depth + 1) for c in node["children"]) + "]"
+    return rec(shape, 0)
 
 
 def main():
@@ -82,9 +181,40 @@ def main():
             else:
                 check("黑板键完整", True, str(have))
 
+        root_node = asset.get_editor_property("root_node")
+        try:
+            root_decorators = actual_decorators(asset.get_editor_property("root_decorators"))
+        except Exception:
+            root_decorators = []
         want = expected_shape(spec["root"])
-        got = actual_shape(asset.get_editor_property("root_node"))
-        check("树结构一致", want == got, f"want={want} got={got}")
+        got = actual_shape(root_node, root_decorators)
+
+        check("树结构一致", structure_of(want) == structure_of(got),
+              f"want={describe(want)} got={describe(got)}")
+
+        want_dec = collect_decorators(want)
+        got_dec = collect_decorators(got)
+        check("装饰器一致", want_dec == got_dec, f"want={want_dec} got={got_dec}")
+        report["decorators"] = {"want": want_dec, "got": got_dec}
+
+        # BTComposite_SimpleParallel 的运行期约束：恰好 2 个子节点（主任务 + 背景子树）
+        def check_parallel(node):
+            if node is None:
+                return
+            if node["class"] == "BTComposite_SimpleParallel":
+                ok = len(node["children"]) == 2
+                check(f"SimpleParallel 子节点数=2（{node.get('name', '')}）", ok,
+                      f"实际 {len(node['children'])} 个：{describe(node)}")
+                if ok:
+                    first, second = node["children"]
+                    check("SimpleParallel 第 1 个子节点是任务", first["class"].startswith("BTTask"),
+                          first["class"])
+                    check("SimpleParallel 第 2 个子节点是组合", second["class"].startswith("BTComposite"),
+                          second["class"])
+            for child in node.get("children") or []:
+                check_parallel(child)
+
+        check_parallel(got)
 
         # 依赖闭合：树的 /Game 依赖是否都存在
         registry = unreal.AssetRegistryHelpers.get_asset_registry()
@@ -99,11 +229,11 @@ def main():
         # 重定向器：/Game 下不应残留
         redirectors = []
         try:
-            for asset in unreal.EditorAssetLibrary.list_assets("/Game", recursive=True, include_folder=False):
-                data = unreal.EditorAssetLibrary.find_asset_data(asset)
+            for asset_path in unreal.EditorAssetLibrary.list_assets("/Game", recursive=True, include_folder=False):
+                data = unreal.EditorAssetLibrary.find_asset_data(asset_path)
                 cls = str(data.asset_class_path.asset_name) if data.is_valid() else ""
                 if "Redirector" in cls:
-                    redirectors.append(asset)
+                    redirectors.append(asset_path)
         except Exception as exc:
             report.setdefault("warnings", []).append(f"重定向器扫描失败: {exc}")
         report["redirectors"] = redirectors
