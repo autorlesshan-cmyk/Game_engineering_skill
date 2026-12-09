@@ -20,7 +20,7 @@
 | 步骤 | 脚本 | 产出 |
 |---|---|---|
 | JSON → 行为树 | `scripts/bt_from_json.py` | `BT_*` 资产 + 黑板资产 + **装饰器** + 构建报告 |
-| 结构校验 | `scripts/validate_bt.py` | 命名、黑板引用、树结构 vs JSON、装饰器 vs JSON、SimpleParallel 约束 |
+| 结构校验 | `scripts/validate_bt.py` | 命名、黑板引用、树结构 vs JSON、装饰器 vs JSON、SimpleParallel 约束、Invert 单子节点、ReactiveSelector 驱动服务 |
 | 装饰器探针 | `scripts/probe_decorators.py` | 实测 UE 5.8 能不能脚本化装饰器（create/verify 双进程） |
 | 依赖报告 | `scripts/deps_report.py` | 引用列表、是否可独立交付 |
 | 一键运行 | `run_ue.py`（`.sh` / `.bat` 包装） | 三步串联 + 结果摘要 |
@@ -87,17 +87,20 @@ python run_ue.py "D:\unreal engine\project\我的项目\我的项目.uproject" t
 ## 实测结果
 
 ```
-build:    ok=True   dump = Selector[ Sequence[SelectTarget, MoveToTarget, CastSkill],
-                                  Patrol ]（BT_MonsterPatrol）                     ✅
-validate: 8/8（树结构 + 装饰器 + 黑板 + 无重定向器）                               ✅
-deps:     3 项（BB + AIModule + UETasks），independent = true                    ✅
-运行期:   BT_MonsterPatrol 真跑 8 秒：技能命中（hits=1）→ t=2s 清目标 →
-          SelectTarget 失败 → [BT] Patrol begin → 4 个路径点依次到达并循环        ✅
-装饰器:   Repeater(NumLoops=2) 挂到 SelectTarget，运行期日志连续两行 SelectTarget ✅
-Inverter: UE 5.8 没有 BTDecorator_Inverter，生成器标 unsupported（不可行）        ❌
+build/validate: BT_MonsterParity 13/13 全 true；BT_MonsterParityRuntime 11/11 全 true ✅
+deps:            3 项（BB + AIModule + UETasks），independent = true                ✅
+C++ 编译:        20 个动作，Result: Succeeded，0 error                              ✅
+运行期 12s:      ReactiveSelector 抢占（preempt activeChild=1 preemptChild=0）      ✅
+                 Guard 条件失效回退（Guard condition lost ... abort branch）       ✅
+                 CastBestSkill 冷却回退（skip skill_a → skill_b → all_cooling）    ✅
+                 黑板三件套 写/读/自增（10 → 15）、Invert 双向、HasTarget 有/无目标 ✅
+单元测试:        生成器参数 11/11、UE 环境探测 21/21                                ✅
 ```
 
-节点覆盖（按 Unity 运行时 23 节点清单）：**14/23**，另有 UE 独有 `LockTarget`。详见 `docs/ue-mapping.md`。
+节点覆盖（按 Unity 运行时 23 节点清单）：**23/23 全部有 UE 实现并验证**
+（原生 5：Sequence/Selector/Parallel/Repeater/Wait；自定义 15；
+等价替代 3：ReactiveSelector/Inverter/Guard）。逐节点标注与语义差异见 `docs/ue-mapping.md`，运行期证据
+`evidence/ue_runtime_parity.log`。另有 UE 侧额外节点 `LockTarget`（不计入 23，运行期已验）。
 
 ## 限制（如实）
 
@@ -105,9 +108,13 @@ Inverter: UE 5.8 没有 BTDecorator_Inverter，生成器标 unsupported（不可
 - ~~战斗节点要 Blueprint~~ → **已解决**：10 个 C++ 自定义任务（含巡逻与无 NavMesh 直线退化），映射表见 `docs/ue-mapping.md`；
 - ~~没跑运行期~~ → **已解决**：`BT_MonsterFull`/`BT_MonsterPatrol` 在 `-game -nullrhi` 下真跑 8 秒，
   证据 `evidence/ue_runtime_full.log`、`evidence/ue_runtime_patrol.log`；
-- **`Inverter` 无法映射**：UE 5.8 没有 `UBTDecorator_Inverter`（装饰器只做条件闸门、不反转节点返回值），
-  生成器如实标 unsupported，见 `docs/ue-mapping.md`；
+- ~~`Inverter` 无法映射~~ → **已解决**：UE 5.8 确实没有 `BTDecorator_Inverter`，
+  v1.5.0 改用自定义复合节点 `BTComposite_Invert`（单子节点，Succeeded↔Failed 互换），运行期双向验证；
+- ~~`ReactiveSelector`/`Guard`/`CastBestSkill`/黑板三件套缺实现~~ → **已解决**：v1.5.0 全部 C++ 实现并跑运行期；
+  其中 `ReactiveSelector`/`Guard` 是**等价替代**（用 UE 装饰器条件 + 组合节点/装饰器机制），语义差异见 `docs/ue-mapping.md`；
 - **`Parallel` 只验证到生成 + 结构校验**：SimpleParallel 的中断/背景树清理语义未跑运行期；
+- **`Guard` 的 TargetValid 变体**：运行期只跑了 `BlackboardKey` 变体，TargetValid 变体只有结构/参数校验；
+- **`Die` 未单独跑运行期**：编译 + 结构校验覆盖；
 - **有 NavMesh 的路径分支未实测**：本工程没有烘焙 NavMesh，只验证了 `nav=0 fallback=direct` 直线退化路径；
 - **打包后运行未验证**：只在 `-game` 未打包环境跑过。
 
@@ -120,9 +127,13 @@ Build.sh UETasksEditor Mac Development -project=... -NoUBA
 → 生成的树回读为 BTTask_HitBox
 ```
 
-v1.4.0 起共 10 个 C++ 任务类：`HitBox` / `SelectTarget` / `EnterStun` / `Die` /
-`MoveToTarget` / `IsTargetValid` / `LockTarget` / `CastSkill` / `ReturnToSpawn` / `Patrol`
-（加上原生 `Wait`、`Sequence`、`Selector`、`Parallel`、`Repeater` 共 14/23 个已移植节点）。
+v1.5.0 起共 16 个 C++ 任务类：`HitBox` / `SelectTarget` / `EnterStun` / `Die` /
+`MoveToTarget` / `IsTargetValid` / `LockTarget` / `CastSkill` / `ReturnToSpawn` / `Patrol` /
+`SetBlackboard` / `CheckBlackboard` / `AddBlackboard` / `HasTarget` / `Log` / `CastBestSkill`，
+外加 2 个自定义复合节点（`BTComposite_ReactiveSelector` / `BTComposite_Invert`）、
+1 个装饰器（`BTDecorator_Guard`）、1 个驱动服务（`BTService_ReactiveSelectorDriver`）
+和 1 个 GameInstance 子系统（`UTSkillCooldownSubsystem`）。
+（加上原生 `Wait`、`Sequence`、`Selector`、`Parallel`、`Repeater` 共 **23/23** 个已移植节点。）
 源码在 `ue-project/`（与 `~/Documents/ue-cpp` 逐文件一致），说明见 `docs/ue-cpp.md`。
 
 ## 为什么资产走 Python、行为走 C++
@@ -142,15 +153,18 @@ scripts/validate_bt.py    结构校验（含装饰器与 SimpleParallel 约束�
 scripts/probe_decorators.py  装饰器脚本化探针（create/verify 双进程）
 scripts/deps_report.py    Asset Registry 依赖报告
 tests/test_ue_project.py  UE_PROJECT 反查 / 中文空格 / 混用斜杠 / {GUID} 单元测试
+tests/test_bt_from_json.py  生成器参数写入（枚举/数组/布尔）纯逻辑单元测试（假 unreal）
 trees/monster_melee.json  示例树（含黑板键）
 trees/monster_full.json   战斗全链路树（10 节点，运行期验证用）
 trees/monster_patrol.json 巡逻树（打怪 → 清目标 → 巡逻，运行期验证用）
 trees/monster_mixed.json  Parallel + 根/连线装饰器（生成+校验用）
 trees/monster_decor_runtime.json  装饰器运行期证据树（Repeater(2)）
-trees/probe_inverter_unsupported.json  Inverter 负例（生成器标 unsupported）
-docs/ue-mapping.md        节点映射 + 装饰器脚本化结论 + 坑 + 扩展方法
+trees/monster_parity.json  23 节点全覆盖树（生成+校验 13/13）
+trees/monster_parity_runtime.json  运行期时间线树（抢占/Guard 回退/冷却回退，11/11）
+trees/probe_inverter_unsupported.json  v1.4.0 的 Inverter 负例（历史证据）
+docs/ue-mapping.md        23/23 节点映射（原生/自定义/等价替代）+ 语义差异 + 坑 + 扩展方法
 docs/windows-engine.md    Windows 指定引擎/工程、注册表反查与排错
 docs/verification.md      验证记录与限制
-evidence/                 构建/校验/依赖报告与运行期日志（patrol / decorator / full）
-ue-project/               被测 UE C++ 工程骨架（含 10 个自定义任务、runner 与放关卡脚本）
+evidence/                 构建/校验/依赖报告与运行期日志（parity / patrol / decorator / full）
+ue-project/               被测 UE C++ 工程骨架（含 15 个任务 + 2 复合 + 1 装饰器 + runner/放关卡脚本）
 ```

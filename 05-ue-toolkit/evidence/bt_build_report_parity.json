@@ -1,0 +1,645 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_parity.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "Log",
+      "ue": "BTTask_Log"
+    },
+    {
+      "depth": 3,
+      "node": "CheckBlackboard",
+      "ue": "BTTask_CheckBlackboard"
+    },
+    {
+      "depth": 2,
+      "node": "Invert",
+      "ue": "BTComposite_Invert"
+    },
+    {
+      "depth": 2,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 3,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 3,
+      "node": "IsTargetValid",
+      "ue": "BTTask_IsTargetValid"
+    },
+    {
+      "depth": 3,
+      "node": "HasTarget",
+      "ue": "BTTask_HasTarget"
+    },
+    {
+      "depth": 3,
+      "node": "LockTarget",
+      "ue": "BTTask_LockTarget"
+    },
+    {
+      "depth": 3,
+      "node": "SetBlackboard",
+      "ue": "BTTask_SetBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "SetBlackboard",
+      "ue": "BTTask_SetBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "SetBlackboard",
+      "ue": "BTTask_SetBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "SetBlackboard",
+      "ue": "BTTask_SetBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "AddBlackboard",
+      "ue": "BTTask_AddBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "CheckBlackboard",
+      "ue": "BTTask_CheckBlackboard"
+    },
+    {
+      "depth": 3,
+      "node": "MoveToTarget",
+      "ue": "BTTask_MoveToTarget"
+    },
+    {
+      "depth": 3,
+      "node": "CastBestSkill",
+      "ue": "BTTask_CastBestSkill"
+    },
+    {
+      "depth": 3,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
+    },
+    {
+      "depth": 3,
+      "node": "HitBox",
+      "ue": "BTTask_HitBox"
+    },
+    {
+      "depth": 3,
+      "node": "EnterStun",
+      "ue": "BTTask_EnterStun"
+    },
+    {
+      "depth": 3,
+      "node": "ReturnToSpawn",
+      "ue": "BTTask_ReturnToSpawn"
+    },
+    {
+      "depth": 3,
+      "node": "Die",
+      "ue": "BTTask_Die"
+    },
+    {
+      "depth": 2,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 3,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 4,
+      "node": "Patrol",
+      "ue": "BTTask_Patrol"
+    },
+    {
+      "depth": 3,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 2,
+      "node": "Parallel",
+      "ue": "BTComposite_SimpleParallel"
+    },
+    {
+      "depth": 3,
+      "node": "Log",
+      "ue": "BTTask_Log"
+    },
+    {
+      "depth": 3,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 2,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    },
+    {
+      "depth": 0,
+      "node": "ReactiveSelector",
+      "ue": "BTComposite_ReactiveSelector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterParity_BB.BT_MonsterParity_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "composite_services_readback": [
+    {
+      "node": "ReactiveSelector",
+      "services": [
+        "BTService_ReactiveSelectorDriver"
+      ]
+    }
+  ],
+  "warnings": [],
+  "decorators_applied": [
+    {
+      "node": "Sequence",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Guard",
+          "ue": "BTDecorator_Guard",
+          "props": {
+            "target_class": "None",
+            "key": "bPanic",
+            "target_key": "TargetActor",
+            "expected_int": "0",
+            "expected_bool": "True",
+            "expected_float": "0.0",
+            "tolerance": "0.0010000000474974513",
+            "condition_type": "<UTGuardConditionType.BLACKBOARD_KEY: 0>",
+            "value_type": "<UTBlackboardValueType.BOOL: 2>",
+            "compare_op": "<UTBlackboardCompareOp.EQUAL: 0>"
+          }
+        }
+      ]
+    },
+    {
+      "node": "Sequence",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Guard",
+          "ue": "BTDecorator_Guard",
+          "props": {
+            "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+            "key": "bPanic",
+            "target_key": "TargetActor",
+            "expected_int": "0",
+            "expected_bool": "True",
+            "expected_float": "0.0",
+            "tolerance": "0.0010000000474974513",
+            "condition_type": "<UTGuardConditionType.TARGET_VALID: 1>",
+            "value_type": "<UTBlackboardValueType.BOOL: 2>",
+            "compare_op": "<UTBlackboardCompareOp.EQUAL: 0>"
+          }
+        }
+      ]
+    },
+    {
+      "node": "Sequence",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=2,Key=\"\")"
+          }
+        }
+      ]
+    }
+  ],
+  "props_applied": [
+    {
+      "node": "Log",
+      "values": {
+        "text": "panic-branch",
+        "log_warning": "False"
+      }
+    },
+    {
+      "node": "CheckBlackboard",
+      "values": {
+        "key": "ParityBool",
+        "expected_object_key": "None",
+        "expected_int": "0",
+        "expected_bool": "False",
+        "expected_float": "0.0",
+        "tolerance": "0.0010000000474974513",
+        "value_type": "<UTBlackboardValueType.BOOL: 2>",
+        "compare_op": "<UTBlackboardCompareOp.EQUAL: 0>"
+      }
+    },
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "1500.0"
+      }
+    },
+    {
+      "node": "IsTargetValid",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_key": "TargetActor"
+      }
+    },
+    {
+      "node": "HasTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "target_key": "TargetActor"
+      }
+    },
+    {
+      "node": "LockTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "lock_key": "bTargetLocked"
+      }
+    },
+    {
+      "node": "SetBlackboard",
+      "values": {
+        "key": "ParityFloat",
+        "object_source_key": "TargetActor",
+        "int_value": "1",
+        "bool_value": "True",
+        "float_value": "1.5",
+        "value_type": "<UTBlackboardValueType.FLOAT: 0>"
+      }
+    },
+    {
+      "node": "SetBlackboard",
+      "values": {
+        "key": "ParityInt",
+        "object_source_key": "TargetActor",
+        "int_value": "10",
+        "bool_value": "True",
+        "float_value": "1.0",
+        "value_type": "<UTBlackboardValueType.INT: 1>"
+      }
+    },
+    {
+      "node": "SetBlackboard",
+      "values": {
+        "key": "ParityBool",
+        "object_source_key": "TargetActor",
+        "int_value": "1",
+        "bool_value": "True",
+        "float_value": "1.0",
+        "value_type": "<UTBlackboardValueType.BOOL: 2>"
+      }
+    },
+    {
+      "node": "SetBlackboard",
+      "values": {
+        "key": "ParityTarget",
+        "object_source_key": "TargetActor",
+        "int_value": "1",
+        "bool_value": "True",
+        "float_value": "1.0",
+        "value_type": "<UTBlackboardValueType.OBJECT: 3>"
+      }
+    },
+    {
+      "node": "AddBlackboard",
+      "values": {
+        "key": "ParityInt",
+        "int_delta": "5",
+        "delta": "1.0",
+        "value_type": "<UTBlackboardValueType.INT: 1>"
+      }
+    },
+    {
+      "node": "CheckBlackboard",
+      "values": {
+        "key": "ParityInt",
+        "expected_object_key": "None",
+        "expected_int": "15",
+        "expected_bool": "True",
+        "expected_float": "0.0",
+        "tolerance": "0.0010000000474974513",
+        "value_type": "<UTBlackboardValueType.INT: 1>",
+        "compare_op": "<UTBlackboardCompareOp.EQUAL: 0>"
+      }
+    },
+    {
+      "node": "MoveToTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "stop_distance": "120.0",
+        "move_speed": "300.0"
+      }
+    },
+    {
+      "node": "CastBestSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "default_cooldown": "4.0",
+        "duration": "0.4000000059604645",
+        "hit_radius": "200.0",
+        "damage": "10.0",
+        "skill_ids": "[\"skill_a\", \"skill_b\"]",
+        "skill_cooldowns": "[6.000000, 5.000000]"
+      }
+    },
+    {
+      "node": "CastSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "skill_id": "melee_01",
+        "duration": "1.2000000476837158",
+        "cooldown": "3.0",
+        "hit_radius": "200.0",
+        "damage": "25.0"
+      }
+    },
+    {
+      "node": "HitBox",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x5b8b7f47000) Class 'Class'>",
+        "radius": "200.0",
+        "forward_offset": "100.0",
+        "damage": "25.0"
+      }
+    },
+    {
+      "node": "EnterStun",
+      "values": {
+        "seconds": "0.30000001192092896"
+      }
+    },
+    {
+      "node": "ReturnToSpawn",
+      "values": {
+        "arrive_distance": "80.0",
+        "move_speed": "300.0"
+      }
+    },
+    {
+      "node": "Die",
+      "values": {}
+    },
+    {
+      "node": "Patrol",
+      "values": {
+        "point_count": "4",
+        "radius": "300.0",
+        "arrive_distance": "60.0",
+        "wait_seconds": "0.4000000059604645",
+        "move_speed": "600.0"
+      }
+    },
+    {
+      "node": "Log",
+      "values": {
+        "text": "repeat-branch",
+        "log_warning": "False"
+      }
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterParity.BT_MonsterParity",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_ReactiveSelector",
+      "name": "BTComposite_ReactiveSelector_0",
+      "decorators": [],
+      "services": [
+        "BTService_ReactiveSelectorDriver"
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0",
+      "decorators": [
+        {
+          "class": "BTDecorator_Guard"
+        }
+      ]
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_Invert",
+      "name": "BTComposite_Invert_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CheckBlackboard",
+      "name": "BTTask_CheckBlackboard_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1",
+      "decorators": [
+        {
+          "class": "BTDecorator_Guard"
+        }
+      ]
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_IsTargetValid",
+      "name": "BTTask_IsTargetValid_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_HasTarget",
+      "name": "BTTask_HasTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_LockTarget",
+      "name": "BTTask_LockTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_SetBlackboard",
+      "name": "BTTask_SetBlackboard_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_SetBlackboard",
+      "name": "BTTask_SetBlackboard_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_SetBlackboard",
+      "name": "BTTask_SetBlackboard_2",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_SetBlackboard",
+      "name": "BTTask_SetBlackboard_3",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_AddBlackboard",
+      "name": "BTTask_AddBlackboard_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CheckBlackboard",
+      "name": "BTTask_CheckBlackboard_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_MoveToTarget",
+      "name": "BTTask_MoveToTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CastBestSkill",
+      "name": "BTTask_CastBestSkill_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_HitBox",
+      "name": "BTTask_HitBox_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_EnterStun",
+      "name": "BTTask_EnterStun_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_ReturnToSpawn",
+      "name": "BTTask_ReturnToSpawn_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_Die",
+      "name": "BTTask_Die_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_SimpleParallel",
+      "name": "BTComposite_SimpleParallel_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_2",
+      "decorators": []
+    },
+    {
+      "depth": 4,
+      "class": "BTTask_Patrol",
+      "name": "BTTask_Patrol_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_3",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=2,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_2",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,77 @@
+{
+  "has_classes": {
+    "BTComposite_ReactiveSelector": true,
+    "BTComposite_Invert": true,
+    "BTDecorator_Guard": true,
+    "BTService_ReactiveSelectorDriver": true,
+    "BTTask_SetBlackboard": true,
+    "BTTask_CheckBlackboard": true,
+    "BTTask_AddBlackboard": true,
+    "BTTask_HasTarget": true,
+    "BTTask_Log": true,
+    "BTTask_CastBestSkill": true,
+    "UTSkillCooldownSubsystem": false,
+    "RuntimeTestRunnerParity": true
+  },
+  "enum_names": [
+    "UTBlackboardCompareOp",
+    "UTBlackboardValueType",
+    "UTGuardConditionType"
+  ],
+  "UTBlackboardValueType": [
+    "BOOL",
+    "FLOAT",
+    "INT",
+    "OBJECT",
+    "cast",
+    "get_display_name",
+    "name",
+    "static_enum",
+    "value"
+  ],
+  "UTBlackboardCompareOp": [
+    "EQUAL",
+    "GREATER",
+    "GREATER_OR_EQUAL",
+    "LESS",
+    "LESS_OR_EQUAL",
+    "NOT_EQUAL",
+    "cast",
+    "get_display_name",
+    "name",
+    "static_enum",
+    "value"
+  ],
+  "UTGuardConditionType": [
+    "BLACKBOARD_KEY",
+    "TARGET_VALID",
+    "cast",
+    "get_display_name",
+    "name",
+    "static_enum",
+    "value"
+  ],
+  "guard": {
+    "node_name": "守卫（条件失效则中断）",
+    "flow_abort_mode": "<BTFlowAbortMode.SELF: 2>",
+    "condition_type": "<UTGuardConditionType.BLACKBOARD_KEY: 0>"
+  },
+  "cast_best": {
+    "skill_ids": "[\"skill_a\", \"skill_b\"]",
+    "skill_cooldowns": "[6.000000, 5.000000]"
+  },
+  "set_bb_defaults": {
+    "value_type": "<UTBlackboardValueType.FLOAT: 0>",
+    "key": "TargetActor"
+  },
+  "set_bb_after_enum": "<UTBlackboardValueType.INT: 1>",
+  "reactive_selector": {
+    "node_name": "响应式选择（每帧重评）",
+    "services": [
+      "BTService_ReactiveSelectorDriver"
+    ]
+  },
+  "invert": {
+    "node_name": "反转（单子节点）"
+  }
+}

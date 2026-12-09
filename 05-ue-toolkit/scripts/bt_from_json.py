@@ -6,13 +6,20 @@
 输入：环境变量 DSH_BT_JSON 指向树 JSON；DSH_BT_PATH 为资产路径（默认 /Game/AI）。
 输出：资产 + 同目录同名 .report.json（记录生成了什么、哪些节点/装饰器不支持）。
 
-支持的 JSON 扩展（v1.4.0）：
-  - 复合节点 `Parallel` → BTComposite_SimpleParallel（SimpleParallel 必须是 2 个子节点：
-    主任务 + 背景子树，顺序固定）。
-  - 节点级装饰器：`"decorators": [{"type": "Repeater", "args": {"NumLoops": 3}}]`。
+支持的 JSON 扩展（v1.5.0）：
+  - 复合节点：原生 Sequence / Selector / Parallel（BTComposite_SimpleParallel，固定 2 子节点），
+    以及 UETasks 自定义的 ReactiveSelector（/Script/UETasks.BTComposite_ReactiveSelector，
+    每帧重评、可抢占）和 Invert（/Script/UETasks.BTComposite_Invert，反转单子节点返回值）。
+  - 节点级装饰器：`"decorators": [{"type": "Repeater", "args": {"NumLoops": 3}}]`，
+    以及 v1.5.0 的 Guard（/Script/UETasks.BTDecorator_Guard）。
     UE 的装饰器不是子节点，挂在“父组合节点到该子节点的连线”上（FBTCompositeChild::Decorators）；
     根节点的装饰器写在 UBehaviorTree::RootDecorators。实测可脚本化并持久化。
-  - `Inverter` 在 UE 5.8 没有对应类（无 UBTDecorator_Inverter），生成器如实记入 unsupported。
+  - 参数类型分组（v1.5.0）：`props`（float）/`int_props`/`bool_props`/`str_props`（FName）/
+    `class_props`（TSubclassOf）/`enum_props`（UENUM）/`array_str_props`（TArray<FString>）/
+    `array_float_props`（TArray<float>）。枚举值用 C++/UENUM 里的成员名（如 "Int"、"Both"），
+    生成器按 UE Python 的 UPPER_SNAKE 规则转成 unreal.<Enum>.INT。
+  - 生成报告 `props_applied` 会对每个写入的参数做 get_editor_property 回读（数组参数也回读），
+    避免“参数没写进去但树看起来正常”。
 """
 import json
 import os
@@ -70,6 +77,174 @@ def make_blackboard(name, keys):
     return bb, "created"
 
 
+# ---------------------------------------------------------------------------
+# 参数写入（float/int/bool/FName/TSubclassOf/UENUM/TArray），任务和装饰器共用
+# ---------------------------------------------------------------------------
+
+def enum_member_name(value):
+    """把 UENUM 成员名转成 UE Python 的 UPPER_SNAKE：BlackboardKey -> BLACKBOARD_KEY。
+
+    已经是 UPPER_SNAKE 的原样返回；同时接受 unreal 枚举成员名（如 "BOTH"）。
+    """
+    text = str(value).strip()
+    if not text:
+        return text
+    if text.isupper():
+        return text
+    out = []
+    for index, ch in enumerate(text):
+        if ch.isupper() and index > 0 and (text[index - 1].islower() or text[index - 1].isdigit()):
+            out.append("_")
+        out.append(ch.upper())
+    return "".join(out)
+
+
+def _warn(warnings, message):
+    warnings.append(message)
+
+
+def apply_enum_prop(obj, prop, enum_type_name, raw_value, warnings, kind):
+    """按 UENUM 类型写枚举属性；enum_type_name 是 UE Python 名（如 UTBlackboardValueType）。"""
+    enum_type = getattr(unreal, enum_type_name, None)
+    if enum_type is None:
+        _warn(warnings, f"{kind}.{prop} 枚举类型不存在：unreal.{enum_type_name}")
+        return
+    member_name = enum_member_name(raw_value)
+    member = getattr(enum_type, member_name, None)
+    if member is None:
+        _warn(warnings, f"{kind}.{prop} 枚举成员不存在：unreal.{enum_type_name}.{member_name}（原始值 {raw_value!r}）")
+        return
+    try:
+        obj.set_editor_property(prop, member)
+    except Exception as exc:
+        _warn(warnings, f"{kind}.{prop} 写入失败：{exc}")
+
+
+def apply_array_prop(obj, prop, values, warnings, kind, element):
+    """写 TArray 参数。优先直接传 Python list；失败时记录 warning 并尽量回退。"""
+    values = list(values or [])
+    if element == "str":
+        values = [str(v) for v in values]
+    elif element == "float":
+        try:
+            values = [float(v) for v in values]
+        except (TypeError, ValueError) as exc:
+            _warn(warnings, f"{kind}.{prop} 数组元素不是数字：{exc}")
+            return
+    try:
+        obj.set_editor_property(prop, values)
+        return
+    except Exception as exc:
+        first_error = exc
+    # 回退：少数 UE 版本要求 unreal.Array 包装
+    try:
+        array_factory = getattr(unreal, "Array")
+        wrapped = array_factory(values)
+        obj.set_editor_property(prop, wrapped)
+        return
+    except Exception:
+        pass
+    _warn(warnings, f"{kind}.{prop} 数组写入失败：{first_error}")
+
+
+def apply_str_prop(obj, prop, value, warnings, kind):
+    """FName / FString 属性。FName 要传 unreal.Name；直接传 str 会静默失败/报错。"""
+    text = str(value)
+    try:
+        obj.set_editor_property(prop, unreal.Name(text))
+        return
+    except Exception:
+        pass
+    try:
+        obj.set_editor_property(prop, text)
+        return
+    except Exception as exc:
+        _warn(warnings, f"{kind}.{prop} 写入失败：{text!r} ({exc})")
+
+
+def apply_property_groups(obj, spec, args, kind):
+    """按 CUSTOM_TASKS / DECORATORS 规格里的分组把 JSON args 写进 UE 对象，返回 warning 列表。"""
+    warnings = []
+
+    for arg_key, prop in spec.get("class_props", {}).items():
+        if arg_key not in args:
+            continue
+        cls_ref = unreal.load_class(None, str(args[arg_key]))
+        if cls_ref is None:
+            _warn(warnings, f"{kind}.{prop} 类加载失败：{args[arg_key]}")
+            continue
+        try:
+            obj.set_editor_property(prop, cls_ref)
+        except Exception as exc:
+            _warn(warnings, f"{kind}.{prop} 写入失败：{exc}")
+
+    for arg_key, prop in spec.get("str_props", {}).items():
+        if arg_key in args:
+            apply_str_prop(obj, prop, args[arg_key], warnings, kind)
+
+    for arg_key, prop in spec.get("int_props", {}).items():
+        if arg_key not in args:
+            continue
+        try:
+            obj.set_editor_property(prop, int(args[arg_key]))
+        except Exception as exc:
+            _warn(warnings, f"{kind}.{prop} 写入失败：{exc}")
+
+    for arg_key, prop in spec.get("bool_props", {}).items():
+        if arg_key not in args:
+            continue
+        try:
+            obj.set_editor_property(prop, bool(args[arg_key]))
+        except Exception as exc:
+            _warn(warnings, f"{kind}.{prop} 写入失败：{exc}")
+
+    for arg_key, prop in spec.get("props", {}).items():
+        if arg_key not in args:
+            continue
+        try:
+            obj.set_editor_property(prop, float(args[arg_key]))
+        except Exception as exc:
+            _warn(warnings, f"{kind}.{prop} 写入失败：{exc}")
+
+    for arg_key, enum_spec in spec.get("enum_props", {}).items():
+        if arg_key not in args:
+            continue
+        prop, enum_type_name = enum_spec
+        apply_enum_prop(obj, prop, enum_type_name, args[arg_key], warnings, kind)
+
+    for arg_key, prop in spec.get("array_str_props", {}).items():
+        if arg_key in args:
+            apply_array_prop(obj, prop, args[arg_key], warnings, kind, "str")
+
+    for arg_key, prop in spec.get("array_float_props", {}).items():
+        if arg_key in args:
+            apply_array_prop(obj, prop, args[arg_key], warnings, kind, "float")
+
+    return warnings
+
+
+def readback_props(obj, spec):
+    """回读参数，证明 JSON 参数真的落到节点上（数组/枚举/FName/类引用最容易被吞）。"""
+    props = []
+
+    def extend(group):
+        props.extend(list(spec.get(group, {}).values()))
+
+    for group in ("class_props", "str_props", "int_props", "bool_props", "props",
+                  "array_str_props", "array_float_props"):
+        extend(group)
+    props.extend(spec.get("enum_props", {}).values())
+    props = [item[0] if isinstance(item, tuple) else item for item in props]
+
+    applied = {}
+    for prop in props:
+        try:
+            applied[prop] = str(obj.get_editor_property(prop))
+        except Exception:
+            applied[prop] = "<读取失败>"
+    return applied
+
+
 CUSTOM_TASKS = {
     "HitBox": {"class": "/Script/UETasks.BTTask_HitBox",
                "props": {"radius": "radius", "forwardOffset": "forward_offset", "damage": "damage"},
@@ -100,6 +275,37 @@ CUSTOM_TASKS = {
                "int_props": {"PointCount": "point_count"},
                "props": {"Radius": "radius", "ArriveDistance": "arrive_distance",
                          "WaitSeconds": "wait_seconds", "MoveSpeed": "move_speed"}},
+    # v1.5.0：黑板三件套 / HasTarget / Log / CastBestSkill
+    "SetBlackboard": {"class": "/Script/UETasks.BTTask_SetBlackboard",
+                      "str_props": {"key": "key", "objectSourceKey": "object_source_key"},
+                      "enum_props": {"valueType": ("value_type", "UTBlackboardValueType")},
+                      "props": {"floatValue": "float_value"},
+                      "int_props": {"intValue": "int_value"},
+                      "bool_props": {"boolValue": "bool_value"}},
+    "CheckBlackboard": {"class": "/Script/UETasks.BTTask_CheckBlackboard",
+                        "str_props": {"key": "key", "expectedObjectKey": "expected_object_key"},
+                        "enum_props": {"valueType": ("value_type", "UTBlackboardValueType"),
+                                       "compareOp": ("compare_op", "UTBlackboardCompareOp")},
+                        "props": {"expectedFloat": "expected_float", "tolerance": "tolerance"},
+                        "int_props": {"expectedInt": "expected_int"},
+                        "bool_props": {"expectedBool": "expected_bool"}},
+    "AddBlackboard": {"class": "/Script/UETasks.BTTask_AddBlackboard",
+                      "str_props": {"key": "key"},
+                      "enum_props": {"valueType": ("value_type", "UTBlackboardValueType")},
+                      "props": {"delta": "delta"},
+                      "int_props": {"intDelta": "int_delta"}},
+    "HasTarget": {"class": "/Script/UETasks.BTTask_HasTarget",
+                  "str_props": {"targetKey": "target_key"},
+                  "class_props": {"targetClass": "target_class"}},
+    "Log": {"class": "/Script/UETasks.BTTask_Log",
+            "str_props": {"text": "text"},
+            "bool_props": {"logWarning": "log_warning"}},
+    "CastBestSkill": {"class": "/Script/UETasks.BTTask_CastBestSkill",
+                      "array_str_props": {"skills": "skill_ids"},
+                      "array_float_props": {"cooldowns": "skill_cooldowns"},
+                      "props": {"defaultCooldown": "default_cooldown", "duration": "duration",
+                                "hitRadius": "hit_radius", "damage": "damage"},
+                      "class_props": {"targetClass": "target_class"}},
 }
 
 # 原生复合节点。Parallel 是 BTComposite_SimpleParallel：固定 2 个子节点（主任务 + 背景子树）。
@@ -107,6 +313,17 @@ NATIVE_COMPOSITES = {
     "Sequence": unreal.BTComposite_Sequence,
     "Selector": unreal.BTComposite_Selector,
     "Parallel": unreal.BTComposite_SimpleParallel,
+}
+
+# v1.5.0 自定义复合节点（用 load_class 取，避免 unreal 模块上直接取属性）。
+CUSTOM_COMPOSITES = {
+    "ReactiveSelector": {"class": "/Script/UETasks.BTComposite_ReactiveSelector"},
+    "Invert": {"class": "/Script/UETasks.BTComposite_Invert"},
+}
+
+# 需要作为 Services 子对象挂在复合节点上的驱动（C++ 构造函数通常已经挂好，这里兜底并回读）。
+COMPOSITE_SERVICES = {
+    "ReactiveSelector": "/Script/UETasks.BTService_ReactiveSelectorDriver",
 }
 
 # 装饰器映射：JSON type → UE 类 + 参数映射。
@@ -117,17 +334,21 @@ DECORATORS = {
     "Repeater": {"class": "/Script/AIModule.BTDecorator_Loop",
                  "loops_args": ("NumLoops", "times"),
                  "default_loops": 3},
+    # v1.5.0：Guard（等价实现 Unity 的 Guard；条件失效时中断所在分支）
+    "Guard": {"class": "/Script/UETasks.BTDecorator_Guard",
+              "str_props": {"key": "key", "targetKey": "target_key"},
+              "enum_props": {"conditionType": ("condition_type", "UTGuardConditionType"),
+                             "valueType": ("value_type", "UTBlackboardValueType"),
+                             "compareOp": ("compare_op", "UTBlackboardCompareOp")},
+              "props": {"expectedFloat": "expected_float", "tolerance": "tolerance"},
+              "int_props": {"expectedInt": "expected_int"},
+              "bool_props": {"expectedBool": "expected_bool"},
+              "class_props": {"targetClass": "target_class"}},
 }
 
 # 引擎里没有原生类的装饰器：如实记录“生成器不支持”，不静默跳过。
-UNSUPPORTED_DECORATORS = {
-    "Inverter": ("UE 5.8 没有 UBTDecorator_Inverter：AIModule 的 19 个原生装饰器里没有它，"
-                 "Python 绑定与 load_class('/Script/AIModule.BTDecorator_Inverter') 都拿不到；"
-                 "UE 的装饰器是“进入节点前的条件闸门”，不反转子节点返回值，"
-                 "唯一的 NOT 是装饰器逻辑运算 FBTDecoratorLogic::Not（Python 里 Operation/Number "
-                 "是 protected 写不了，且只反转条件）。因此生成器不支持 Inverter；"
-                 "要等价语义只能自定义 C++/Blueprint 任务。"),
-}
+# Inverter 在 v1.5.0 起改为自定义复合节点 BTComposite_Invert，不再走这里。
+UNSUPPORTED_DECORATORS = {}
 
 
 def make_task(kind, args, bt):
@@ -137,49 +358,9 @@ def make_task(kind, args, bt):
         if cls is None:
             return None, None
         task = unreal.new_object(cls, outer=bt)
-        for arg_key, prop in spec.get("class_props", {}).items():
-            if arg_key in args:
-                cls_ref = unreal.load_class(None, args[arg_key])
-                if cls_ref:
-                    task.set_editor_property(prop, cls_ref)
-        for arg_key, prop in spec.get("str_props", {}).items():
-            if arg_key in args:
-                value = str(args[arg_key])
-                # FName 属性要传 unreal.Name；直接传 str 会 nativize 失败（且被 try 吞掉）
-                written = False
-                try:
-                    task.set_editor_property(prop, unreal.Name(value))
-                    written = True
-                except Exception:
-                    try:
-                        task.set_editor_property(prop, value)
-                        written = True
-                    except Exception:
-                        pass
-                if not written:
-                    report.setdefault("warnings", []).append(f"{kind}.{prop} 写入失败：{value!r}")
-        for arg_key, prop in spec.get("int_props", {}).items():
-            if arg_key in args:
-                try:
-                    task.set_editor_property(prop, int(args[arg_key]))
-                except Exception as exc:
-                    report.setdefault("warnings", []).append(f"{kind}.{prop} 写入失败：{exc}")
-        for arg_key, prop in spec.get("props", {}).items():
-            if arg_key in args:
-                try:
-                    task.set_editor_property(prop, float(args[arg_key]))
-                except Exception:
-                    pass
-        # 回读参数，证明 JSON 参数真的落到节点上（FName/类引用/整数最容易被吞）
-        applied = {}
-        readback_props = (list(spec.get("class_props", {}).values()) + list(spec.get("str_props", {}).values())
-                          + list(spec.get("int_props", {}).values()) + list(spec.get("props", {}).values()))
-        for prop in readback_props:
-            try:
-                applied[prop] = str(task.get_editor_property(prop))
-            except Exception:
-                applied[prop] = "<读取失败>"
-        report.setdefault("props_applied", []).append({"node": kind, "values": applied})
+        warnings = apply_property_groups(task, spec, args, kind)
+        report.setdefault("warnings", []).extend(warnings)
+        report.setdefault("props_applied", []).append({"node": kind, "values": readback_props(task, spec)})
         return task, cls.get_name()
     if kind == "Wait":
         task = unreal.new_object(unreal.BTTask_Wait, outer=bt)
@@ -213,22 +394,56 @@ def make_decorator(spec, bt):
     info = {"type": kind, "ue": cls.get_name(), "props": {}}
 
     # Repeater → Loop：NumLoops 是 FValueOrBBKey_Int32
-    loops = None
-    for arg_name in entry.get("loops_args", ()):
-        if arg_name in args:
-            loops = int(args[arg_name])
-            break
-    if loops is None:
-        loops = entry.get("default_loops", 3)
-    try:
-        value = unreal.ValueOrBBKey_Int32()
-        value.import_text(f"(DefaultValue={loops})")
-        dec.set_editor_property("num_loops", value)
-        info["props"]["num_loops"] = dec.get_editor_property("num_loops").export_text()
-    except Exception as exc:
-        info["props"]["num_loops"] = f"<写入失败：{exc}>"
-        report.setdefault("warnings", []).append(f"Repeater.NumLoops 写入失败：{exc}")
+    if "loops_args" in entry:
+        loops = None
+        for arg_name in entry.get("loops_args", ()):
+            if arg_name in args:
+                loops = int(args[arg_name])
+                break
+        if loops is None:
+            loops = entry.get("default_loops", 3)
+        try:
+            value = unreal.ValueOrBBKey_Int32()
+            value.import_text(f"(DefaultValue={loops})")
+            dec.set_editor_property("num_loops", value)
+            info["props"]["num_loops"] = dec.get_editor_property("num_loops").export_text()
+        except Exception as exc:
+            info["props"]["num_loops"] = f"<写入失败：{exc}>"
+            report.setdefault("warnings", []).append(f"Repeater.NumLoops 写入失败：{exc}")
+    else:
+        warnings = apply_property_groups(dec, entry, args, f"Decorator:{kind}")
+        report.setdefault("warnings", []).extend(warnings)
+        info["props"] = readback_props(dec, entry)
     return dec, info
+
+
+def ensure_composite_services(kind, comp, bt):
+    """自定义复合节点需要的 Services 子对象（C++ 构造函数已挂时只回读，不重复添加）。"""
+    service_path = COMPOSITE_SERVICES.get(kind)
+    if not service_path or comp is None:
+        return
+    try:
+        services = comp.get_editor_property("services")
+        driver_cls = unreal.load_class(None, service_path)
+        driver_name = service_path.rsplit(".", 1)[-1]
+        has_driver = False
+        for service in services:
+            try:
+                if service.get_class().get_name() == driver_name:
+                    has_driver = True
+                    break
+            except Exception:
+                continue
+        if not has_driver and driver_cls is not None:
+            services.append(unreal.new_object(driver_cls, outer=bt))
+            comp.set_editor_property("services", services)
+            report.setdefault("warnings", []).append(f"{kind} 的 Services 里没有驱动服务，生成器已补挂")
+        report.setdefault("composite_services_readback", []).append({
+            "node": kind,
+            "services": [service.get_class().get_name() for service in comp.get_editor_property("services")],
+        })
+    except Exception as exc:
+        report.setdefault("warnings", []).append(f"{kind} 的 Services 回读失败：{exc}")
 
 
 def apply_decorators(node, bt, child_struct=None, is_root=False):
@@ -265,11 +480,27 @@ def attach_child(parent_node, child_struct):
     parent_node.set_editor_property("children", arr)
 
 
-def build(node, bt, parent_node, depth=0):
-    kind = node.get("type")
+def create_composite(kind, bt):
+    """创建复合节点；原生类直接用 unreal 属性，自定义类用 load_class。返回 (comp, ue_name) 或 (None, None)。"""
     if kind in NATIVE_COMPOSITES:
         cls = NATIVE_COMPOSITES[kind]
-        comp = unreal.new_object(cls, outer=bt)
+        return unreal.new_object(cls, outer=bt), cls.__name__
+    spec = CUSTOM_COMPOSITES.get(kind)
+    if spec is None:
+        return None, None
+    cls = unreal.load_class(None, spec["class"])
+    if cls is None:
+        report["unsupported"].append({"node": kind, "reason": f"类加载失败：{spec['class']}"})
+        return None, None
+    return unreal.new_object(cls, outer=bt), cls.get_name()
+
+
+def build(node, bt, parent_node, depth=0):
+    kind = node.get("type")
+    if kind in NATIVE_COMPOSITES or kind in CUSTOM_COMPOSITES:
+        comp, ue_name = create_composite(kind, bt)
+        if comp is None:
+            return None
 
         if kind == "Parallel":
             kids = node.get("children", [])
@@ -277,9 +508,16 @@ def build(node, bt, parent_node, depth=0):
                 report.setdefault("warnings", []).append(
                     f"Parallel(BTComposite_SimpleParallel) 需要且只接受 2 个子节点"
                     f"（主任务 + 背景子树），JSON 里是 {len(kids)} 个")
-            elif kids[1].get("type") not in NATIVE_COMPOSITES:
+            elif kids[1].get("type") not in NATIVE_COMPOSITES and kids[1].get("type") not in CUSTOM_COMPOSITES:
                 report.setdefault("warnings", []).append(
                     "Parallel 的第二个子节点在 UE 里必须是完整子树（组合节点），当前不是")
+        elif kind == "Invert":
+            kids = node.get("children", [])
+            if len(kids) != 1:
+                report.setdefault("warnings", []).append(
+                    f"Invert(BTComposite_Invert) 需要且只接受 1 个子节点，JSON 里是 {len(kids)} 个")
+
+        ensure_composite_services(kind, comp, bt)
 
         # 装饰器要先写到“父节点的子节点连线”上，再挂到父节点
         if depth == 0:
@@ -294,12 +532,13 @@ def build(node, bt, parent_node, depth=0):
 
         for sub in node.get("children", []):
             build(sub, bt, comp, depth + 1)
-        report["created"].append({"depth": depth, "node": kind, "ue": cls.__name__})
+        report["created"].append({"depth": depth, "node": kind, "ue": ue_name})
         return comp
 
     task, ue_name = make_task(kind, node.get("args", {}), bt)
     if task is None:
-        report["unsupported"].append({"node": kind, "reason": "无原生任务；需自定义 Blueprint 任务"})
+        report["unsupported"].append({"node": kind,
+                                      "reason": "无原生任务/未注册到 CUSTOM_TASKS；需自定义 C++/Blueprint 任务"})
         return None
     if parent_node is not None:
         child = unreal.BTCompositeChild()
@@ -336,8 +575,15 @@ def dump_tree(bt, limit=400):
     def walk(node, decorators, depth):
         if node is None or len(lines) > limit:
             return
-        lines.append({"depth": depth, "class": node.get_class().get_name(),
-                      "name": node.get_name(), "decorators": decorators})
+        entry = {"depth": depth, "class": node.get_class().get_name(),
+                 "name": node.get_name(), "decorators": decorators}
+        try:
+            services = node.get_editor_property("services")
+            if services:
+                entry["services"] = [service.get_class().get_name() for service in services]
+        except Exception:
+            pass
+        lines.append(entry)
         try:
             children = node.get_editor_property("children")
         except Exception:
@@ -393,4 +639,5 @@ def main():
         json.dump(report, fh, ensure_ascii=False, indent=2)
 
 
-main()
+if __name__ == "__main__":
+    main()

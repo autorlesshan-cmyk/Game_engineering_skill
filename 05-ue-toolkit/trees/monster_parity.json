@@ -1,0 +1,289 @@
+{
+  "name": "BT_MonsterParity",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "bTargetLocked",
+      "type": "Bool"
+    },
+    {
+      "key": "bPanic",
+      "type": "Bool"
+    },
+    {
+      "key": "ParityFloat",
+      "type": "Float"
+    },
+    {
+      "key": "ParityInt",
+      "type": "Int"
+    },
+    {
+      "key": "ParityBool",
+      "type": "Bool"
+    },
+    {
+      "key": "ParityTarget",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "ReactiveSelector",
+    "children": [
+      {
+        "type": "Sequence",
+        "decorators": [
+          {
+            "type": "Guard",
+            "args": {
+              "conditionType": "BlackboardKey",
+              "key": "bPanic",
+              "valueType": "Bool",
+              "expectedBool": true
+            }
+          }
+        ],
+        "children": [
+          {
+            "type": "Log",
+            "args": {
+              "text": "panic-branch"
+            }
+          },
+          {
+            "type": "Invert",
+            "children": [
+              {
+                "type": "CheckBlackboard",
+                "args": {
+                  "key": "ParityBool",
+                  "valueType": "Bool",
+                  "expectedBool": false
+                }
+              }
+            ]
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "type": "Selector",
+        "children": [
+          {
+            "type": "Sequence",
+            "children": [
+              {
+                "type": "SelectTarget",
+                "args": {
+                  "radius": 1500,
+                  "targetKey": "TargetActor",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "IsTargetValid",
+                "args": {
+                  "targetKey": "TargetActor",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "HasTarget",
+                "args": {
+                  "targetKey": "TargetActor",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "LockTarget",
+                "args": {
+                  "targetKey": "TargetActor",
+                  "lockKey": "bTargetLocked"
+                }
+              },
+              {
+                "type": "SetBlackboard",
+                "args": {
+                  "key": "ParityFloat",
+                  "valueType": "Float",
+                  "floatValue": 1.5
+                }
+              },
+              {
+                "type": "SetBlackboard",
+                "args": {
+                  "key": "ParityInt",
+                  "valueType": "Int",
+                  "intValue": 10
+                }
+              },
+              {
+                "type": "SetBlackboard",
+                "args": {
+                  "key": "ParityBool",
+                  "valueType": "Bool",
+                  "boolValue": true
+                }
+              },
+              {
+                "type": "SetBlackboard",
+                "args": {
+                  "key": "ParityTarget",
+                  "valueType": "Object",
+                  "objectSourceKey": "TargetActor"
+                }
+              },
+              {
+                "type": "AddBlackboard",
+                "args": {
+                  "key": "ParityInt",
+                  "valueType": "Int",
+                  "intDelta": 5
+                }
+              },
+              {
+                "type": "CheckBlackboard",
+                "args": {
+                  "key": "ParityInt",
+                  "valueType": "Int",
+                  "expectedInt": 15
+                }
+              },
+              {
+                "type": "MoveToTarget",
+                "args": {
+                  "targetKey": "TargetActor",
+                  "stopDistance": 120,
+                  "moveSpeed": 300
+                }
+              },
+              {
+                "type": "CastBestSkill",
+                "args": {
+                  "skills": [
+                    "skill_a",
+                    "skill_b"
+                  ],
+                  "cooldowns": [
+                    6.0,
+                    5.0
+                  ],
+                  "defaultCooldown": 4.0,
+                  "duration": 0.4,
+                  "hitRadius": 200,
+                  "damage": 10,
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "CastSkill",
+                "args": {
+                  "skillId": "melee_01",
+                  "duration": 1.2,
+                  "cooldown": 3.0,
+                  "hitRadius": 200,
+                  "damage": 25,
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "HitBox",
+                "args": {
+                  "radius": 200,
+                  "forwardOffset": 100,
+                  "damage": 25,
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "EnterStun",
+                "args": {
+                  "seconds": 0.3
+                }
+              },
+              {
+                "type": "ReturnToSpawn",
+                "args": {
+                  "arriveDistance": 80,
+                  "moveSpeed": 300
+                }
+              },
+              {
+                "type": "Die"
+              }
+            ],
+            "decorators": [
+              {
+                "type": "Guard",
+                "args": {
+                  "conditionType": "TargetValid",
+                  "targetKey": "TargetActor",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Parallel",
+            "children": [
+              {
+                "type": "Wait",
+                "args": {
+                  "seconds": 0.5
+                }
+              },
+              {
+                "type": "Sequence",
+                "children": [
+                  {
+                    "type": "Patrol",
+                    "args": {
+                      "PointCount": 4,
+                      "Radius": 300,
+                      "ArriveDistance": 60,
+                      "WaitSeconds": 0.4,
+                      "MoveSpeed": 600
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Sequence",
+            "decorators": [
+              {
+                "type": "Repeater",
+                "args": {
+                  "NumLoops": 2
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "Log",
+                "args": {
+                  "text": "repeat-branch"
+                }
+              },
+              {
+                "type": "Wait",
+                "args": {
+                  "seconds": 0.3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

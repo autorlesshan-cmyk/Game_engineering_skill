@@ -10,6 +10,7 @@ Xcode 装好并接受许可后，UE C++ 才能编译。本目录是验证过的�
 | 类被编辑器识别 | Python `hasattr(unreal, "BTTask_HitBox")` | ✅ 默认值可读 |
 | 进入生成的树 | JSON 里的 `HitBox` 节点 | ✅ 回读为 `BTTask_HitBox` |
 | v1.4.0 新任务 | `BTTask_Patrol` + 扩展后的 `RuntimeTestRunnerFull` | ✅ 编译通过，运行期 8 秒验证（见 `docs/verification.md`） |
+| v1.5.0 新节点 | 5 任务 + `BTComposite_ReactiveSelector`/`BTComposite_Invert` + `BTDecorator_Guard` + `UTSkillCooldownSubsystem` | ✅ 编译 0 error；生成/校验全 true；12 秒运行期验证抢占/回退/冷却（见 `docs/ue-mapping.md`） |
 
 ## 两个关键坑
 
@@ -99,6 +100,45 @@ public:
 - 到点后 `WaitSeconds` 倒计时，到时间再走下一个；最后一个点回到第一个点，永不返回 Succeeded；
 - 有 NavData 走 `MoveToLocation`，没有则直线退化（`AddActorWorldOffset` + 挡路告警），和 `MoveToTarget` 一致；
 - 到点日志固定格式：`[BT] Patrol point=2/4 pos=(41,656,0) arrived=1`。
+
+
+## v1.5.0 新增类（源码在 `ue-project/Source/UETasks/`）
+
+| 类 | 类型 | 作用 |
+|---|---|---|
+| `UBTTask_SetBlackboard` | 任务 | 写黑板：Float/Int/Bool/Object（Object 从另一个键复制） |
+| `UBTTask_CheckBlackboard` | 任务 | 比较黑板值：类型 + 比较符 + 容差；Object 支持“非空”或按键比较 |
+| `UBTTask_AddBlackboard` | 任务 | 黑板数值自增（Float/Int，日志回读 before/after） |
+| `UBTTask_HasTarget` | 任务 | 黑板目标非空（可选类过滤）→ Succeeded |
+| `UBTTask_Log` | 任务 | 打一条 `[BT] <text>` |
+| `UBTTask_CastBestSkill` | 任务 | `TArray<FString> SkillIds` 顺序选第一个不在冷却的技能施放；全冷却 Failed |
+| `UBTComposite_ReactiveSelector` | 复合 | 每帧重评 + 高优先级可用时抢占并复位旧分支 |
+| `UBTComposite_Invert` | 复合 | 单子节点，Succeeded↔Failed 互换（等价 Inverter） |
+| `UBTDecorator_Guard` | 装饰器 | `FlowAbortMode=Self`：条件失效中断所在分支并复位 |
+| `UBTService_ReactiveSelectorDriver` | 服务 | ReactiveSelector 的每帧驱动（`bTickIntervals=false`），构造时挂到 Services |
+| `UUTSkillCooldownSubsystem` | GameInstance 子系统 | 按 Owner + SkillId 记冷却，同一 AI 多技能共享 |
+| `ARuntimeTestRunnerParity` | 测试 | 12 秒时间线 runner（抢占 / 清目标 / Guard 回退） |
+
+实现要点（踩坑记录）：
+
+- 自定义 `UBTTaskNode` 只要重写了 `TickTask`，构造函数就必须 `INIT_TASK_NODE_NOTIFY_FLAGS()`，
+  否则行为树组件不会调 `TickTask`，任务会停在 InProgress（v1.5.0 `CastBestSkill` 第一轮实测踩到）；
+- 复合节点构造函数用 `CreateDefaultSubobject<驱动服务>()` + `Services.AddUnique()`，
+  并在 `InitializeFromAsset` 兜底补建（BehaviorTreeManager 在遍历 Services 之前调 `InitializeFromAsset`，
+  所以兜底补建的服务会被正常实例化、tick）；
+- `UBTComposite_Invert` 的反转放在 `NotifyNodeDeactivation`（结果向上冒泡前），
+  这样任务子节点和整棵子树子节点都能覆盖；`Aborted` 不反转；
+- `UBTDecorator_Guard` 的 `FlowAbortMode` 在构造函数里设 `Self`（不主动抢占），
+  抢占交给 `ReactiveSelector`；`TickNode` 里只在“结果变化”时调用 `ConditionalFlowAbort`，避免每帧刷日志；
+- UENUM 在 Python 里是 `unreal.UTBlackboardValueType.INT` 这种（UENUM 名去掉前导 E、成员 UPPER_SNAKE）；
+- `TArray<FString>` / `TArray<float>` 属性可以直接 `set_editor_property(prop, [..])`，生成器已封装。
+
+运行期 runner（v1.5.0）：
+
+```bash
+DSH_RUNNER_CLASS=RuntimeTestRunnerParity DSH_TREE=/Game/AI/BT_MonsterParityRuntime.BT_MonsterParityRuntime DSH_RUN_SECONDS=12 DSH_DESTROY_AT=2.0 DSH_PLACE_OUT=...   UnrealEditor-Cmd UETasks.uproject -run=pythonscript -script=ue-project/place_tree_runner.py ...
+# 然后 -game 跑 /Game/Maps/TestMap，日志在 ~/Library/Logs/UETasks/UETasks.log
+```
 
 ## 运行期 runner：换树不用改 C++（v1.4.0）
 

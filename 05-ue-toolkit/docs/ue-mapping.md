@@ -1,62 +1,253 @@
 # JSON → UE 行为树 映射
 
-## 已移植节点（14/23）
+## 已移植节点（23/23）
 
 **计数口径**：23 = `01-behavior-tree` Unity 运行时的节点清单
 （组合 4 + 装饰 3 + 基础 4 + 黑板 3 + 战斗 8 + 移动 1）。
-v1.3.0 文档写的 `10/23` 是“C++ 自定义任务表”的口径（含 UE 独有的 `LockTarget`、未含
-`Sequence`/`Selector`），和 23 节点清单对不上。本版按 23 节点清单重算：
-v1.3.0 实际覆盖 11/23，v1.4.0 新增 3 个后为 **14/23**；另外实现了一个 UE 独有任务 `LockTarget`。
+v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并做过运行期或结构验证**；
+其中 `Inverter` 用自定义复合节点 `BTComposite_Invert` 做等价替代（UE 5.8 没有原生 Inverter）。
+另有 UE 侧额外实现的 `LockTarget`（不计入 23，运行期已验）。
 
-| 我们的节点 | UE 类 | 状态 |
+**类型口径**：
+
+| 标注 | 含义 |
+|---|---|
+| **原生** | UE 5.8 自带节点/装饰器，生成器只负责创建和挂接 |
+| **自定义** | 本工程 C++ 实现的 `UBTTaskNode` / `UBTCompositeNode` / `UBTDecorator`，语义与 Unity 节点对齐 |
+| **等价替代** | UE 没有同名原生节点，用不同机制实现等价语义（文档里写明差异） |
+
+| # | 类别 | 我们的节点 | UE 类 | 类型 | 验证 |
+|---|---|---|---|---|---|
+| 1 | 组合 | `Sequence` | `BTComposite_Sequence` | 原生 | ✅ 运行期 |
+| 2 | 组合 | `Selector` | `BTComposite_Selector` | 原生 | ✅ 运行期 |
+| 3 | 组合 | `Parallel` | `BTComposite_SimpleParallel` | 原生 | ✅ 生成 + 结构校验（运行期语义未单独验） |
+| 4 | 组合 | `ReactiveSelector` | `BTComposite_ReactiveSelector` | **等价替代**（自定义复合 + 内置驱动服务） | ✅ 运行期抢占 |
+| 5 | 装饰 | `Inverter` | `BTComposite_Invert` | **等价替代**（UE 无 Inverter，改用单子节点复合） | ✅ 运行期双向反转 |
+| 6 | 装饰 | `Repeater` | `BTDecorator_Loop` | 原生（装饰器） | ✅ 运行期（NumLoops=2） |
+| 7 | 装饰 | `Guard` | `BTDecorator_Guard` | **等价替代**（UE 装饰器是“连线闸门”，没有条件+主体双子节点） | ✅ 运行期条件失效回退；TargetValid 变体结构校验 |
+| 8 | 基础 | `Wait` | `BTTask_Wait` | 原生 | ✅ 运行期 |
+| 9 | 基础 | `Log` | `BTTask_Log` | 自定义 | ✅ 运行期 |
+| 10 | 基础 | `HasTarget` | `BTTask_HasTarget` | 自定义 | ✅ 运行期（有目标/无目标） |
+| 11 | 基础 | `IsTargetValid` | `BTTask_IsTargetValid` | 自定义 | ✅ 运行期 |
+| 12 | 黑板 | `SetBlackboard` | `BTTask_SetBlackboard` | 自定义 | ✅ 运行期（Float/Int/Bool/Object） |
+| 13 | 黑板 | `CheckBlackboard` | `BTTask_CheckBlackboard` | 自定义 | ✅ 运行期（pass/fail 双向） |
+| 14 | 黑板 | `AddBlackboard` | `BTTask_AddBlackboard` | 自定义 | ✅ 运行期（10 → 15） |
+| 15 | 战斗 | `SelectTarget` | `BTTask_SelectTarget` | 自定义 | ✅ 运行期 |
+| 16 | 战斗 | `MoveToTarget` | `BTTask_MoveToTarget` | 自定义 | ✅ 运行期（无 NavMesh 直线退化） |
+| 17 | 战斗 | `CastSkill` | `BTTask_CastSkill` | 自定义 | ✅ 运行期（阶段/命中/冷却拒绝） |
+| 18 | 战斗 | `CastBestSkill` | `BTTask_CastBestSkill` | 自定义 | ✅ 运行期（冷却跳过/全冷却失败/命中） |
+| 19 | 战斗 | `HitBox` | `BTTask_HitBox` | 自定义 | ✅ 运行期 |
+| 20 | 战斗 | `EnterStun` | `BTTask_EnterStun` | 自定义 | ✅ 运行期 |
+| 21 | 战斗 | `Die` | `BTTask_Die` | 自定义 | ✅ 编译 + 结构校验（未单独跑运行期） |
+| 22 | 战斗 | `ReturnToSpawn` | `BTTask_ReturnToSpawn` | 自定义 | ✅ 运行期 |
+| 23 | 移动 | `Patrol` | `BTTask_Patrol` | 自定义 | ✅ 运行期 |
+| — | 额外 | `LockTarget`（UE 侧额外） | `BTTask_LockTarget` | 自定义 | ✅ 运行期 |
+
+全部 23 个节点都出现在 `trees/monster_parity.json` 里（`ReactiveSelector` 为根，
+`Inverter`/`Guard`/`Repeater` 用复合/装饰器形态），生成报告 `bt_build_report_parity.json`
+的 `created` 覆盖 23 类节点，校验报告 13/13 全 true。
+
+## v1.5.0 新增的 9 个节点
+
+所有节点的参数都是 `UPROPERTY(EditAnywhere)`、NodeName 为中文，执行时打印 `[BT]` 前缀日志。
+
+### 黑板三件套
+
+| 节点 | 参数 | 行为 |
 |---|---|---|
-| `Sequence` | `BTComposite_Sequence`（原生） | ✅ 运行期验证 |
-| `Selector` | `BTComposite_Selector`（原生） | ✅ 运行期验证 |
-| `Parallel` | `BTComposite_SimpleParallel`（原生） | ✅ 生成 + 结构校验（运行期语义未单独验，见下） |
-| `Inverter` | **无原生类（UE 5.8 没有 `BTDecorator_Inverter`）** | ❌ 不可行，见“装饰器脚本化” |
-| `Repeater` | `BTDecorator_Loop`（原生装饰器，`NumLoops`） | ✅ 生成 + 持久化 + **运行期生效** |
-| `Wait` | `BTTask_Wait`（原生） | ✅ 运行期验证 |
-| `IsTargetValid` | `BTTask_IsTargetValid` | ✅ 运行期验证（成功路径） |
-| `SelectTarget` | `BTTask_SelectTarget` | ✅ 运行期验证（按类过滤、写黑板） |
-| `MoveToTarget` | `BTTask_MoveToTarget` | ✅ 运行期验证（无 NavMesh → 直线退化路径） |
-| `CastSkill` | `BTTask_CastSkill` | ✅ 运行期验证（阶段日志 / 命中 / 冷却拒绝） |
-| `HitBox` | `BTTask_HitBox` | ✅ 运行期验证（含去重与目标过滤） |
-| `EnterStun` | `BTTask_EnterStun` | ✅ 运行期验证 |
-| `Die` | `BTTask_Die` | ✅ 编译通过（未单独跑） |
-| `ReturnToSpawn` | `BTTask_ReturnToSpawn` | ✅ 运行期验证（回出生点） |
-| `Patrol` | `BTTask_Patrol`（v1.4.0 新增 C++） | ✅ 运行期验证（多路径点循环 + 到点等待） |
-| （UE 独有）`LockTarget` | `BTTask_LockTarget` | ✅ 运行期验证（锁定标记写回黑板） |
+| `SetBlackboard` | `Key`、`ValueType`(Float/Int/Bool/Object)、`FloatValue`/`IntValue`/`BoolValue`、`ObjectSourceKey` | 按类型写黑板；Object 类型从 `ObjectSourceKey` 复制（通常就是 `TargetActor`）。日志回读写入值 |
+| `CheckBlackboard` | `Key`、`ValueType`、`CompareOp`(Equal/NotEqual/…)、期望值与 `Tolerance`；Object 可选 `ExpectedObjectKey` | 按类型比较，相等/满足关系 → Succeeded，否则 Failed；Object 未配 `ExpectedObjectKey` 时只要求目标存在且有效 |
+| `AddBlackboard` | `Key`、`ValueType`(Float/Int)、`Delta`/`IntDelta` | 数值自增并回读前后值（`before=10 after=15`） |
 
-### 未移植的 9 个（如实说明）
+> Unity 只用 `double/bool/object` 三种值；UE 黑板键是强类型的，所以节点上显式声明
+> `ValueType`，由任务调用对应的 `SetValueAsFloat/Int/Bool/Object`。
 
-| 节点 | 类别 | 原因 / 替代 |
+### 基础两件
+
+| 节点 | 参数 | 行为 |
 |---|---|---|
-| `ReactiveSelector` | 组合 | UE 没有“每帧重评、可抢占”的原生组合；用 `Selector` + Observer Aborts（`Self`/`Both`）+ 黑板装饰器近似 |
-| `Inverter` | 装饰 | **UE 5.8 没有 `UBTDecorator_Inverter`**：引擎 `AIModule` 的 19 个原生装饰器里没有它，Python 绑定和 `load_class` 都取不到；UE 装饰器只做“进入节点前的条件闸门”，不反转子节点返回值。唯一 NOT 是装饰器逻辑运算 `FBTDecoratorLogic::Not`（Python 里 `Operation`/`Number` 是 protected 写不了，且只反转条件）。要等价语义只能自定义 C++/Blueprint 任务 |
-| `Guard` | 装饰 | 无“2 子节点（条件+主体）”装饰器；用 `BTDecorator_Blackboard`/`BTDecorator_BlueprintBase` + 子节点近似 |
-| `Log` | 基础 | 无原生任务；需自定义任务或 Blueprint 任务 |
-| `HasTarget` | 基础 | 可用 `IsTargetValid` 近似（本工程已实现后者） |
-| `SetBlackboard` | 黑板 | 无原生任务；需自定义任务 |
-| `CheckBlackboard` | 黑板 | 用 `BTDecorator_Blackboard` 可表达“条件检查”，但没有对应任务封装 |
-| `AddBlackboard` | 黑板 | 无原生任务；需自定义任务 |
-| `CastBestSkill` | 战斗 | 需要技能表与评分逻辑；本版只到单技能 `CastSkill` |
+| `HasTarget` | `TargetKey`、可选 `TargetClass` | 读黑板目标：非空且有效（可选类过滤）→ Succeeded，否则 Failed；日志区分 `None / destroyed / class_mismatch` |
+| `Log` | `Text`(FString)、`bLogWarning` | 打一条 `[BT] <Text>`，永远 Succeeded |
 
-## 装饰器脚本化（v1.4.0 实测结论）
+### `ReactiveSelector`（等价替代）
+
+- 类：`UBTComposite_ReactiveSelector`（`/Script/UETasks.BTComposite_ReactiveSelector`）
+- 行为：选中低优先级分支后，**内置驱动服务每帧从第一个子节点重评**；一旦更高优先级分支的
+  **装饰器条件**从“不通过”变成“通过”，就 `RequestExecution(..., Aborted)` 抢占：中断并复位
+  正在跑的低优先级分支，从该分支重新开始执行。
+- “可用”的判定沿用 UE 的装饰器条件（`DoDecoratorsAllowExecution`）：
+  有装饰器 → 条件全部通过才可用；没有装饰器 → 视为始终可用。
+- 驱动：`UBTService_ReactiveSelectorDriver` 作为组合节点的 `Services` 默认子对象存在，
+  `bTickIntervals=false` 每帧 tick（不是每 0.5s）。C++ 构造函数挂载，`InitializeFromAsset` 兜底，
+  生成器也会回读 `services`（报告字段 `composite_services_readback`）。
+- 与 Unity `ReactiveSelector` 的差异（如实）：
+  - Unity 每帧会真正 tick 第一个子节点；UE 的“可用”只能是条件闸门，所以**条件要写成装饰器**
+    （如 `Guard`），不能指望“子节点跑一趟才知道行不行”；
+  - UE 抢占是“中断旧分支 + 从高优先级分支重新搜索”，旧分支的内部状态会复位
+    （Unity 里普通 Selector 粘住的 Running 节点不会被复位，这是 ReactiveSelector 的差异点，也是它的目的）。
+- 运行期证据：`[BT] ReactiveSelector preempt activeChild=1 preemptChild=0 depth=0 result=abort-old-branch`。
+
+### `Guard`（等价替代）
+
+- 类：`UBTDecorator_Guard`（`/Script/UETasks.BTDecorator_Guard`），挂在“父组合 → 分支”的连线上。
+- 行为：
+  - **激活闸门**：`CalculateRawConditionValue` 为 false 时该分支不会进入；
+  - **运行期守卫**：`FlowAbortMode=Self`，分支激活后装饰器作为可 tick 的 aux 节点每帧检查，
+    条件一旦从“通过”变“不通过”，`ConditionalFlowAbort` 请求停用本分支 → 分支被打断/复位，
+    等价于 Unity `Guard` 的“条件失效 → 子节点 Reset → 返回 Failure”。
+- 条件来源 `ConditionType`：
+  - `BlackboardKey`：`Key` + `ValueType` + `CompareOp` + 期望值（运行期用这个变体验证）；
+  - `TargetValid`：读 `TargetKey` 的目标 Actor，存在 + 有效 +（可选）类过滤（结构校验覆盖）。
+- 恢复“通过”时 Guard **不主动抢占**（Self 只管自己）；要抢占低优先级分支请把分支放到
+  `ReactiveSelector` 下。这样两个节点的职责正好和 Unity 一致：Guard 管“失效回退”，
+  ReactiveSelector 管“高优先级可用时抢占”。
+- 运行期证据：`[BT] Guard condition lost key=bPanic(Bool) -> abort branch (branch result=failed, reset)`
+  之后同一帧重新进入低优先级分支（`[BT] logic-cycle-start`）。
+
+### `Invert`（等价替代）
+
+- 类：`UBTComposite_Invert`（`/Script/UETasks.BTComposite_Invert`），**单子节点**复合。
+- 行为：子节点 Succeeded ↔ Failed 互换；Running 原样；Aborted（父节点抢占）不反转。
+- 实现：反转在 `NotifyNodeDeactivation`（搜索离开本节点、结果向上冒泡之前）里做，
+  所以**任务子节点和整棵子树子节点都覆盖**（子树在 UE 里是组合节点，走的是同一条结果冒泡路径）。
+- v1.4.0 曾验证“用装饰器 `BTDecorator_Inverter` 映射”不可行（引擎无此类、装饰器只做条件闸门）；
+  v1.5.0 改用复合节点，是真正的“反转返回值”等价物。
+- 运行期证据（双向）：
+  `[BT] Invert child=Failed -> Succeeded`、`[BT] Invert child=Succeeded -> Failed`，
+  后者后面紧跟 `[BT] invert-success-fallback`（父 Selector 正确看到 Failed 走了兜底）。
+
+### `CastBestSkill`
+
+- 类：`UBTTask_CastBestSkill`；参数：`SkillIds`（`TArray<FString>`，顺序即优先级）、
+  `SkillCooldowns`（`TArray<float>`，与 SkillIds 下标对齐，缺省用 `DefaultCooldown`）、
+  `Duration`、`HitRadius`、`Damage`、`TargetClass`。
+- 行为：按顺序挑第一个“不在冷却”的技能施放（按 `Duration*0.6` 做一次球形命中判定、
+  `Duration` 结束返回 Succeeded）；**全部在冷却 → 直接 Failed**（不做排队等待，和 Unity 一致）；
+  施放结束（或被打断）时登记冷却。
+- 冷却记账：`UUTSkillCooldownSubsystem`（**GameInstance 子系统**），`TMap<Owner, TMap<SkillId, EndTime>>`，
+  同一 AI 的多个技能节点/多棵子树共享；从施放结束起算，打断也算一次。
+- 运行期证据（12 秒）：
+  - 首次 `select index=0 id=skill_a skipped_cooling=0` → 命中 `dummy hit dmg=10 hits=1`；
+  - 冷却后 `skip id=skill_a cooling remaining=3.92s` → `select index=1 id=skill_b skipped_cooling=1`；
+  - 双冷却 `skip skill_a remaining=1.51s` + `skip skill_b remaining=2.99s` →
+    `all_cooling skills=2 skipped=2 result=failed`；
+  - 冷却结束 `select index=0 id=skill_a skipped_cooling=0`（再次轮到高优先技能）。
+
+## 生成器 v1.5.0 扩展
+
+`scripts/bt_from_json.py`：
+
+- `NATIVE_COMPOSITES` 之外新增 `CUSTOM_COMPOSITES`：
+  `ReactiveSelector → /Script/UETasks.BTComposite_ReactiveSelector`、
+  `Invert → /Script/UETasks.BTComposite_Invert`（用 `load_class` 取类，避免 unreal 模块属性问题）。
+- `CUSTOM_TASKS` 注册 6 个新任务；`DECORATORS` 注册 `Guard`（Repeater 仍走 `BTDecorator_Loop` 特例）。
+- **参数分组扩展**（任务与装饰器共用 `apply_property_groups`）：
+  `props`(float) / `int_props` / `bool_props` / `str_props`(FName) / `class_props`(TSubclassOf) /
+  `enum_props`(UENUM) / `array_str_props`(TArray\<FString\>) / `array_float_props`(TArray\<float\>)。
+  枚举按 UE Python 的 UPPER_SNAKE 规则转换：`"BlackboardKey"` → `unreal.UTGuardConditionType.BLACKBOARD_KEY`。
+- `props_applied` 回读扩展：枚举/布尔/数组参数也会 `get_editor_property` 回读，
+  `CastBestSkill` 的 `skill_ids` 回读为 `["skill_a", "skill_b"]`、`skill_cooldowns` 回读为 `[6.000000, 5.000000]`。
+- `ReactiveSelector` 的驱动服务会被回读进 `composite_services_readback`；
+  若资产里没有（异常序列化）生成器会补挂并记 warning。
+- 新增纯逻辑单元测试 `tests/test_bt_from_json.py`（注入假 `unreal` 模块 import 生成器，不启动 UE）：
+  **11/11**，覆盖枚举名转换、FName/布尔/整数/浮点/数组参数写入与回读、Guard 装饰器、
+  ReactiveSelector/Invert 构建与驱动服务补挂。
+
+## 校验器 v1.5.0 扩展
+
+`scripts/validate_bt.py`：
+
+- `COMPOSITES`：`ReactiveSelector → BTComposite_ReactiveSelector`、`Invert → BTComposite_Invert`；
+- `TASKS`：6 个新任务映射；
+- `DECORATORS`：`Guard → BTDecorator_Guard`；
+- 新增结构约束：
+  - `Invert 子节点数=1`；
+  - `ReactiveSelector 有驱动服务`（节点 `services` 里必须有 `BTService_ReactiveSelectorDriver`）；
+- `Inverter` 装饰器写法仍记 warning（提示改用 Invert 复合节点），不硬失败。
+
+校验结果：`BT_MonsterParity` **13/13 全 true**、`BT_MonsterParityRuntime` **11/11 全 true**。
+
+## 运行期验证（v1.5.0，真跑 12 秒）
+
+runner：`ARuntimeTestRunnerParity`（`ue-project/` 的 `place_tree_runner.py` 支持
+`DSH_RUNNER_CLASS=RuntimeTestRunnerParity` 放进 `TestMap`），时间线：
+
+| 时间 | 动作 | 验证目标 |
+|---|---|---|
+| t=0 | 启动 `BT_MonsterParityRuntime` | 低优先级逻辑分支循环 |
+| t=1.0 | 黑板 `bPanic=true` | **ReactiveSelector 抢占**（低优先级 `Wait(2.0)` 被中断） |
+| t=2.0 | 销毁 Dummy | HasTarget/SetBlackboard(Object) 的空目标路径 |
+| t=2.5 | 黑板 `bPanic=false` | **Guard 条件失效 → 中断高优先级分支、回退** |
+| t=12 | RESULT + 退出 | 汇总 |
+
+证据：`evidence/ue_runtime_parity.log`（165 行）。关键行（去掉时间戳前缀）：
+
+```
+[BT] logic-cycle-start
+[BT] SelectTarget=TargetDummy_0 dist=400
+[BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[BT] SetBlackboard key=ParityInt type=Int value=10
+[BT] SetBlackboard key=ParityBool type=Bool value=true
+[BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=TargetDummy_0
+[BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[BT] CheckBlackboard key=ParityTarget type=Object actual=TargetDummy_0 expected=non-empty result=pass
+[BT] HasTarget key=TargetActor target=TargetDummy_0 class=TargetDummy result=ok
+[BT] Invert child=Failed -> Succeeded
+[BT] Invert child=Succeeded -> Failed
+[BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[BT] CastBestSkill hit target=TargetDummy_0 class=TargetDummy dmg=10
+[BT] CastBestSkill hits=1 dmg=10 radius=500
+[TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[TEST] set bPanic=1 t=1.00
+[BT] ReactiveSelector preempt activeChild=1 preemptChild=0 depth=0 result=abort-old-branch
+[BT] alert-branch-enter
+[TEST] target cleared t=2.00 ...
+[TEST] set bPanic=0 t=2.50
+[BT] Guard condition lost key=bPanic(Bool) -> abort branch (branch result=failed, reset)
+[BT] logic-cycle-start
+[BT] HasTarget key=TargetActor target=None result=failed
+[BT] CastBestSkill skip id=skill_a cooling remaining=3.92s
+[BT] CastBestSkill select index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[BT] CastBestSkill skip id=skill_a cooling remaining=1.51s
+[BT] CastBestSkill skip id=skill_b cooling remaining=2.99s
+[BT] CastBestSkill all_cooling skills=2 skipped=2 result=failed
+[BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[TEST] RESULT t=12.00 ...
+```
+
+逐项对应：
+
+| 要求 | 日志证据 |
+|---|---|
+| ReactiveSelector 抢占 | `preempt activeChild=1 preemptChild=0` → 下一行就是 `alert-branch-enter`（低优先级 Wait 被中断） |
+| Guard 条件失效回退 | `Guard condition lost ... abort branch` → 同一帧 `logic-cycle-start`（重新进入低优先级分支） |
+| CastBestSkill 冷却回退 | `skip skill_a cooling` → `select index=1 skill_b`；全冷却 `all_cooling ... result=failed`；冷却结束又选回 `skill_a` |
+| 黑板三件套 | `SetBlackboard` Float/Int/Bool/Object 写入 + `AddBlackboard before=10 after=15` + `CheckBlackboard ... result=pass/fail` |
+| Log | `[BT] logic-cycle-start` 等（`Log` 节点打出的 `[BT] <text>`） |
+| HasTarget | 有目标 `result=ok`；销毁后 `target=None result=failed` |
+| Invert | `Failed -> Succeeded` 与 `Succeeded -> Failed` 两个方向 |
+| CastBestSkill 施放/命中 | `CastBestSkill hit target=TargetDummy_0 dmg=10` + `[TEST] dummy hit ... hits=1` |
+
+## 未验证 / 已知差异（如实）
+
+| 项 | 说明 |
+|---|---|
+| `Parallel` 运行期语义 | 仍只验证到生成 + 结构校验（SimpleParallel 中断/背景树清理未单独跑） |
+| `Guard` 的 TargetValid 变体 | 运行期只跑了 `BlackboardKey` 变体；TargetValid 变体在 `BT_MonsterParity` 里做了结构 + 参数回读校验 |
+| `ReactiveSelector` 与 Unity 的语义差异 | “可用”只能由装饰器条件表达（UE 没有“试跑才知道”的每帧 tick）；抢占会复位旧分支（Unity 普通 Selector 不会） |
+| `CastBestSkill` 多 AI 共享冷却 | 子系统按 Owner 分 key，结构上支持多 AI；本次运行期只有 1 个 AI |
+| `Die` 运行期 | 只有编译 + 结构校验，没有单独跑“死亡”用例 |
+| 有 NavMesh 的路径分支 | 本工程未烘焙 NavMesh，移动类节点只验证了直线退化路径 |
+| 打包后运行 | 只在 `-game` 未打包环境跑过 |
+
+## 装饰器脚本化（v1.4.0 结论，继续有效）
 
 **结论：装饰器可以脚本化，但只对 UE 里真实存在的装饰器类成立。**
 `Repeater → BTDecorator_Loop` 从 JSON 生成、保存、跨进程回读、运行期生效全部实测通过；
-`Inverter → BTDecorator_Inverter` 不可行——UE 5.8 根本没有这个类。
-
-验证脚本：`scripts/probe_decorators.py`（`create` 建资产 / `verify` 新进程回读），
-证据：`evidence/bt_decorator_probe_create.json`、`evidence/bt_decorator_probe_verify.json`。
-
-| 问题 | 实测答案 |
-|---|---|
-| 装饰器是“子节点”吗？ | **不是**。非根节点的装饰器挂在**父组合节点到该子节点的连线**上（`FBTCompositeChild::Decorators`）；根节点的装饰器在 `UBehaviorTree::RootDecorators`。组合节点自身没有 `decorators` 属性（`BTComposite_Selector` 只有 `children` / `services`） |
-| Python 能写这些数组吗？ | 能。`get_editor_property("decorators")` → `append` → `set_editor_property("decorators", arr)`；根节点用 `root_decorators` |
-| 保存后还在吗？ | 在。`create` 后起**另一个编辑器进程** `verify` 回读，子节点/根节点的 Loop 装饰器与 `NumLoops` 都在 |
-| 运行期真的执行吗？ | 真执行。`BT_MonsterDecorRuntime` 的 `SelectTarget` 挂 `Repeater(NumLoops=2)`，日志连续两行 `[BT] SelectTarget=...`（无装饰器时只会执行一次），见 `evidence/ue_runtime_decorator.log` |
-| `Inverter` 能映射吗？ | **不能**。`hasattr(unreal, "BTDecorator_Inverter") == False`，`load_class(None, "/Script/AIModule.BTDecorator_Inverter")` 返回 `None`；生成器把它记进构建报告 `unsupported`（`evidence/bt_build_report_inverter.json`），校验器只记 warning、不硬失败 |
+v1.5.0 的 `Guard` 是自定义装饰器（`/Script/UETasks.BTDecorator_Guard`），同样走连线挂接。
 
 实测得到的关键 API 事实：
 
@@ -82,132 +273,28 @@ bt.set_editor_property("root_decorators", root_arr)
 unreal.EditorAssetLibrary.save_loaded_asset(bt)    # 跨进程回读仍在
 ```
 
-JSON 写法（`trees/monster_mixed.json`、`trees/monster_decor_runtime.json`）：
+JSON 写法：
 
 ```json
 {
   "type": "Sequence",
   "decorators": [
-    { "type": "Repeater", "args": { "NumLoops": 3 } }
+    { "type": "Guard", "args": { "conditionType": "BlackboardKey", "key": "bPanic",
+                                "valueType": "Bool", "expectedBool": true } }
   ],
   "children": []
 }
 ```
 
-生成报告会回读每个装饰器（没有对应的 `get_editor_property` 就记 `<读取失败>`）：
-
-```json
-"decorators_applied": [
-  {"node": "Selector", "is_root": true,
-   "applied": [{"type": "Repeater", "ue": "BTDecorator_Loop",
-                "props": {"num_loops": "(DefaultValue=2,Key=\"\")"}}]}
-]
-```
-
 ## `Parallel`（`BTComposite_SimpleParallel`）的结构约束
 
-UE 的 SimpleParallel 不是“任意多子节点并行”，它固定 **2 个子节点**：
+UE 的 SimpleParallel 固定 **2 个子节点**：
 
 1. 第 1 个必须是**单个任务**（主任务，可带装饰器）——跑完就结束并行；
 2. 第 2 个必须是**完整子树**（组合节点）——背景行为。
 
-生成器会把 JSON 的 `children` 按顺序装进去，并校验/告警子节点数量和类型；
-`validate_bt.py` 额外检查 3 条：子节点数=2、第 1 个是 `BTTask_*`、第 2 个是 `BTComposite_*`。
-`finish_mode` 在 5.8 是 `EBTParallelMode`（`ABORT_BACKGROUND` / `WAIT_FOR_BACKGROUND`），Python 可写。
-
-> 本版只验证到“生成 + 结构校验 + 资产回读”（`BT_MonsterMixed` 校验 11/11），
-> **没有跑运行期**：SimpleParallel 的中断语义（主任务完成时背景树怎么清理）需要单独设计用例。
-
-`BT_MonsterMixed` 校验通过后的结构回读：
-
-```
-Selector{Loop:2}[
-  Sequence{Loop:3}[SelectTarget, SimpleParallel[CastSkill, Sequence[Wait]]],
-  Patrol
-]
-```
-
-`num_loops` 的值也会一起比对（`want={'root': [('BTDecorator_Loop', 2)], 'root/0': [('BTDecorator_Loop', 3)]}`）。
-
-## v1.4.0 新增 `BTTask_Patrol` 的行为
-
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `PointCount` | 4 | 路径点数量，绕出生点按角度均分 |
-| `Radius` | 500 | 巡逻半径（厘米），路径点在出生点周围该半径的圆上 |
-| `ArriveDistance` | 60 | 离路径点多近算到达（厘米） |
-| `WaitSeconds` | 1.0 | 到点后停留时间（秒） |
-| `MoveSpeed` | 300 | 无 NavMesh 时直线移动速度（厘米/秒） |
-
-行为：树实例初始化时缓存 Pawn 出生点（和 `ReturnToSpawn` 同一时机）→ 生成
-`(cos θ, sin θ) * Radius` 的 `PointCount` 个点 → 依次前往 → 到点后等待 `WaitSeconds` 再走下一个 →
-最后一个点回到第一个点循环；节点永远 `Running`（离开巡逻只能靠父节点中断）。
-有 NavData 走 `MoveToLocation`，没有就直线退化。每次到点日志：
-
-```
-[BT] Patrol point=2/4 pos=(41,656,0) arrived=1
-```
-
-运行期证据（`trees/monster_patrol.json` → `BT_MonsterPatrol`，8 秒）：
-
-```
-[BT] Patrol begin spawn=(0,400,0) points=4 radius=300 arrive=60 wait=0.40 speed=600
-[BT] Patrol point=1/4 pos=(280,400,0) arrived=1
-[BT] Patrol point=2/4 pos=(41,656,0) arrived=1
-[BT] Patrol point=3/4 pos=(-252,436,0) arrived=1
-[BT] Patrol point=4/4 pos=(-36,148,0) arrived=1
-[BT] Patrol point=1/4 pos=(252,364,0) arrived=1
-[BT] Patrol point=2/4 pos=(36,652,0) arrived=1
-```
-
-## 战斗全链路运行期（v1.3.0）
-
-5 个战斗节点（`MoveToTarget` / `IsTargetValid` / `LockTarget` / `CastSkill` / `ReturnToSpawn`）
-接入工具链并跑通完整链路：**选敌 → 锁定 → 移动 → 施放技能（命中）→ 冷却拒绝 → 回出生点**。
-证据：`evidence/ue_runtime_full.log`，关键行：
-
-```
-[BT] SelectTarget=TargetDummy_0 dist=400
-[BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
-[BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
-[BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=400
-[BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
-[BT] skill start id=melee_01 duration=1.20s cooldown=3.00s hitRadius=200 dmg=25
-[BT] skill phase id=melee_01 name=hit elapsed=0.72s (60%)
-[BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=25
-[BT] skill end id=melee_01 elapsed=1.20s
-[BT] skill cooldown id=melee_01 remaining=2.80s cooldown=3.00s reject
-[BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
-[TEST] RESULT t=8.00 hits=2 hp=50 final=(215,400,0) spawn=(0,400,0) distToSpawn=215
-```
-
-## 新增节点的行为（v1.3.0）
-
-所有节点的参数都是 `UPROPERTY(EditAnywhere)`，NodeName 为中文（编辑器里显示“移动到目标”等），
-每次执行都有 `[BT]` 前缀的 `UE_LOG`。
-
-| 节点 | 参数 | 行为 |
-|---|---|---|
-| `MoveToTarget` | `TargetKey`(FName)、`StopDistance`、`MoveSpeed` | 读黑板目标 → 有 NavData 时 `MoveToActor`；没有 NavigationSystem/NavMesh 时退化为直线移动（`AddActorWorldOffset`，每帧按速度推进且不冲过 `StopDistance`）→ 到达返回 Succeeded，否则 Running |
-| `IsTargetValid` | `TargetKey`、`TargetClass`（可选） | 空 / 已销毁 / 类不匹配 → Failed，否则 Succeeded。日志带失败原因 `empty / destroyed / class_mismatch` |
-| `LockTarget` | `TargetKey`、`LockKey`(Bool 键) | 目标有效 → 锁定标记写回黑板并 Succeeded；无效 → 解锁并 Failed |
-| `CastSkill` | `SkillId`(FName)、`Duration`、`Cooldown`、`HitRadius`、`Damage`、`TargetClass` | `Duration*0.6` 时做一次球形判定（复用 HitBox 的 Actor 去重 + 目标类过滤，`ApplyDamage`）→ `Duration` 时 Succeeded。同一任务实例按**施放结束时间**记冷却，冷却中直接 Failed 并打印剩余秒数 |
-| `ReturnToSpawn` | `ArriveDistance`、`MoveSpeed` | 树实例首次初始化时缓存出生点；朝出生点移动（有 NavData 走路径，否则直线退化），到达返回 Succeeded |
-| `Patrol` | `PointCount`、`Radius`、`ArriveDistance`、`WaitSeconds`、`MoveSpeed` | 见上节 |
-
-运行期验证用的最小 AI Pawn 是 `ATestAgentPawn`（球形根组件 + Pawn 碰撞），runner 是
-`ARuntimeTestRunnerFull`（spawn Dummy + AIController + Pawn，加载可配置的行为树跑 `RunSeconds` 秒；
-`DestroyTargetAt > 0` 时到点销毁 Dummy，模拟“目标清空”）。
-
-## 复合节点
-
-| 我们的节点 | UE 类 | 状态 |
-|---|---|---|
-| `Sequence` | `BTComposite_Sequence` | ✅ 实测 |
-| `Selector` | `BTComposite_Selector` | ✅ 实测 |
-| `Parallel` | `BTComposite_SimpleParallel` | ✅ 生成 + 结构校验（v1.4.0），运行期语义未单独验 |
-| `Wait` | `BTTask_Wait`（`wait_time` 是结构体） | ✅ 实测含回读 |
-| 战斗/巡逻节点 | C++ 自定义任务 | ✅ 已实现（见上表） |
+生成器按顺序装 `children` 并校验/告警；`validate_bt.py` 额外检查 3 条：
+子节点数=2、第 1 个是 `BTTask_*`、第 2 个是 `BTComposite_*`。
 
 ## UE 5.8 实测 API
 
@@ -220,20 +307,26 @@ bt.set_editor_property("root_node", seq)
 unreal.EditorAssetLibrary.save_loaded_asset(bt)
 ```
 
-装饰器 API 见上文“装饰器脚本化”；`ValueOrBBKey_Int32` / `ValueOrBBKey_Float` 都是
-`import_text("(DefaultValue=N)")` 写入。
+- 自定义复合节点：`unreal.new_object(unreal.BTComposite_ReactiveSelector, outer=bt)` 直接可用；
+  构造函数里创建的服务子对象在 `get_editor_property("services")` 里能读到。
+- 枚举属性：`unreal.UTBlackboardValueType.INT`、`unreal.UTGuardConditionType.TARGET_VALID`
+  （UENUM 名去掉前导 E，成员名 UPPER_SNAKE）。
+- TArray 属性：直接传 Python list（`set_editor_property("skill_ids", ["a", "b"])`）可写，回读为数组字符串。
 
-## 七个坑
+## 坑（累积记录）
 
 | 坑 | 现象 | 解法 |
 |---|---|---|
-| `wait_time` 结构体 | `Cannot nativize 'float' as 'ValueOrBBKey_Float'` | `v = unreal.ValueOrBBKey_Float(); v.import_text("(DefaultValue=1.5)")` |
-| `NumLoops` 结构体 | `Cannot nativize 'int' as 'NumLoops'` | 同上，用 `unreal.ValueOrBBKey_Int32()`；`bt_from_json.py` 的 `int_props`/装饰器映射已处理 |
-| 装饰器不是子节点 | `comp.get_editor_property("decorators")` 直接报 “Failed to find property” | 挂父节点的 `FBTCompositeChild::Decorators`；根节点用 `bt.root_decorators` |
-| `Inverter` 无类 | `module 'unreal' has no attribute 'BTDecorator_Inverter'` | 没有等价原生类，生成器标 unsupported（见上文） |
+| `wait_time` / `NumLoops` 结构体 | `Cannot nativize 'float' as 'ValueOrBBKey_Float'` | `unreal.ValueOrBBKey_*` + `import_text("(DefaultValue=…​)")` |
+| 装饰器不是子节点 | `comp.get_editor_property("decorators")` 报 Failed to find property | 挂父节点的 `FBTCompositeChild::Decorators`；根节点用 `bt.root_decorators` |
+| `Inverter` 无类 | `module 'unreal' has no attribute 'BTDecorator_Inverter'` | v1.5.0 改用自定义复合 `BTComposite_Invert` |
+| FName 属性 | 直接传 str 静默失败 | 传 `unreal.Name(...)`；生成报告用 `props_applied` 回读 |
+| 枚举属性 | 传字符串/int 都失败 | `getattr(unreal.<Enum>, <UPPER_SNAKE>)` |
+| 数组属性 | 某些版本要求包装 | 先传 list；失败时回退 `unreal.Array(values)`（生成器已实现） |
 | outer 传 None | 节点不归属/失败 | `outer=bt` |
 | 资产已存在 | `create_asset` 返回 None | 先 `load_asset`，清 `root_node`/`root_decorators` 再重建 |
-| FName 属性 | `set_editor_property("target_key", "TargetActor")` 静默失败 | 传 `unreal.Name(...)`；生成报告里用 `props_applied` 回读确认 |
+| `TickTask` 不执行 | 任务停在 InProgress 不返回 | 自定义任务构造函数必须 `INIT_TASK_NODE_NOTIFY_FLAGS()`（v1.5.0 踩到） |
+| `-game` 日志位置 | stdout 里没有 `[BT]` 行 | 去 `~/Library/Logs/<Project>/<Project>.log` |
 
 ## 黑板键（已打通）
 
@@ -249,28 +342,44 @@ arr = bb.get_editor_property("keys"); arr.append(entry); bb.set_editor_property(
 bb.modify(); bb.post_edit_change()              # 关键：不调用则改动不落盘
 ```
 
-支持的类型：Object / Float / Vector / Bool / Int / String / Name / Class / Rotator / Enum。
+支持类型：Object / Float / Vector / Bool / Int / String / Name / Class / Rotator / Enum。
 
-## 扩展自定义任务
+## 扩展自定义节点
 
-在 `scripts/bt_from_json.py` 的 `CUSTOM_TASKS` 里注册类路径与参数映射，然后 JSON 里直接用 `type`：
+1. C++ 类（`ue-project/Source/UETasks/`）：任务继承 `UBTTaskNode`、复合继承 `UBTCompositeNode`、
+   装饰器继承 `UBTDecorator`；构造函数设中文 `NodeName`，任务/服务记得
+   `INIT_TASK_NODE_NOTIFY_FLAGS()` / `INIT_COMPOSITE_NODE_NOTIFY_FLAGS()` / `INIT_DECORATOR_NODE_NOTIFY_FLAGS()`。
+2. 生成器注册：任务进 `CUSTOM_TASKS`、复合进 `CUSTOM_COMPOSITES`、装饰器进 `DECORATORS`，
+   参数按分组映射（`props`/`int_props`/`bool_props`/`str_props`/`class_props`/`enum_props`/`array_*_props`）。
+3. 校验器映射：`TASKS` / `COMPOSITES` / `DECORATORS` 里加类名；有结构约束的加 check。
+4. 出一棵用它的树，跑 `python3 run_ue.py …` 生成 + 校验；需要运行期语义的加 runner 时间线。
+5. 写单元测试：生成器的纯参数逻辑可以走 `tests/test_bt_from_json.py` 的假 `unreal` 模式。
 
-```python
-CUSTOM_TASKS = {
-    "CastSkill": {"class": "/Script/UETasks.BTTask_CastSkill",
-                  "props": {"duration": "duration", "cooldown": "cooldown",
-                            "hitRadius": "hit_radius", "damage": "damage"},
-                  "str_props": {"skillId": "skill_id"},              # FName 用 str_props
-                  "class_props": {"targetClass": "target_class"}},   # TSubclassOf 用 class_props
-    "Patrol": {"class": "/Script/UETasks.BTTask_Patrol",
-               "int_props": {"PointCount": "point_count"},           # int32 用 int_props
-               "props": {"Radius": "radius", "ArriveDistance": "arrive_distance",
-                         "WaitSeconds": "wait_seconds", "MoveSpeed": "move_speed"}},
-}
-```
+## 证据文件（v1.5.0 新增）
 
-装饰器在 `DECORATORS` 里注册（`Repeater` 已有）；引擎没有的类放进 `UNSUPPORTED_DECORATORS`，
-构建报告会写清楚原因，不静默跳过。
+| 文件 | 内容 |
+|---|---|
+| `evidence/ue_build_v150.log` | 编译日志（20 个动作，`Result: Succeeded`） |
+| `evidence/bt_build_report_parity.json` | `BT_MonsterParity` 生成报告（23 节点 + 2 种 Guard + 驱动服务 + props 回读） |
+| `evidence/bt_validate_report_parity.json` | `BT_MonsterParity` 结构校验 13/13 |
+| `evidence/deps_report_parity.json` | 依赖报告（3 项，`independent: true`） |
+| `evidence/bt_build_report_parity_runtime.json` | `BT_MonsterParityRuntime` 生成报告 |
+| `evidence/bt_validate_report_parity_runtime.json` | `BT_MonsterParityRuntime` 结构校验 11/11 |
+| `evidence/deps_report_parity_runtime.json` | 依赖报告 |
+| `evidence/ue_runtime_parity.log` | **运行期证据**（165 行：抢占 / Guard 回退 / 冷却回退 / 黑板三件套 / Invert / HasTarget） |
+| `evidence/bt_parity_probe.json` | 新类注册与枚举探针（`has_classes` / UENUM 成员 / 服务 / 数组写入） |
+| `evidence/place_parity_report.json` | parity runner 放进 `TestMap` 的记录 |
 
-生成后 `trees/bt_build_report.json` 的 `props_applied` / `decorators_applied` 会回读实际属性值，
-避免“参数没写进去但树看起来正常”。
+## 历史节点与运行期证据（v1.3.0 / v1.4.0）
+
+| 节点 | 参数 | 行为 |
+|---|---|---|
+| `MoveToTarget` | `TargetKey`、`StopDistance`、`MoveSpeed` | 读黑板目标 → 有 NavData 用 `MoveToActor`；否则直线退化 → 到点 Succeeded，否则 Running |
+| `IsTargetValid` | `TargetKey`、`TargetClass` | 空/销毁/类不匹配 → Failed，否则 Succeeded |
+| `LockTarget` | `TargetKey`、`LockKey` | 目标有效 → 锁定写黑板；否则解锁并 Failed |
+| `CastSkill` | `SkillId`、`Duration`、`Cooldown`、`HitRadius`、`Damage`、`TargetClass` | 0.6 时长做一次球形判定，结束 Succeeded；实例内存记冷却 |
+| `ReturnToSpawn` | `ArriveDistance`、`MoveSpeed` | 缓存出生点 → 朝出生点移动 → 到达 Succeeded |
+| `Patrol` | `PointCount`、`Radius`、`ArriveDistance`、`WaitSeconds`、`MoveSpeed` | 绕出生点均分路径点循环巡逻，永远 Running |
+
+证据：`evidence/ue_runtime_full.log`、`evidence/ue_runtime_patrol.log`、
+`evidence/ue_runtime_decorator.log`、`evidence/ue_runtime_parity.log`。

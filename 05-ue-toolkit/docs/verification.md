@@ -246,6 +246,105 @@ runner：`ARuntimeTestRunnerFull`（v1.4.0 增加 `TreePath` / `DestroyTargetAt`
 > macOS 没有注册表，所以“反查注册表”分支在 macOS 上只能由单元测试用注入的 dict 覆盖；
 > CLI 在 macOS 上会记录“当前平台没有注册表”，再走常见目录分支。
 
+## 23/23 节点补齐 + 运行期验证（v1.5.0，2026-12-09）
+
+v1.5.0 补完最后 9 个节点：`SetBlackboard` / `CheckBlackboard` / `AddBlackboard` / `HasTarget` / `Log`
+（C++ 任务）、`ReactiveSelector` / `Invert`（C++ 自定义复合）、`Guard`（C++ 装饰器）、
+`CastBestSkill`（技能 + GameInstance 冷却子系统）。23/23 全部有实现，逐节点标注见 `docs/ue-mapping.md`。
+
+### 编译
+
+```bash
+"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh" \
+  UETasksEditor Mac Development -project="$HOME/Documents/ue-cpp/UETasks.uproject" -NoUBA
+# [1/20] Compile ... [20/20] Link libUnrealEditor-UETasks.dylib
+# Result: Succeeded（0 error）
+```
+
+证据：`evidence/ue_build_v150.log`。
+
+编译期/运行期真问题：`BTTask_CastBestSkill` 构造函数漏了 `INIT_TASK_NODE_NOTIFY_FLAGS()`，
+第一轮运行期里任务停在 `InProgress` 永远不结束（`CastBestSkill start` 之后没有 `end`）。
+补上标志后 `TickTask` 正常调用，冷却记账/施放结束/命中日志全部出现。
+
+### 生成 → 校验（两棵树全 true）
+
+```bash
+cd ~/Desktop/ue-toolkit
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_parity.json /Game/AI
+## bt_build_report.json:    ok=True issues=[]（unsupported=[] warnings=[]）
+## bt_validate_report.json: ok=True，13/13 全 true
+## deps_report.json:        3 项依赖 independent=True missing=[]
+
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_parity_runtime.json /Game/AI
+## bt_validate_report.json: 11/11 全 true
+```
+
+- `BT_MonsterParity`：**23 节点全覆盖**（含 `ReactiveSelector` 根、`Invert` 单子节点、
+  `Guard` 的 BlackboardKey + TargetValid 两种变体、`Repeater`、`Parallel`、`CastBestSkill` 数组参数），
+  判定项：结构一致、装饰器一致、SimpleParallel 3 条、**Invert 子节点数=1**、
+  **ReactiveSelector 有驱动服务**、黑板完整性、无重定向器；
+- 生成报告证明参数真的写进去了：`CastBestSkill.skill_ids` 回读 `["skill_a", "skill_b"]`、
+  `skill_cooldowns` 回读 `[6.000000, 5.000000]`、Guard 的 `condition_type` 回读
+  `<UTGuardConditionType.TARGET_VALID: 1>`；`composite_services_readback` 回读
+  `BTService_ReactiveSelectorDriver`。
+- 生成器新增参数分组有纯逻辑单元测试：`python3 tests/test_bt_from_json.py` → **11/11**
+  （假 `unreal` 模块 import 生成器，不启动 UE；覆盖枚举名转换/数组/布尔/FName 写入与回读、
+  Guard 装饰器、ReactiveSelector/Invert 构建与驱动服务补挂）。
+
+### 运行期（真跑 12 秒）
+
+runner：`ARuntimeTestRunnerParity`（`place_tree_runner.py` 用
+`DSH_RUNNER_CLASS=RuntimeTestRunnerParity` 放进 `TestMap`），时间线：
+`t=1.0` 置 `bPanic=true`（抢占）→ `t=2.0` 销毁 Dummy → `t=2.5` 置 `bPanic=false`（Guard 回退）→ 12s RESULT。
+
+证据：`evidence/ue_runtime_parity.log`（165 行）。关键行：
+
+```
+[BT] ReactiveSelector preempt activeChild=1 preemptChild=0 depth=0 result=abort-old-branch
+[BT] alert-branch-enter
+[BT] Guard condition lost key=bPanic(Bool) -> abort branch (branch result=failed, reset)
+[BT] logic-cycle-start
+[BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=TargetDummy_0
+[BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[BT] Invert child=Failed -> Succeeded
+[BT] Invert child=Succeeded -> Failed
+[BT] HasTarget key=TargetActor target=TargetDummy_0 class=TargetDummy result=ok
+[BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[BT] CastBestSkill hit target=TargetDummy_0 class=TargetDummy dmg=10
+[BT] CastBestSkill skip id=skill_a cooling remaining=3.92s
+[BT] CastBestSkill select index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[BT] CastBestSkill skip id=skill_a cooling remaining=1.51s
+[BT] CastBestSkill skip id=skill_b cooling remaining=2.99s
+[BT] CastBestSkill all_cooling skills=2 skipped=2 result=failed
+[BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[BT] HasTarget key=TargetActor target=None result=failed
+[TEST] set bPanic=1 t=1.00
+[TEST] target cleared t=2.00 ...
+[TEST] set bPanic=0 t=2.50
+[TEST] RESULT t=12.00 ...
+```
+
+| 要求 | 日志证据 |
+|---|---|
+| ReactiveSelector 抢占 | `preempt activeChild=1 preemptChild=0` → `alert-branch-enter`（低优先级 `Wait(2.0)` 被中断） |
+| Guard 条件失效回退 | `Guard condition lost ... abort branch` → 同帧 `logic-cycle-start` |
+| CastBestSkill 冷却回退 | `skip skill_a cooling → select skill_b`；`all_cooling ... failed`；冷却结束重选 `skill_a` |
+| 黑板三件套 | Set Float/Int/Bool/Object + `AddBlackboard before=10 after=15` + Check pass/fail |
+| Log / HasTarget | `[BT] logic-cycle-start` 等 `[BT] <text>`；有目标 `result=ok` / 无目标 `result=failed` |
+| Invert | `Failed -> Succeeded`、`Succeeded -> Failed` 双向 |
+| CastBestSkill 施放 | `CastBestSkill hit ... dmg=10` + `[TEST] dummy hit ... hits=1` |
+
+### 本版修掉/踩到的问题
+
+| 问题 | 现象 | 修法 |
+|---|---|---|
+| 自定义任务没有 tick 标志 | `CastBestSkill start` 后永远没有 `end`，树卡住；冷却永远不登记 | 构造函数补 `INIT_TASK_NODE_NOTIFY_FLAGS()` |
+| 生成器相对路径 | 手动跑 validate 时 `DSH_BT_SPEC=trees/...` 会被 editor 的 cwd 带到引擎目录 | 传绝对路径（`run_ue.py` 已经会 `abspath`） |
+| `-game` 日志不在 stdout | grep `/tmp/ue_run_parity.log` 得到 0 行 `[BT]` | 从 `~/Library/Logs/UETasks/UETasks.log` 取日志 |
+| Blackboard 里残留已销毁 Actor | 销毁 Dummy 后日志像 `target=...` | 日志用 `IsValid`/`GetNameSafe` 区分 `None / invalid-stale` |
+
 ## 未验证 / 限制
 
 | 项 | 原因 |
@@ -255,7 +354,10 @@ runner：`ARuntimeTestRunnerFull`（v1.4.0 增加 `TreePath` / `DestroyTargetAt`
 | 技能被打断 | `OnTaskFinished` 里按打断时刻记冷却，未单独构造打断用例 |
 | 打包后运行 | 只在 `-game` 未打包环境跑过 |
 | `Parallel` 运行期语义 | 只验证到生成 + 结构校验；SimpleParallel 的中断/背景树清理需要单独用例 |
-| `Inverter` | UE 5.8 无原生类，**生成器不支持**（只能自定义 C++/Blueprint 任务实现等价语义） |
+| `Guard` 的 TargetValid 变体 | 运行期只跑了 BlackboardKey 变体；TargetValid 变体在 `BT_MonsterParity` 做结构 + 参数回读校验 |
+| `ReactiveSelector` 语义差异 | UE 的“可用”只能由装饰器条件表达；抢占会复位旧分支（Unity 普通 Selector 不会） |
+| `CastBestSkill` 多 AI 共享 | 冷却子系统按 Owner 分 key，结构支持；本次运行期只有 1 个 AI |
+| `Die` 运行期 | 只有编译 + 结构校验，未单独跑死亡用例 |
 | 巡逻被高优先级分支打断 | 巡逻树的目标清空是单向的（清空后不再恢复），没构造“巡逻中发现新目标、切回战斗”的用例 |
 | `IsTargetValid` 失败分支 | 空/已销毁/类不匹配是编译期逻辑，运行期只跑了成功路径 |
 
@@ -263,6 +365,16 @@ runner：`ARuntimeTestRunnerFull`（v1.4.0 增加 `TreePath` / `DestroyTargetAt`
 
 | 文件 | 内容 |
 |---|---|
+| `evidence/ue_runtime_parity.log` | **v1.5.0 运行期证据**（165 行：抢占 / Guard 回退 / 冷却回退 / 黑板三件套 / Invert / HasTarget） |
+| `evidence/ue_build_v150.log` | v1.5.0 编译日志（20 个动作，`Result: Succeeded`） |
+| `evidence/bt_build_report_parity.json` | `BT_MonsterParity` 生成报告（23 节点 + 2 种 Guard + 驱动服务 + 数组参数回读） |
+| `evidence/bt_validate_report_parity.json` | `BT_MonsterParity` 结构校验 13/13 |
+| `evidence/deps_report_parity.json` | `BT_MonsterParity` 依赖报告（3 项，independent） |
+| `evidence/bt_build_report_parity_runtime.json` | `BT_MonsterParityRuntime` 生成报告 |
+| `evidence/bt_validate_report_parity_runtime.json` | `BT_MonsterParityRuntime` 结构校验 11/11 |
+| `evidence/deps_report_parity_runtime.json` | `BT_MonsterParityRuntime` 依赖报告 |
+| `evidence/bt_parity_probe.json` | 新类注册 / UENUM 成员 / 驱动服务 / 数组写入探针 |
+| `evidence/place_parity_report.json` | parity runner 放进 TestMap 的记录 |
 | `evidence/ue_runtime_patrol.log` | **v1.4.0 巡逻运行期日志**（72 行：打怪命中 → 清目标 → 4 个巡逻点循环） |
 | `evidence/ue_runtime_decorator.log` | **v1.4.0 装饰器运行期日志**（51 行：`Repeater(2)` 让 SelectTarget 连续执行两次） |
 | `evidence/bt_decorator_probe_create.json` | 装饰器脚本化探针（create）：类能力、SimpleParallel、根/连线装饰器、保存 |

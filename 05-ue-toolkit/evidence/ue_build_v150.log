@@ -1,0 +1,28 @@
+# v1.5.0 首次编译（新增 9 个节点 / 10 个新 cpp）
+[1/20] Compile [Apple] BTComposite_Invert.cpp [NoUba]
+[2/20] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
+[3/20] Compile [Apple] BTTask_AddBlackboard.cpp [NoUba]
+[4/20] Compile [Apple] BTService_ReactiveSelectorDriver.cpp [NoUba]
+[5/20] Compile [Apple] BTTask_LockTarget.cpp [NoUba]
+[6/20] Compile [Apple] BTDecorator_Guard.cpp [NoUba]
+[7/20] Compile [Apple] BTTask_CheckBlackboard.cpp [NoUba]
+[8/20] Compile [Apple] BTTask_HasTarget.cpp [NoUba]
+[9/20] Compile [Apple] BTTask_IsTargetValid.cpp [NoUba]
+[10/20] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
+[11/20] Compile [Apple] BTTask_Log.cpp [NoUba]
+[12/20] Compile [Apple] BTTask_MoveToTarget.cpp [NoUba]
+[13/20] Compile [Apple] UTSkillCooldownSubsystem.cpp [NoUba]
+[14/20] Compile [Apple] BTTask_Patrol.cpp [NoUba]
+[15/20] Compile [Apple] BTTask_ReturnToSpawn.cpp [NoUba]
+[16/20] Compile [Apple] BTTask_SetBlackboard.cpp [NoUba]
+[17/20] Compile [Apple] RuntimeTestRunnerParity.cpp [NoUba]
+[18/20] Compile [Apple] Module.UETasks.cpp [NoUba]
+[19/20] Compile [Apple] RuntimeTestRunnerFull.cpp [NoUba]
+[20/20] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+Result: Succeeded
+Total execution time: 15.12 seconds
+
+# 修 TickTask 标志后的第二次增量编译（BTTask_CastBestSkill）
+[1/2] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
+[2/2] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+Result: Succeeded

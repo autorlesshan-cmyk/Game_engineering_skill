@@ -5,11 +5,13 @@
   DSH_BT_ASSET  资产路径，如 /Game/AI/BT_MonsterMelee
 输出：与 spec 同目录的 bt_validate_report.json
 
-v1.4.0 起期望结构包含装饰器：
+v1.5.0 起期望结构包含：
   - 非根节点的装饰器挂在“父组合节点到该子节点的连线”上（FBTCompositeChild::Decorators）；
   - 根节点的装饰器在 UBehaviorTree::RootDecorators；
-  - 目前支持 Repeater → BTDecorator_Loop（同时比对 NumLoops 默认值）；
-  - Inverter 在 UE 5.8 无原生类，生成器不支持，校验时跳过并记 warning。
+  - Repeater → BTDecorator_Loop（同时比对 NumLoops 默认值）、Guard → BTDecorator_Guard（自定义）；
+  - 自定义复合节点 ReactiveSelector → BTComposite_ReactiveSelector、
+    Invert → BTComposite_Invert（单子节点，额外校验子节点数 = 1）；
+  - ReactiveSelector 额外校验节点上确实挂着 BTService_ReactiveSelectorDriver 驱动服务。
 """
 import json
 import os
@@ -29,15 +31,28 @@ def check(name, ok, detail=""):
 
 
 COMPOSITES = {"Sequence": "BTComposite_Sequence", "Selector": "BTComposite_Selector",
-              "Parallel": "BTComposite_SimpleParallel"}
+              "Parallel": "BTComposite_SimpleParallel",
+              # v1.5.0 自定义复合节点
+              "ReactiveSelector": "BTComposite_ReactiveSelector",
+              "Invert": "BTComposite_Invert"}
 TASKS = {"Wait": "BTTask_Wait",
          "HitBox": "BTTask_HitBox", "SelectTarget": "BTTask_SelectTarget",
          "EnterStun": "BTTask_EnterStun", "Die": "BTTask_Die",
          "MoveToTarget": "BTTask_MoveToTarget", "IsTargetValid": "BTTask_IsTargetValid",
          "LockTarget": "BTTask_LockTarget", "CastSkill": "BTTask_CastSkill",
-         "ReturnToSpawn": "BTTask_ReturnToSpawn", "Patrol": "BTTask_Patrol"}
-DECORATORS = {"Repeater": "BTDecorator_Loop"}
-# 已知 UE 无原生实现、生成器会记 unsupported 的装饰器：校验时跳过结构比对并记 warning
+         "ReturnToSpawn": "BTTask_ReturnToSpawn", "Patrol": "BTTask_Patrol",
+         # v1.5.0 黑板三件套 / HasTarget / Log / CastBestSkill
+         "SetBlackboard": "BTTask_SetBlackboard",
+         "CheckBlackboard": "BTTask_CheckBlackboard",
+         "AddBlackboard": "BTTask_AddBlackboard",
+         "HasTarget": "BTTask_HasTarget",
+         "Log": "BTTask_Log",
+         "CastBestSkill": "BTTask_CastBestSkill"}
+DECORATORS = {"Repeater": "BTDecorator_Loop",
+              # v1.5.0 自定义装饰器
+              "Guard": "BTDecorator_Guard"}
+# 已知 UE 无原生实现、生成器会记 unsupported 的装饰器：校验时跳过结构比对并记 warning。
+# Inverter 在 v1.5.0 改为自定义复合节点 Invert（BTComposite_Invert），不再用装饰器写法。
 NO_NATIVE_DECORATORS = {"Inverter"}
 
 
@@ -51,7 +66,7 @@ def expected_decorators(node):
         kind = spec.get("type")
         if kind in NO_NATIVE_DECORATORS:
             report.setdefault("warnings", []).append(
-                f"装饰器 {kind} 在 UE 5.8 无原生类，生成器标记 unsupported，校验跳过")
+                f"装饰器 {kind} 在 UE 5.8 无原生类；v1.5.0 起请改用 Invert 复合节点（BTComposite_Invert）")
             continue
         ue = DECORATORS.get(kind)
         if ue is None:
@@ -215,6 +230,53 @@ def main():
                 check_parallel(child)
 
         check_parallel(got)
+
+        # v1.5.0 自定义复合节点的运行期约束
+        def check_custom_composites(node):
+            if node is None:
+                return
+            if node["class"] == "BTComposite_Invert":
+                ok = len(node["children"]) == 1
+                check("Invert 子节点数=1", ok,
+                      f"实际 {len(node['children'])} 个：{describe(node)}")
+            for child in node.get("children") or []:
+                check_custom_composites(child)
+
+        check_custom_composites(got)
+
+        # ReactiveSelector 必须带驱动服务（否则“每帧重评/抢占”不会发生）
+        def check_reactive_services(node):
+            if node is None:
+                return
+            try:
+                cls_name = node.get_class().get_name()
+            except Exception:
+                return
+            if cls_name == "BTComposite_ReactiveSelector":
+                try:
+                    services = [service.get_class().get_name()
+                                for service in node.get_editor_property("services")]
+                except Exception as exc:
+                    services = []
+                    report.setdefault("warnings", []).append(f"ReactiveSelector services 读取失败：{exc}")
+                check("ReactiveSelector 有驱动服务",
+                      "BTService_ReactiveSelectorDriver" in services, str(services))
+            try:
+                children = node.get_editor_property("children")
+            except Exception:
+                children = []
+            for child in children:
+                sub = None
+                for prop in ("child_task", "child_composite"):
+                    try:
+                        sub = child.get_editor_property(prop)
+                    except Exception:
+                        sub = None
+                    if sub is not None:
+                        break
+                check_reactive_services(sub)
+
+        check_reactive_services(root_node)
 
         # 依赖闭合：树的 /Game 依赖是否都存在
         registry = unreal.AssetRegistryHelpers.get_asset_registry()

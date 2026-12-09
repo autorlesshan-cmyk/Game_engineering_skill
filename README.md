@@ -28,7 +28,7 @@
 | [02-game-art](02-game-art/) | 美术资产：制作单 → 结构审计 → 引擎接入 | 美术资产 | v2.3.0 |
 | [03-migration](03-migration/) | 交付迁移：依赖清单 → 安装 → 回滚 → 三层拒绝 | 交付迁移 | v2.3.0 |
 | [04-whitebox](04-whitebox/) | 关卡白盒：图纸矢量解析 → 建 → 双向实测 → 走访 | 关卡 | v2.3.0 |
-| [05-ue-toolkit](05-ue-toolkit/) | Unreal 工具：JSON → 行为树资产 + C++ 任务 | 跨引擎 | v1.4.0 |
+| [05-ue-toolkit](05-ue-toolkit/) | Unreal 工具：JSON → 行为树资产 + C++ 任务 | 跨引擎 | v1.5.0 |
 | [06-env-isolation](06-env-isolation/) | 实验环境隔离：六道闸门 + 单向同步 | 工程环境安全 | v1.2.0 |
 | [verify](verify/) | 一键验收：自动探测环境并逐包跑检查 | 基础设施 | — |
 

@@ -1,0 +1,18 @@
+{
+  "level": "/Game/Maps/TestMap",
+  "tree": "/Game/AI/BT_MonsterParityRuntime.BT_MonsterParityRuntime",
+  "run_seconds": 12.0,
+  "runner_class": "RuntimeTestRunnerParity",
+  "destroy_target_at": 2.0,
+  "out": "/Users/hanzijian/Documents/ue-cpp/place_parity_report.json",
+  "removed": [
+    "RuntimeTestRunnerParity"
+  ],
+  "spawned": "<Object '/Game/Maps/TestMap.TestMap:PersistentLevel.RuntimeTestRunnerParity_1' (0xb6ba7f17800) Class 'RuntimeTestRunnerParity'>",
+  "properties": {
+    "tree_path": "/Game/AI/BT_MonsterParityRuntime.BT_MonsterParityRuntime",
+    "run_seconds": "12.0",
+    "destroy_target_at": "2.0"
+  },
+  "saved": true
+}

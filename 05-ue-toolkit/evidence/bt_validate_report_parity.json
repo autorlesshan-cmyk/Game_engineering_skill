@@ -1,0 +1,116 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_parity.json",
+  "asset": "/Game/AI/BT_MonsterParity",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterParity"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterParity"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterParity_BB.BT_MonsterParity_BB' (0xb2334ee16e0) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\"), Name(\"bPanic\"), Name(\"ParityFloat\"), Name(\"ParityInt\"), Name(\"ParityBool\"), Name(\"ParityTarget\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Wait], BTComposite_Selector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_HasTarget, BTTask_LockTarget, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_CastSkill, BTTask_HitBox, BTTask_EnterStun, BTTask_ReturnToSpawn, BTTask_Die], BTComposite_SimpleParallel[BTTask_Wait, BTComposite_Sequence[BTTask_Patrol]], BTComposite_Sequence{BTDecorator_Loop:2}[BTTask_Log, BTTask_Wait]]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Wait], BTComposite_Selector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_HasTarget, BTTask_LockTarget, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_CastSkill, BTTask_HitBox, BTTask_EnterStun, BTTask_ReturnToSpawn, BTTask_Die], BTComposite_SimpleParallel[BTTask_Wait, BTComposite_Sequence[BTTask_Patrol]], BTComposite_Sequence{BTDecorator_Loop:2}[BTTask_Log, BTTask_Wait]]]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={'root/0': [('BTDecorator_Guard', None)], 'root/1/0': [('BTDecorator_Guard', None)], 'root/1/2': [('BTDecorator_Loop', 2)]} got={'root/0': [('BTDecorator_Guard', None)], 'root/1/0': [('BTDecorator_Guard', None)], 'root/1/2': [('BTDecorator_Loop', 2)]}"
+    },
+    {
+      "name": "SimpleParallel 子节点数=2（）",
+      "ok": true,
+      "detail": "实际 2 个：BTComposite_SimpleParallel[BTTask_Wait, BTComposite_Sequence[BTTask_Patrol]]"
+    },
+    {
+      "name": "SimpleParallel 第 1 个子节点是任务",
+      "ok": true,
+      "detail": "BTTask_Wait"
+    },
+    {
+      "name": "SimpleParallel 第 2 个子节点是组合",
+      "ok": true,
+      "detail": "BTComposite_Sequence"
+    },
+    {
+      "name": "Invert 子节点数=1",
+      "ok": true,
+      "detail": "实际 1 个：BTComposite_Invert[BTTask_CheckBlackboard]"
+    },
+    {
+      "name": "ReactiveSelector 有驱动服务",
+      "ok": true,
+      "detail": "['BTService_ReactiveSelectorDriver']"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ],
+      "root/1/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ],
+      "root/1/2": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ]
+    },
+    "got": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ],
+      "root/1/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ],
+      "root/1/2": [
+        [
+          "BTDecorator_Loop",
+          2
+        ]
+      ]
+    }
+  },
+  "redirectors": [],
+  "ok": true
+}

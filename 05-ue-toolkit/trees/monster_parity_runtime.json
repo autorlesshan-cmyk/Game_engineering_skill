@@ -1,0 +1,299 @@
+{
+  "name": "BT_MonsterParityRuntime",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "bPanic",
+      "type": "Bool"
+    },
+    {
+      "key": "ParityFloat",
+      "type": "Float"
+    },
+    {
+      "key": "ParityInt",
+      "type": "Int"
+    },
+    {
+      "key": "ParityBool",
+      "type": "Bool"
+    },
+    {
+      "key": "ParityTarget",
+      "type": "Object"
+    }
+  ],
+  "root": {
+    "type": "ReactiveSelector",
+    "children": [
+      {
+        "type": "Sequence",
+        "decorators": [
+          {
+            "type": "Guard",
+            "args": {
+              "conditionType": "BlackboardKey",
+              "key": "bPanic",
+              "valueType": "Bool",
+              "expectedBool": true
+            }
+          }
+        ],
+        "children": [
+          {
+            "type": "Log",
+            "args": {
+              "text": "alert-branch-enter"
+            }
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 1.5
+            }
+          },
+          {
+            "type": "Log",
+            "args": {
+              "text": "alert-branch-done"
+            }
+          }
+        ]
+      },
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "Log",
+            "args": {
+              "text": "logic-cycle-start"
+            }
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "Sequence",
+                "children": [
+                  {
+                    "type": "SelectTarget",
+                    "args": {
+                      "radius": 1500,
+                      "targetKey": "TargetActor",
+                      "targetClass": "/Script/UETasks.TargetDummy"
+                    }
+                  },
+                  {
+                    "type": "Log",
+                    "args": {
+                      "text": "target-selected"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Log",
+                "args": {
+                  "text": "no-target-select-fallback"
+                }
+              }
+            ]
+          },
+          {
+            "type": "SetBlackboard",
+            "args": {
+              "key": "ParityFloat",
+              "valueType": "Float",
+              "floatValue": 1.5
+            }
+          },
+          {
+            "type": "SetBlackboard",
+            "args": {
+              "key": "ParityInt",
+              "valueType": "Int",
+              "intValue": 10
+            }
+          },
+          {
+            "type": "SetBlackboard",
+            "args": {
+              "key": "ParityBool",
+              "valueType": "Bool",
+              "boolValue": true
+            }
+          },
+          {
+            "type": "SetBlackboard",
+            "args": {
+              "key": "ParityTarget",
+              "valueType": "Object",
+              "objectSourceKey": "TargetActor"
+            }
+          },
+          {
+            "type": "AddBlackboard",
+            "args": {
+              "key": "ParityInt",
+              "valueType": "Int",
+              "intDelta": 5
+            }
+          },
+          {
+            "type": "CheckBlackboard",
+            "args": {
+              "key": "ParityInt",
+              "valueType": "Int",
+              "expectedInt": 15
+            }
+          },
+          {
+            "type": "CheckBlackboard",
+            "args": {
+              "key": "ParityFloat",
+              "valueType": "Float",
+              "expectedFloat": 1.5,
+              "tolerance": 0.01
+            }
+          },
+          {
+            "type": "CheckBlackboard",
+            "args": {
+              "key": "ParityBool",
+              "valueType": "Bool",
+              "expectedBool": true
+            }
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "CheckBlackboard",
+                "args": {
+                  "key": "ParityTarget",
+                  "valueType": "Object"
+                }
+              },
+              {
+                "type": "Log",
+                "args": {
+                  "text": "object-empty-fallback"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "HasTarget",
+                "args": {
+                  "targetKey": "TargetActor",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "Log",
+                "args": {
+                  "text": "has-target-failed-fallback"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "Invert",
+                "children": [
+                  {
+                    "type": "CheckBlackboard",
+                    "args": {
+                      "key": "ParityInt",
+                      "valueType": "Int",
+                      "expectedInt": 999
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Log",
+                "args": {
+                  "text": "invert-fail-fallback"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "Invert",
+                "children": [
+                  {
+                    "type": "CheckBlackboard",
+                    "args": {
+                      "key": "ParityInt",
+                      "valueType": "Int",
+                      "expectedInt": 15
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "Log",
+                "args": {
+                  "text": "invert-success-fallback"
+                }
+              }
+            ]
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "CastBestSkill",
+                "args": {
+                  "skills": [
+                    "skill_a",
+                    "skill_b"
+                  ],
+                  "cooldowns": [
+                    6.0,
+                    5.0
+                  ],
+                  "defaultCooldown": 4.0,
+                  "duration": 0.4,
+                  "hitRadius": 500,
+                  "damage": 10,
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "Wait",
+                "args": {
+                  "seconds": 0.4
+                }
+              }
+            ]
+          },
+          {
+            "type": "Log",
+            "args": {
+              "text": "logic-cycle-waiting"
+            }
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 2.0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,47 @@
 # 变更记录
 
+# 变更记录
+
+## 1.5.0 — 23/23 节点补齐（等价实现）+ 运行期验证
+
+- 新增 5 个 C++ 任务：`BTTask_SetBlackboard`（Float/Int/Bool/Object 写黑板）、
+  `BTTask_CheckBlackboard`（按类型/比较符检查，相等 Succeeded）、`BTTask_AddBlackboard`（数值自增）、
+  `BTTask_HasTarget`（黑板目标非空 Succeeded）、`BTTask_Log`（打 `[BT] <text>`）。
+- 新增组合/装饰（C++ 自定义类）：
+  - `UBTComposite_ReactiveSelector` + 内置驱动服务 `UBTService_ReactiveSelectorDriver`：
+    每帧从第一个子节点重评装饰器条件，高优先级分支可用时 `RequestExecution(..., Aborted)` 抢占并复位旧分支
+    （等价 Unity `ReactiveSelector`）；驱动服务是组合节点的默认子对象，`InitializeFromAsset` 兜底。
+  - `UBTComposite_Invert`：单子节点复合，`NotifyNodeDeactivation` 里 Succeeded↔Failed 互换
+    （UE 5.8 无 Inverter，这是 v1.4.0 结论之后落的等价实现；任务/子树子节点都覆盖，Aborted 不反转）。
+  - `UBTDecorator_Guard`：挂在“父组合→分支”连线上，`FlowAbortMode=Self`，激活时做条件闸门、
+    运行期每帧检查，条件失效即 `ConditionalFlowAbort` 中断并复位分支（等价 Unity `Guard`）；
+    支持 `BlackboardKey` 与 `TargetValid` 两种条件。
+- 新增技能节点 `BTTask_CastBestSkill`：按 `TArray<FString> SkillIds` 顺序挑第一个不在冷却的技能施放，
+  全冷却则 Failed；冷却记账放进 `UUTSkillCooldownSubsystem`（GameInstance 子系统，按 Owner 分 key，
+  同一 AI 多技能共享；从施放结束起算，打断也计一次）。
+- 生成器 `scripts/bt_from_json.py`：新增 `CUSTOM_COMPOSITES`（ReactiveSelector/Invert）与
+  `Guard` 装饰器映射；参数分组扩展 `bool_props` / `enum_props`（UENUM→UPPER_SNAKE）/
+  `array_str_props` / `array_float_props`（TArray 参数，如 `CastBestSkill.skills/cooldowns`，
+  支持 list 直写与 `unreal.Array` 回退）；`props_applied` 回读覆盖枚举/布尔/数组，
+  新增 `composite_services_readback`（ReactiveSelector 驱动服务）。
+- 新增纯逻辑单元测试 `tests/test_bt_from_json.py`（假 `unreal` 模块 import 生成器，不启动 UE）**11/11**。
+- `scripts/validate_bt.py`：映射新复合/装饰器/任务；新增“Invert 子节点数=1”与
+  “ReactiveSelector 有驱动服务”两条结构约束；`Inverter` 装饰器写法记 warning 提示改用 Invert 复合。
+- 新树：`trees/monster_parity.json`（23 节点全覆盖，含两种 Guard 变体 + 驱动服务）、
+  `trees/monster_parity_runtime.json`（运行期时间线：抢占→清目标→Guard 回退→冷却回退）。
+  两棵树生成/校验全 true：parity **13/13**、parity_runtime **11/11**，依赖 3 项 `independent: true`。
+- 新增 `ARuntimeTestRunnerParity`（spawn Agent/Dummy，t=1.0 置 `bPanic=true`、t=2.0 销毁 Dummy、
+  t=2.5 置 false、12 秒 RESULT 退出）；`ue-project/place_tree_runner.py` 支持
+  `DSH_RUNNER_CLASS` 选择 runner。
+- 运行期真跑 12 秒（`evidence/ue_runtime_parity.log`，165 行）：`ReactiveSelector preempt` 抢占、
+  `Guard condition lost ... abort branch` 回退、`CastBestSkill skip cooling → skill_b` /
+  `all_cooling ... failed` / 冷却结束重选 skill_a、黑板写/读/自增、Invert 双向、HasTarget 有/无目标、
+  CastBestSkill 命中 `dummy hit dmg=10 hits=1` 全部有日志。
+- 编译 0 error（20 个动作，`Result: Succeeded`）；踩到并修掉：自定义任务构造函数忘记
+  `INIT_TASK_NODE_NOTIFY_FLAGS()` 导致 `TickTask` 不被调用、任务永远 InProgress。
+- 文档：`docs/ue-mapping.md` 更新为 **23/23**（逐节点标注原生/自定义/等价替代 + 语义差异）、
+  `docs/verification.md` 补 v1.5.0 编译/生成/校验/运行期证据、README/`docs/ue-cpp.md` 同步。
+
 ## 1.4.0 — 原生复合/装饰器脚本化 + 巡逻节点
 
 - 生成器 `scripts/bt_from_json.py` 支持**节点级装饰器**：`"decorators": [{"type": "Repeater",

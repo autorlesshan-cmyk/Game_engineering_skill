@@ -1,0 +1,165 @@
+[2026.12.09-15.06.54:173][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.06.54:632][  0]LogTemp: [TEST] parity runner begin tree=/Game/AI/BT_MonsterParityRuntime.BT_MonsterParityRuntime runSeconds=12.0 panicOn=1.0 panicOff=2.5 destroyAt=2.0
+[2026.12.09-15.06.54:632][  0]LogTemp: [TEST] spawn agent=TestAgentPawn_0 pos=(0,400,0) dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-15.06.54:632][  0]LogTemp: [TEST] RunBehaviorTree=1 tree=BT_MonsterParityRuntime
+[2026.12.09-15.06.55:181][  1]LogTemp: [BT] logic-cycle-start
+[2026.12.09-15.06.55:182][  2]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=400
+[2026.12.09-15.06.55:182][  3]LogTemp: [BT] target-selected
+[2026.12.09-15.06.55:182][  4]LogTemp: [BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[2026.12.09-15.06.55:182][  5]LogTemp: [BT] SetBlackboard key=ParityInt type=Int value=10
+[2026.12.09-15.06.55:182][  6]LogTemp: [BT] SetBlackboard key=ParityBool type=Bool value=true
+[2026.12.09-15.06.55:182][  7]LogTemp: [BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=TargetDummy_0
+[2026.12.09-15.06.55:182][  8]LogTemp: [BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[2026.12.09-15.06.55:183][  9]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:183][ 10]LogTemp: [BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[2026.12.09-15.06.55:183][ 11]LogTemp: [BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[2026.12.09-15.06.55:183][ 12]LogTemp: [BT] CheckBlackboard key=ParityTarget type=Object actual=TargetDummy_0 expected=non-empty result=pass
+[2026.12.09-15.06.55:183][ 13]LogTemp: [BT] HasTarget key=TargetActor target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.06.55:183][ 14]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=999 op=Equal result=fail
+[2026.12.09-15.06.55:183][ 15]LogTemp: [BT] Invert child=Failed -> Succeeded
+[2026.12.09-15.06.55:183][ 15]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:183][ 16]LogTemp: [BT] Invert child=Succeeded -> Failed
+[2026.12.09-15.06.55:183][ 16]LogTemp: [BT] invert-success-fallback
+[2026.12.09-15.06.55:183][ 17]LogTemp: [BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.06.55:183][ 17]LogTemp: [BT] CastBestSkill start id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.06.55:220][497]LogTemp: [BT] CastBestSkill phase id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.06.55:220][497]LogTemp: [BT] CastBestSkill hit target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.06.55:220][497]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.06.55:220][497]LogTemp: [BT] CastBestSkill hits=1 dmg=10 radius=500
+[2026.12.09-15.06.55:244][817]LogTemp: [BT] CastBestSkill end id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.06.55:244][818]LogTemp: [BT] logic-cycle-waiting
+[2026.12.09-15.06.55:255][961]LogTemp: [TEST] state t=0.50 agent=(0,400,0) distToDummy=400 target=TargetDummy_0 bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:329][961]LogTemp: [TEST] state t=1.00 agent=(0,400,0) distToDummy=400 target=TargetDummy_0 bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:329][961]LogTemp: [TEST] set bPanic=1 t=1.00
+[2026.12.09-15.06.55:329][962]LogTemp: [BT] ReactiveSelector preempt activeChild=1 preemptChild=0 depth=0 result=abort-old-branch
+[2026.12.09-15.06.55:329][962]LogTemp: [BT] alert-branch-enter
+[2026.12.09-15.06.55:402][961]LogTemp: [TEST] state t=1.50 agent=(0,400,0) distToDummy=400 target=TargetDummy_0 bPanic=1 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:476][961]LogTemp: [TEST] state t=2.00 agent=(0,400,0) distToDummy=400 target=TargetDummy_0 bPanic=1 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:476][961]LogTemp: [TEST] target cleared t=2.00 dummy=TargetDummy_0 pos=(400,400,0) (simulate target lost)
+[2026.12.09-15.06.55:549][961]LogTemp: [TEST] set bPanic=0 t=2.50
+[2026.12.09-15.06.55:549][961]LogTemp: [TEST] state t=2.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:549][962]LogTemp: [BT] Guard condition lost key=bPanic(Bool) -> abort branch (branch result=failed, reset)
+[2026.12.09-15.06.55:549][962]LogTemp: [BT] logic-cycle-start
+[2026.12.09-15.06.55:549][963]LogTemp: [BT] SelectTarget=None dist=1500
+[2026.12.09-15.06.55:549][964]LogTemp: [BT] no-target-select-fallback
+[2026.12.09-15.06.55:549][965]LogTemp: [BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[2026.12.09-15.06.55:549][966]LogTemp: [BT] SetBlackboard key=ParityInt type=Int value=10
+[2026.12.09-15.06.55:549][967]LogTemp: [BT] SetBlackboard key=ParityBool type=Bool value=true
+[2026.12.09-15.06.55:549][968]LogTemp: [BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=None
+[2026.12.09-15.06.55:549][969]LogTemp: [BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[2026.12.09-15.06.55:549][970]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:549][971]LogTemp: [BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[2026.12.09-15.06.55:549][972]LogTemp: [BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[2026.12.09-15.06.55:549][973]LogTemp: [BT] CheckBlackboard key=ParityTarget type=Object actual=None expected=non-empty result=fail
+[2026.12.09-15.06.55:549][974]LogTemp: [BT] object-empty-fallback
+[2026.12.09-15.06.55:549][975]LogTemp: [BT] HasTarget key=TargetActor target=None result=failed
+[2026.12.09-15.06.55:550][976]LogTemp: [BT] has-target-failed-fallback
+[2026.12.09-15.06.55:550][977]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=999 op=Equal result=fail
+[2026.12.09-15.06.55:550][978]LogTemp: [BT] Invert child=Failed -> Succeeded
+[2026.12.09-15.06.55:550][978]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:550][979]LogTemp: [BT] Invert child=Succeeded -> Failed
+[2026.12.09-15.06.55:550][979]LogTemp: [BT] invert-success-fallback
+[2026.12.09-15.06.55:550][980]LogTemp: [BT] CastBestSkill skip id=skill_a cooling remaining=3.92s
+[2026.12.09-15.06.55:550][980]LogTemp: [BT] CastBestSkill select index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.06.55:550][980]LogTemp: [BT] CastBestSkill start id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.06.55:585][460]LogTemp: [BT] CastBestSkill phase id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.06.55:585][460]LogTemp: [BT] CastBestSkill hits=0 dmg=10 radius=500
+[2026.12.09-15.06.55:608][780]LogTemp: [BT] CastBestSkill end id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.06.55:608][781]LogTemp: [BT] logic-cycle-waiting
+[2026.12.09-15.06.55:621][961]LogTemp: [TEST] state t=3.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:694][962]LogTemp: [TEST] state t=3.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:766][961]LogTemp: [TEST] state t=4.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:839][961]LogTemp: [TEST] state t=4.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:898][785]LogTemp: [BT] logic-cycle-start
+[2026.12.09-15.06.55:898][786]LogTemp: [BT] SelectTarget=None dist=1500
+[2026.12.09-15.06.55:898][787]LogTemp: [BT] no-target-select-fallback
+[2026.12.09-15.06.55:898][788]LogTemp: [BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[2026.12.09-15.06.55:898][789]LogTemp: [BT] SetBlackboard key=ParityInt type=Int value=10
+[2026.12.09-15.06.55:898][790]LogTemp: [BT] SetBlackboard key=ParityBool type=Bool value=true
+[2026.12.09-15.06.55:898][791]LogTemp: [BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=None
+[2026.12.09-15.06.55:899][792]LogTemp: [BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[2026.12.09-15.06.55:899][793]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:899][794]LogTemp: [BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[2026.12.09-15.06.55:899][795]LogTemp: [BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[2026.12.09-15.06.55:899][796]LogTemp: [BT] CheckBlackboard key=ParityTarget type=Object actual=None expected=non-empty result=fail
+[2026.12.09-15.06.55:899][797]LogTemp: [BT] object-empty-fallback
+[2026.12.09-15.06.55:899][798]LogTemp: [BT] HasTarget key=TargetActor target=None result=failed
+[2026.12.09-15.06.55:899][799]LogTemp: [BT] has-target-failed-fallback
+[2026.12.09-15.06.55:899][800]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=999 op=Equal result=fail
+[2026.12.09-15.06.55:899][801]LogTemp: [BT] Invert child=Failed -> Succeeded
+[2026.12.09-15.06.55:899][801]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.55:899][802]LogTemp: [BT] Invert child=Succeeded -> Failed
+[2026.12.09-15.06.55:899][802]LogTemp: [BT] invert-success-fallback
+[2026.12.09-15.06.55:899][803]LogTemp: [BT] CastBestSkill skip id=skill_a cooling remaining=1.51s
+[2026.12.09-15.06.55:899][803]LogTemp: [BT] CastBestSkill skip id=skill_b cooling remaining=2.99s
+[2026.12.09-15.06.55:899][803]LogTemp: [BT] CastBestSkill all_cooling skills=2 skipped=2 result=failed
+[2026.12.09-15.06.55:911][961]LogTemp: [TEST] state t=5.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.55:958][606]LogTemp: [BT] logic-cycle-waiting
+[2026.12.09-15.06.55:984][961]LogTemp: [TEST] state t=5.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:056][961]LogTemp: [TEST] state t=6.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:128][962]LogTemp: [TEST] state t=6.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:200][961]LogTemp: [TEST] state t=7.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:247][610]LogTemp: [BT] logic-cycle-start
+[2026.12.09-15.06.56:247][611]LogTemp: [BT] SelectTarget=None dist=1500
+[2026.12.09-15.06.56:247][612]LogTemp: [BT] no-target-select-fallback
+[2026.12.09-15.06.56:247][613]LogTemp: [BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[2026.12.09-15.06.56:247][614]LogTemp: [BT] SetBlackboard key=ParityInt type=Int value=10
+[2026.12.09-15.06.56:247][615]LogTemp: [BT] SetBlackboard key=ParityBool type=Bool value=true
+[2026.12.09-15.06.56:248][616]LogTemp: [BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=None
+[2026.12.09-15.06.56:248][617]LogTemp: [BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[2026.12.09-15.06.56:248][618]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.56:248][619]LogTemp: [BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[2026.12.09-15.06.56:248][620]LogTemp: [BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[2026.12.09-15.06.56:248][621]LogTemp: [BT] CheckBlackboard key=ParityTarget type=Object actual=None expected=non-empty result=fail
+[2026.12.09-15.06.56:248][622]LogTemp: [BT] object-empty-fallback
+[2026.12.09-15.06.56:248][623]LogTemp: [BT] HasTarget key=TargetActor target=None result=failed
+[2026.12.09-15.06.56:248][624]LogTemp: [BT] has-target-failed-fallback
+[2026.12.09-15.06.56:248][625]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=999 op=Equal result=fail
+[2026.12.09-15.06.56:248][626]LogTemp: [BT] Invert child=Failed -> Succeeded
+[2026.12.09-15.06.56:248][626]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.56:248][627]LogTemp: [BT] Invert child=Succeeded -> Failed
+[2026.12.09-15.06.56:248][627]LogTemp: [BT] invert-success-fallback
+[2026.12.09-15.06.56:248][628]LogTemp: [BT] CastBestSkill select index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.06.56:248][628]LogTemp: [BT] CastBestSkill start id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.06.56:272][961]LogTemp: [TEST] state t=7.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:283][108]LogTemp: [BT] CastBestSkill phase id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.06.56:283][108]LogTemp: [BT] CastBestSkill hits=0 dmg=10 radius=500
+[2026.12.09-15.06.56:307][428]LogTemp: [BT] CastBestSkill end id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.06.56:307][429]LogTemp: [BT] logic-cycle-waiting
+[2026.12.09-15.06.56:346][961]LogTemp: [TEST] state t=8.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:418][961]LogTemp: [TEST] state t=8.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:491][961]LogTemp: [TEST] state t=9.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:565][961]LogTemp: [TEST] state t=9.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:600][433]LogTemp: [BT] logic-cycle-start
+[2026.12.09-15.06.56:600][434]LogTemp: [BT] SelectTarget=None dist=1500
+[2026.12.09-15.06.56:600][435]LogTemp: [BT] no-target-select-fallback
+[2026.12.09-15.06.56:600][436]LogTemp: [BT] SetBlackboard key=ParityFloat type=Float value=1.500
+[2026.12.09-15.06.56:600][437]LogTemp: [BT] SetBlackboard key=ParityInt type=Int value=10
+[2026.12.09-15.06.56:600][438]LogTemp: [BT] SetBlackboard key=ParityBool type=Bool value=true
+[2026.12.09-15.06.56:600][439]LogTemp: [BT] SetBlackboard key=ParityTarget type=Object from=TargetActor value=None
+[2026.12.09-15.06.56:600][440]LogTemp: [BT] AddBlackboard key=ParityInt type=Int delta=5 before=10 after=15
+[2026.12.09-15.06.56:600][441]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.56:600][442]LogTemp: [BT] CheckBlackboard key=ParityFloat type=Float actual=1.500 expected=1.500 op=Equal result=pass
+[2026.12.09-15.06.56:600][443]LogTemp: [BT] CheckBlackboard key=ParityBool type=Bool actual=true expected=true op=Equal result=pass
+[2026.12.09-15.06.56:600][444]LogTemp: [BT] CheckBlackboard key=ParityTarget type=Object actual=None expected=non-empty result=fail
+[2026.12.09-15.06.56:600][445]LogTemp: [BT] object-empty-fallback
+[2026.12.09-15.06.56:600][446]LogTemp: [BT] HasTarget key=TargetActor target=None result=failed
+[2026.12.09-15.06.56:601][447]LogTemp: [BT] has-target-failed-fallback
+[2026.12.09-15.06.56:601][448]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=999 op=Equal result=fail
+[2026.12.09-15.06.56:601][449]LogTemp: [BT] Invert child=Failed -> Succeeded
+[2026.12.09-15.06.56:601][449]LogTemp: [BT] CheckBlackboard key=ParityInt type=Int actual=15 expected=15 op=Equal result=pass
+[2026.12.09-15.06.56:601][450]LogTemp: [BT] Invert child=Succeeded -> Failed
+[2026.12.09-15.06.56:601][450]LogTemp: [BT] invert-success-fallback
+[2026.12.09-15.06.56:601][451]LogTemp: [BT] CastBestSkill skip id=skill_a cooling remaining=3.99s
+[2026.12.09-15.06.56:601][451]LogTemp: [BT] CastBestSkill select index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.06.56:601][451]LogTemp: [BT] CastBestSkill start id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.06.56:636][931]LogTemp: [BT] CastBestSkill phase id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.06.56:636][931]LogTemp: [BT] CastBestSkill hits=0 dmg=10 radius=500
+[2026.12.09-15.06.56:638][961]LogTemp: [TEST] state t=10.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:658][251]LogTemp: [BT] CastBestSkill end id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.06.56:658][252]LogTemp: [BT] logic-cycle-waiting
+[2026.12.09-15.06.56:710][961]LogTemp: [TEST] state t=10.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:782][961]LogTemp: [TEST] state t=11.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:854][961]LogTemp: [TEST] state t=11.50 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:927][961]LogTemp: [TEST] state t=12.00 agent=(0,400,0) distToDummy=-1 target=None bPanic=0 ParityInt=15 ParityFloat=1.50 ParityBool=1
+[2026.12.09-15.06.56:927][961]LogTemp: [TEST] RESULT t=12.00 hits=-1 hp=-1 final=(0,400,0)

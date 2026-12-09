@@ -4,7 +4,9 @@
   DSH_LEVEL         关卡资产路径（默认 /Game/Maps/TestMap）
   DSH_TREE          行为树资产路径（默认 /Game/AI/BT_MonsterFull.BT_MonsterFull）
   DSH_RUN_SECONDS   跑多少秒（默认 8）
-  DSH_DESTROY_AT    多少秒后销毁目标 Dummy 模拟“目标清空”（默认 -1 = 不销毁）
+  DSH_DESTROY_AT    多少秒后销毁目标 Dummy 模拟“目标清空”（默认 -1 = 不销毁；仅 Full runner）
+  DSH_RUNNER_CLASS  运行期 runner 类名（默认 RuntimeTestRunnerFull；
+                    v1.5.0 新增 RuntimeTestRunnerParity）
   DSH_PLACE_OUT     报告输出路径（默认 <Project>/place_tree_report.json）
 
 用法示例（v1.4.0 巡逻验证）：
@@ -23,6 +25,8 @@ LEVEL = os.environ.get("DSH_LEVEL", "/Game/Maps/TestMap")
 TREE = os.environ.get("DSH_TREE", "/Game/AI/BT_MonsterFull.BT_MonsterFull")
 RUN_SECONDS = float(os.environ.get("DSH_RUN_SECONDS", "8"))
 DESTROY_AT = float(os.environ.get("DSH_DESTROY_AT", "-1"))
+RUNNER_CLASS = os.environ.get("DSH_RUNNER_CLASS", "RuntimeTestRunnerFull")
+RUNNER_CLASSES = ("RuntimeTestRunner", "RuntimeTestRunnerFull", "RuntimeTestRunnerParity")
 
 try:
     OUT = os.environ.get("DSH_PLACE_OUT") or os.path.join(unreal.Paths.project_dir(), "place_tree_report.json")
@@ -30,7 +34,7 @@ except Exception:
     OUT = os.environ.get("DSH_PLACE_OUT", "/tmp/place_tree_report.json")
 
 report = {"level": LEVEL, "tree": TREE, "run_seconds": RUN_SECONDS,
-          "destroy_target_at": DESTROY_AT, "out": OUT}
+          "runner_class": RUNNER_CLASS, "destroy_target_at": DESTROY_AT, "out": OUT}
 
 
 def destroy_runner(actor):
@@ -56,23 +60,30 @@ def main():
                 class_name = actor.get_class().get_name()
             except Exception:
                 continue
-            if class_name in ("RuntimeTestRunner", "RuntimeTestRunnerFull"):
+            if class_name in RUNNER_CLASSES:
                 destroy_runner(actor)
                 removed.append(class_name)
         report["removed"] = removed
 
+        runner_cls = getattr(unreal, RUNNER_CLASS, None)
+        if runner_cls is None:
+            raise RuntimeError(f"找不到 runner 类：unreal.{RUNNER_CLASS}")
         runner = unreal.EditorLevelLibrary.spawn_actor_from_class(
-            unreal.RuntimeTestRunnerFull, unreal.Vector(0.0, 0.0, 0.0))
+            runner_cls, unreal.Vector(0.0, 0.0, 0.0))
         if runner is None:
             raise RuntimeError("spawn_actor_from_class 返回 None")
         runner.set_editor_property("tree_path", TREE)
         runner.set_editor_property("run_seconds", RUN_SECONDS)
-        runner.set_editor_property("destroy_target_at", DESTROY_AT)
+        applied = {"tree_path": str(runner.get_editor_property("tree_path")),
+                   "run_seconds": str(runner.get_editor_property("run_seconds"))}
+        try:
+            runner.set_editor_property("destroy_target_at", DESTROY_AT)
+            applied["destroy_target_at"] = str(runner.get_editor_property("destroy_target_at"))
+        except Exception as exc:
+            report.setdefault("warnings", []).append(f"destroy_target_at 未设置：{exc}")
+        report["runner_class"] = RUNNER_CLASS
         report["spawned"] = str(runner)
-        report["properties"] = {
-            prop: str(runner.get_editor_property(prop))
-            for prop in ("tree_path", "run_seconds", "destroy_target_at")
-        }
+        report["properties"] = applied
         report["saved"] = bool(level_editor.save_current_level())
     except Exception as exc:
         report["err"] = traceback.format_exc()[-1200:]
@@ -80,7 +91,8 @@ def main():
 
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
-    print(f"[place] tree={TREE} run={RUN_SECONDS} destroyAt={DESTROY_AT} saved={report.get('saved')} -> {OUT}")
+    print(f"[place] runner={RUNNER_CLASS} tree={TREE} run={RUN_SECONDS} destroyAt={DESTROY_AT} "
+          f"saved={report.get('saved')} -> {OUT}")
 
 
 main()

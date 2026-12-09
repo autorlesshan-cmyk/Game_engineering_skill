@@ -1,0 +1,17 @@
+{
+  "asset": "/Game/AI/BT_MonsterParityRuntime",
+  "dependencies": [
+    {
+      "path": "/Game/AI/BT_MonsterParityRuntime_BB"
+    },
+    {
+      "path": "/Script/AIModule"
+    },
+    {
+      "path": "/Script/UETasks"
+    }
+  ],
+  "missing": [],
+  "externals": [],
+  "independent": true
+}

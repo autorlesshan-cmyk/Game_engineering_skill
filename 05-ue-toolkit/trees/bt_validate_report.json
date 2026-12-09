@@ -1,36 +1,51 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_patrol.json",
-  "asset": "/Game/AI/BT_MonsterPatrol",
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_parity_runtime.json",
+  "asset": "/Game/AI/BT_MonsterParityRuntime",
   "checks": [
     {
       "name": "资产存在",
       "ok": true,
-      "detail": "/Game/AI/BT_MonsterPatrol"
+      "detail": "/Game/AI/BT_MonsterParityRuntime"
     },
     {
       "name": "命名前缀 BT_",
       "ok": true,
-      "detail": "BT_MonsterPatrol"
+      "detail": "BT_MonsterParityRuntime"
     },
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterPatrol_BB.BT_MonsterPatrol_BB' (0x66db6dca920) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterParityRuntime_BB.BT_MonsterParityRuntime_BB' (0x784b75a8460) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
       "ok": true,
-      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\")]"
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bPanic\"), Name(\"ParityFloat\"), Name(\"ParityInt\"), Name(\"ParityBool\"), Name(\"ParityTarget\")]"
     },
     {
       "name": "树结构一致",
       "ok": true,
-      "detail": "want=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_MoveToTarget, BTTask_CastSkill], BTTask_Patrol] got=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_MoveToTarget, BTTask_CastSkill], BTTask_Patrol]"
+      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTTask_Wait, BTTask_Log], BTComposite_Sequence[BTTask_Log, BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_Log], BTTask_Log], BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTComposite_Selector[BTTask_CheckBlackboard, BTTask_Log], BTComposite_Selector[BTTask_HasTarget, BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTTask_CastBestSkill, BTTask_Wait], BTTask_Log, BTTask_Wait]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTTask_Wait, BTTask_Log], BTComposite_Sequence[BTTask_Log, BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_Log], BTTask_Log], BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTComposite_Selector[BTTask_CheckBlackboard, BTTask_Log], BTComposite_Selector[BTTask_HasTarget, BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTTask_CastBestSkill, BTTask_Wait], BTTask_Log, BTTask_Wait]]"
     },
     {
       "name": "装饰器一致",
       "ok": true,
-      "detail": "want={} got={}"
+      "detail": "want={'root/0': [('BTDecorator_Guard', None)]} got={'root/0': [('BTDecorator_Guard', None)]}"
+    },
+    {
+      "name": "Invert 子节点数=1",
+      "ok": true,
+      "detail": "实际 1 个：BTComposite_Invert[BTTask_CheckBlackboard]"
+    },
+    {
+      "name": "Invert 子节点数=1",
+      "ok": true,
+      "detail": "实际 1 个：BTComposite_Invert[BTTask_CheckBlackboard]"
+    },
+    {
+      "name": "ReactiveSelector 有驱动服务",
+      "ok": true,
+      "detail": "['BTService_ReactiveSelectorDriver']"
     },
     {
       "name": "黑板资产存在",
@@ -45,8 +60,22 @@
   ],
   "issues": [],
   "decorators": {
-    "want": {},
-    "got": {}
+    "want": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ]
+    },
+    "got": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ]
+    }
   },
   "redirectors": [],
   "ok": true
