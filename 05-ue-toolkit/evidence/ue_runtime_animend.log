@@ -1,0 +1,71 @@
+# UE 运行期实测：animEnd 动画覆盖（2026-12-09，v1.6.0 最终代码）
+# 工程：/Users/hanzijian/Documents/ue-cpp（模块 UETasks，UE 5.8.4）
+# 树：/Game/AI/BT_MonsterAnimEnd = Sequence[ CastSkill{BTDecorator_Loop:3}, Wait(0.5), Log ]
+#     （TestMap 中由 RuntimeTestRunnerFull 加载；本轮已加 AUTTestGameMode，但编辑器 -game 不带
+#      -btpackagedtest，世界仍由地图里的 runner 驱动）
+# 技能：skill_a duration=1.70s  animClip=Combo_Attack_02_All  animLen=4.250s  animEnd=0.4  retract=0.50s
+# 期望：收招事件 1.200s 提交（1.20/4.25=0.282），挂起到 0.4*4.250=1.700s 才切回，切回进度 0.400±0.05。
+# 放置 runner：
+#   DSH_TREE=/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd DSH_RUN_SECONDS=8 DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
+#     UnrealEditor-Cmd UETasks.uproject -run=pythonscript -script=place_tree_runner.py -nullrhi -unattended -nosplash -stdout
+# 运行：
+#   UnrealEditor-Cmd UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout
+# 日志来自 ~/Library/Logs/UETasks/UETasks.log；以下为 [BT]/[TEST] 行原样摘录（未改写）。
+# ============================================================================
+[2026.12.09-15.35.41:744][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.35.42:201][  0]LogTemp: [TEST] runner begin tree=/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd runSeconds=8.0 destroyTargetAt=-1.0
+[2026.12.09-15.35.42:201][  0]LogTemp: [TEST] spawn agent=TestAgentPawn_0 pos=(0,400,0) dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-15.35.42:201][  0]LogTemp: [TEST] agent root=Sphere class=SphereComponent loc=(0,400,0)
+[2026.12.09-15.35.42:204][  0]LogTemp: [TEST] RunBehaviorTree=1 tree=BT_MonsterAnimEnd runSeconds=8.0
+[2026.12.09-15.35.42:512][  1]LogTemp: [BT] skill start id=skill_a cast=1 duration=1.70s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.35.42:583][943]LogTemp: [TEST] state t=0.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=0
+[2026.12.09-15.35.42:656][943]LogTemp: [TEST] state t=1.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=0
+[2026.12.09-15.35.42:663][ 40]LogTemp: [BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
+[2026.12.09-15.35.42:663][ 40]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.35.42:663][ 40]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.35.42:663][ 40]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.09-15.35.42:689][400]LogTemp: [BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[2026.12.09-15.35.42:727][943]LogTemp: [TEST] state t=1.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=1
+[2026.12.09-15.35.42:758][399]LogTemp: [BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
+[2026.12.09-15.35.42:758][400]LogTemp: [BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[2026.12.09-15.35.42:758][401]LogTemp: [BT] skill start id=skill_a cast=2 duration=1.70s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.35.42:797][943]LogTemp: [TEST] state t=2.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=1
+[2026.12.09-15.35.42:867][943]LogTemp: [TEST] state t=2.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=1
+[2026.12.09-15.35.42:903][442]LogTemp: [BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
+[2026.12.09-15.35.42:903][442]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.35.42:903][442]LogTemp: [TEST] dummy hit dmg=10.0 hp=80.0 hits=2
+[2026.12.09-15.35.42:903][442]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.09-15.35.42:929][801]LogTemp: [BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[2026.12.09-15.35.42:939][943]LogTemp: [TEST] state t=3.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=2
+[2026.12.09-15.35.43:000][801]LogTemp: [BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
+[2026.12.09-15.35.43:000][801]LogTemp: [BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[2026.12.09-15.35.43:000][802]LogTemp: [BT] skill start id=skill_a cast=3 duration=1.70s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.35.43:011][943]LogTemp: [TEST] state t=3.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=2
+[2026.12.09-15.35.43:083][943]LogTemp: [TEST] state t=4.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=2
+[2026.12.09-15.35.43:147][842]LogTemp: [BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
+[2026.12.09-15.35.43:147][842]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.35.43:147][842]LogTemp: [TEST] dummy hit dmg=10.0 hp=70.0 hits=3
+[2026.12.09-15.35.43:147][842]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.09-15.35.43:154][943]LogTemp: [TEST] state t=4.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=3
+[2026.12.09-15.35.43:172][202]LogTemp: [BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[2026.12.09-15.35.43:225][943]LogTemp: [TEST] state t=5.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=3
+[2026.12.09-15.35.43:244][202]LogTemp: [BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
+[2026.12.09-15.35.43:244][202]LogTemp: [BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[2026.12.09-15.35.43:296][943]LogTemp: [TEST] state t=5.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=3
+[2026.12.09-15.35.43:313][205]LogTemp: [BT] animend-cycle-done
+[2026.12.09-15.35.43:314][207]LogTemp: [BT] skill start id=skill_a cast=4 duration=1.70s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.35.43:366][943]LogTemp: [TEST] state t=6.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=3
+[2026.12.09-15.35.43:436][943]LogTemp: [TEST] state t=6.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=3
+[2026.12.09-15.35.43:458][248]LogTemp: [BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
+[2026.12.09-15.35.43:458][248]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.35.43:458][248]LogTemp: [TEST] dummy hit dmg=10.0 hp=60.0 hits=4
+[2026.12.09-15.35.43:458][248]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.09-15.35.43:484][607]LogTemp: [BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[2026.12.09-15.35.43:507][943]LogTemp: [TEST] state t=7.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=4
+[2026.12.09-15.35.43:554][607]LogTemp: [BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
+[2026.12.09-15.35.43:554][607]LogTemp: [BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[2026.12.09-15.35.43:554][608]LogTemp: [BT] skill start id=skill_a cast=5 duration=1.70s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.35.43:578][943]LogTemp: [TEST] state t=7.50 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=4
+[2026.12.09-15.35.43:649][943]LogTemp: [TEST] state t=8.00 agent=(0,400,0) distToSpawn=0 distToDummy=400 target=None locked=0 hits=4
+[2026.12.09-15.35.43:649][943]LogTemp: [TEST] RESULT t=8.00 hits=4 hp=60 final=(0,400,0) spawn=(0,400,0) distToSpawn=0
+[2026.12.09-15.35.43:650][944]LogTemp: [BT] skill interrupted id=skill_a result=2, cooldown starts now

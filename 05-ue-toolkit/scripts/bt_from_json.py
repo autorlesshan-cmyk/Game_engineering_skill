@@ -20,6 +20,8 @@
     生成器按 UE Python 的 UPPER_SNAKE 规则转成 unreal.<Enum>.INT。
   - 生成报告 `props_applied` 会对每个写入的参数做 get_editor_property 回读（数组参数也回读），
     避免“参数没写进去但树看起来正常”。
+  - v1.6.0 CastSkill 增加 animEnd 动画覆盖参数：`animClipName`（FName）/`animLength`（float）/
+    `animEnd`（float，0~1）/`retractDuration`（float，收招时长）。
 """
 import json
 import os
@@ -265,8 +267,11 @@ CUSTOM_TASKS = {
                    "str_props": {"targetKey": "target_key", "lockKey": "lock_key"}},
     "CastSkill": {"class": "/Script/UETasks.BTTask_CastSkill",
                   "props": {"duration": "duration", "cooldown": "cooldown",
-                            "hitRadius": "hit_radius", "damage": "damage"},
-                  "str_props": {"skillId": "skill_id"},
+                            "hitRadius": "hit_radius", "damage": "damage",
+                            # v1.6.0：animEnd 动画覆盖（AnimLength<=0 时 C++ 按 Duration/AnimEnd 反推）
+                            "animLength": "anim_length", "animEnd": "anim_end",
+                            "retractDuration": "retract_duration"},
+                  "str_props": {"skillId": "skill_id", "animClipName": "anim_clip_name"},
                   "class_props": {"targetClass": "target_class"}},
     "ReturnToSpawn": {"class": "/Script/UETasks.BTTask_ReturnToSpawn",
                       "props": {"arriveDistance": "arrive_distance", "moveSpeed": "move_speed"}},

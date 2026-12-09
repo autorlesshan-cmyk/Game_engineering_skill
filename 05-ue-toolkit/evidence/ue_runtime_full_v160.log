@@ -1,0 +1,128 @@
+# UE 运行期回归：旧战斗树 BT_MonsterFull（v1.6.0 新代码，animEnd 默认值路径）
+# 目的：证明 CastSkill 新增 animEnd 后，不带 animEnd 参数的老树行为不变（animEnd=1.000、
+#       AnimLength<=0 时按 Duration/AnimEnd 反推 = 1.200s；收招事件 0.700s 挂起，到 1.200s/进度 1.000 切回）。
+# 放置：
+#   DSH_TREE=/Game/AI/BT_MonsterFull.BT_MonsterFull DSH_RUN_SECONDS=8 DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
+#     UnrealEditor-Cmd UETasks.uproject -run=pythonscript -script=place_tree_runner.py -nullrhi -unattended -nosplash -stdout
+# 运行：UnrealEditor-Cmd UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout
+# 日志来自 ~/Library/Logs/UETasks/UETasks.log；以下为 [BT]/[TEST] 行原样摘录（未改写）。
+# ============================================================================
+[2026.12.09-15.35.22:066][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.35.22:521][  0]LogTemp: [TEST] runner begin tree=/Game/AI/BT_MonsterFull.BT_MonsterFull runSeconds=8.0 destroyTargetAt=-1.0
+[2026.12.09-15.35.22:522][  0]LogTemp: [TEST] spawn agent=TestAgentPawn_0 pos=(0,400,0) dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-15.35.22:522][  0]LogTemp: [TEST] agent root=Sphere class=SphereComponent loc=(0,400,0)
+[2026.12.09-15.35.22:522][  0]LogTemp: [BT] ReturnToSpawn cache spawn=(0,400,0)
+[2026.12.09-15.35.22:522][  0]LogTemp: [TEST] RunBehaviorTree=1 tree=BT_MonsterFull runSeconds=8.0
+[2026.12.09-15.35.23:077][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=400
+[2026.12.09-15.35.23:079][  2]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.23:079][  3]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.23:079][  4]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=400 stop=120 speed=300
+[2026.12.09-15.35.23:079][  4]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=400
+[2026.12.09-15.35.23:080][  4]LogTemp: [BT] MoveToTarget direct pos=(0,400,0) dist=400 step=0.2
+[2026.12.09-15.35.23:111][404]LogTemp: [BT] MoveToTarget direct pos=(60,400,0) dist=340 step=0.2
+[2026.12.09-15.35.23:140][804]LogTemp: [BT] MoveToTarget direct pos=(120,400,0) dist=280 step=0.2
+[2026.12.09-15.35.23:151][947]LogTemp: [TEST] state t=0.50 agent=(142,400,0) distToSpawn=142 distToDummy=258 target=TargetDummy_0 locked=1 hits=0
+[2026.12.09-15.35.23:170][205]LogTemp: [BT] MoveToTarget direct pos=(180,400,0) dist=220 step=0.2
+[2026.12.09-15.35.23:200][605]LogTemp: [BT] MoveToTarget direct pos=(240,400,0) dist=160 step=0.2
+[2026.12.09-15.35.23:219][870]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.35.23:219][871]LogTemp: [BT] skill start id=melee_01 cast=1 duration=1.20s cooldown=3.00s hitRadius=200 dmg=25 animClip=None animLen=1.200s animEnd=1.000 retract=0.50s
+[2026.12.09-15.35.23:224][947]LogTemp: [TEST] state t=1.00 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=0
+[2026.12.09-15.35.23:298][947]LogTemp: [TEST] state t=1.50 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=0
+[2026.12.09-15.35.23:322][271]LogTemp: [BT] animEnd defer skill=melee_01 clip=idle elapsed=0.700s animNorm=0.583 animEnd=1.000 due=1.200s bindLen=1.200s
+[2026.12.09-15.35.23:325][311]LogTemp: [BT] skill phase id=melee_01 name=hit elapsed=0.72s (60%)
+[2026.12.09-15.35.23:325][311]LogTemp: [BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=25
+[2026.12.09-15.35.23:325][311]LogTemp: [TEST] dummy hit dmg=25.0 hp=75.0 hits=1
+[2026.12.09-15.35.23:325][311]LogTemp: [BT] skill hits id=melee_01 hits=1 dmg=25 radius=200
+[2026.12.09-15.35.23:371][947]LogTemp: [TEST] state t=2.00 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:395][271]LogTemp: [BT] animEnd switch skill=melee_01 clip=idle from=None elapsed=1.200s animNorm=1.000 target=1.000 bindLen=1.200s reason=anim-end reached=1
+[2026.12.09-15.35.23:395][271]LogTemp: [BT] skill end id=melee_01 elapsed=1.20s animNorm=1.000 lastSwitchNorm=1.000
+[2026.12.09-15.35.23:423][675]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.35.23:423][676]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.23:423][677]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.23:423][678]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.35.23:423][678]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.35.23:423][679]LogTemp: [BT] skill cooldown id=melee_01 remaining=2.80s cooldown=3.00s reject
+[2026.12.09-15.35.23:423][680]LogTemp: [BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
+[2026.12.09-15.35.23:423][680]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=280
+[2026.12.09-15.35.23:423][680]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=280 step=0.2
+[2026.12.09-15.35.23:444][947]LogTemp: [TEST] state t=2.50 agent=(240,400,0) distToSpawn=240 distToDummy=160 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:453][ 80]LogTemp: [BT] ReturnToSpawn direct pos=(220,400,0) dist=220 step=0.2
+[2026.12.09-15.35.23:482][481]LogTemp: [BT] ReturnToSpawn direct pos=(160,400,0) dist=160 step=0.2
+[2026.12.09-15.35.23:512][882]LogTemp: [BT] ReturnToSpawn direct pos=(100,400,0) dist=100 step=0.2
+[2026.12.09-15.35.23:516][947]LogTemp: [TEST] state t=3.00 agent=(90,400,0) distToSpawn=90 distToDummy=310 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:521][ 14]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(80,400,0)
+[2026.12.09-15.35.23:521][ 16]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:521][ 17]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.23:521][ 18]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.23:522][ 19]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=320 stop=120 speed=300
+[2026.12.09-15.35.23:522][ 19]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:522][ 19]LogTemp: [BT] MoveToTarget direct pos=(80,400,0) dist=320 step=0.2
+[2026.12.09-15.35.23:551][419]LogTemp: [BT] MoveToTarget direct pos=(140,400,0) dist=260 step=0.2
+[2026.12.09-15.35.23:580][819]LogTemp: [BT] MoveToTarget direct pos=(200,400,0) dist=200 step=0.2
+[2026.12.09-15.35.23:589][947]LogTemp: [TEST] state t=3.50 agent=(219,400,0) distToSpawn=219 distToDummy=181 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:609][219]LogTemp: [BT] MoveToTarget direct pos=(260,400,0) dist=140 step=0.2
+[2026.12.09-15.35.23:619][353]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.35.23:619][354]LogTemp: [BT] skill cooldown id=melee_01 remaining=1.46s cooldown=3.00s reject
+[2026.12.09-15.35.23:619][355]LogTemp: [BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
+[2026.12.09-15.35.23:619][355]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=280
+[2026.12.09-15.35.23:619][355]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=280 step=0.2
+[2026.12.09-15.35.23:650][756]LogTemp: [BT] ReturnToSpawn direct pos=(220,400,0) dist=220 step=0.2
+[2026.12.09-15.35.23:664][947]LogTemp: [TEST] state t=4.00 agent=(191,400,0) distToSpawn=191 distToDummy=209 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:679][156]LogTemp: [BT] ReturnToSpawn direct pos=(160,400,0) dist=160 step=0.2
+[2026.12.09-15.35.23:708][557]LogTemp: [BT] ReturnToSpawn direct pos=(100,400,0) dist=100 step=0.2
+[2026.12.09-15.35.23:718][689]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(80,400,0)
+[2026.12.09-15.35.23:718][691]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:718][692]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.23:719][693]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.23:719][694]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=320 stop=120 speed=300
+[2026.12.09-15.35.23:719][694]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:719][694]LogTemp: [BT] MoveToTarget direct pos=(80,400,0) dist=320 step=0.2
+[2026.12.09-15.35.23:737][947]LogTemp: [TEST] state t=4.50 agent=(118,400,0) distToSpawn=118 distToDummy=282 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:748][ 95]LogTemp: [BT] MoveToTarget direct pos=(140,400,0) dist=260 step=0.2
+[2026.12.09-15.35.23:778][496]LogTemp: [BT] MoveToTarget direct pos=(200,400,0) dist=200 step=0.2
+[2026.12.09-15.35.23:807][897]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=140 step=0.2
+[2026.12.09-15.35.23:811][947]LogTemp: [TEST] state t=5.00 agent=(268,400,0) distToSpawn=268 distToDummy=132 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:816][ 28]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.35.23:816][ 29]LogTemp: [BT] skill cooldown id=melee_01 remaining=0.12s cooldown=3.00s reject
+[2026.12.09-15.35.23:816][ 30]LogTemp: [BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
+[2026.12.09-15.35.23:816][ 30]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=280
+[2026.12.09-15.35.23:816][ 30]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=280 step=0.2
+[2026.12.09-15.35.23:846][430]LogTemp: [BT] ReturnToSpawn direct pos=(220,400,0) dist=220 step=0.2
+[2026.12.09-15.35.23:875][831]LogTemp: [BT] ReturnToSpawn direct pos=(160,400,0) dist=160 step=0.2
+[2026.12.09-15.35.23:883][947]LogTemp: [TEST] state t=5.50 agent=(142,400,0) distToSpawn=142 distToDummy=258 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:903][232]LogTemp: [BT] ReturnToSpawn direct pos=(100,400,0) dist=100 step=0.2
+[2026.12.09-15.35.23:913][364]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(80,400,0)
+[2026.12.09-15.35.23:913][366]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:914][367]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.23:914][368]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.23:914][369]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=320 stop=120 speed=300
+[2026.12.09-15.35.23:914][369]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=320
+[2026.12.09-15.35.23:914][369]LogTemp: [BT] MoveToTarget direct pos=(80,400,0) dist=320 step=0.2
+[2026.12.09-15.35.23:942][770]LogTemp: [BT] MoveToTarget direct pos=(140,400,0) dist=260 step=0.2
+[2026.12.09-15.35.23:955][947]LogTemp: [TEST] state t=6.00 agent=(167,400,0) distToSpawn=167 distToDummy=233 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.23:971][171]LogTemp: [BT] MoveToTarget direct pos=(200,400,0) dist=200 step=0.2
+[2026.12.09-15.35.24:001][572]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=140 step=0.2
+[2026.12.09-15.35.24:011][703]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.35.24:011][704]LogTemp: [BT] skill start id=melee_01 cast=2 duration=1.20s cooldown=3.00s hitRadius=200 dmg=25 animClip=None animLen=1.200s animEnd=1.000 retract=0.50s
+[2026.12.09-15.35.24:028][947]LogTemp: [TEST] state t=6.50 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.24:103][944]LogTemp: [TEST] state t=7.00 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=1
+[2026.12.09-15.35.24:114][101]LogTemp: [BT] animEnd defer skill=melee_01 clip=idle elapsed=0.700s animNorm=0.584 animEnd=1.000 due=1.200s bindLen=1.200s
+[2026.12.09-15.35.24:117][141]LogTemp: [BT] skill phase id=melee_01 name=hit elapsed=0.72s (60%)
+[2026.12.09-15.35.24:117][141]LogTemp: [BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=25
+[2026.12.09-15.35.24:117][141]LogTemp: [TEST] dummy hit dmg=25.0 hp=50.0 hits=2
+[2026.12.09-15.35.24:117][141]LogTemp: [BT] skill hits id=melee_01 hits=1 dmg=25 radius=200
+[2026.12.09-15.35.24:175][944]LogTemp: [TEST] state t=7.50 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=1 hits=2
+[2026.12.09-15.35.24:186][101]LogTemp: [BT] animEnd switch skill=melee_01 clip=idle from=None elapsed=1.200s animNorm=1.000 target=1.000 bindLen=1.200s reason=anim-end reached=1
+[2026.12.09-15.35.24:186][101]LogTemp: [BT] skill end id=melee_01 elapsed=1.20s animNorm=1.000 lastSwitchNorm=1.000
+[2026.12.09-15.35.24:215][505]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.35.24:215][506]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.35.24:215][507]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.35.24:216][508]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.35.24:216][508]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.35.24:216][509]LogTemp: [BT] skill cooldown id=melee_01 remaining=2.80s cooldown=3.00s reject
+[2026.12.09-15.35.24:216][510]LogTemp: [BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
+[2026.12.09-15.35.24:216][510]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=280
+[2026.12.09-15.35.24:216][510]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=280 step=0.2
+[2026.12.09-15.35.24:245][910]LogTemp: [BT] ReturnToSpawn direct pos=(220,400,0) dist=220 step=0.2
+[2026.12.09-15.35.24:248][944]LogTemp: [TEST] state t=8.00 agent=(215,400,0) distToSpawn=215 distToDummy=185 target=TargetDummy_0 locked=1 hits=2
+[2026.12.09-15.35.24:248][944]LogTemp: [TEST] RESULT t=8.00 hits=2 hp=50 final=(215,400,0) spawn=(0,400,0) distToSpawn=215

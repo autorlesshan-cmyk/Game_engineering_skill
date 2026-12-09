@@ -21,6 +21,9 @@ public:
 
     virtual void BeginPlay() override;
 
+    /** 打包运行用：spawn 之后配置树路径与运行时长（GameMode 调用；不依赖关卡里预放置的 runner） */
+    void ConfigureForRun(const FString& InTreePath, float InRunSeconds);
+
 private:
     void LogState();
     void FinishTest();

@@ -1,0 +1,11 @@
+# 打包尝试 1 的失败证据（2026-12-09 23:25，v1.6.0）
+# 产物：第一次 BuildCookRun（23:17:55–23:18:57，BUILD SUCCESSFUL）stage 出来的 app
+#   ~/Documents/ue-cpp/Saved/StagedBuilds/Mac/UETasks.app
+# 运行：Contents/MacOS/UETasks -nullrhi -unattended -nosplash -stdout
+# 现象：地图加载成功，runner BeginPlay 执行，但按字符串路径加载的行为树资产没有被 cook 进 pak -> RequestExit。
+# 修复：Config/DefaultGame.ini 增加 +DirectoriesToAlwaysCook=(Path="/Game/AI")（runner 用字符串路径加载树，
+#       树不是关卡的硬引用，只按 -map 打包不会带上）。
+# ============================================================================
+[2026.12.09-15.25.17:258][  0]LogStreaming: Warning: LoadPackage: SkipPackage: /Game/AI/BT_MonsterAnimEnd (0x191EA5682C8830FC) - The package to load does not exist on disk or in the loader
+[2026.12.09-15.25.17:258][  0]LogUObjectGlobals: Warning: Failed to find object 'BehaviorTree /Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd'
+[2026.12.09-15.25.17:258][  0]LogTemp: Error: [TEST] BT asset not found: /Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd

@@ -10,15 +10,42 @@ namespace
     /** 命中判定发生在技能时长的这个比例 */
     constexpr float HitPhaseRatio = 0.6f;
 
-    /** 节点实例内存：施放开始/结束时间、是否已判定、冷却记账。 */
+    /** 动画进度比较的容差：避免浮点抖动让“到点”晚一帧 */
+    constexpr float AnimNormEpsilon = 1e-4f;
+
+    /** 节点实例内存：施放开始/结束时间、判定/收招状态、动画时钟、冷却记账。 */
     struct FBTCastSkillMemory
     {
         float StartTime = -1.f;
         float LastEndTime = -100000.f;
+
+        // ---- animEnd 动画时钟（v1.6.0）----
+        /** 本次施放解析后的剪辑长度（秒）：AnimLength>0 用它，否则 Duration / AnimEnd 反推 */
+        float AnimLength = 0.f;
+        /** 本次施放 clamp 到 0~1 的 animEnd */
+        float AnimEnd = 1.f;
+        /** 本次施放最近一次记录的动画归一化进度 */
+        float AnimNorm = 0.f;
+        /** 收招“切回 idle”请求提交时刻 */
+        float IdleRequestTime = -1.f;
+        /** 真正切回 idle 时的动画进度（-1 = 本次施放还没切回） */
+        float LastSwitchNorm = -1.f;
+        /** 本树实例第几次施放（只用于日志） */
+        int32 CastIndex = 0;
+
         bool bHitDone = false;
         bool bCasting = false;
         bool bHasCast = false;
+        /** 收招的 playAnim idle 事件已提交 */
+        bool bRetractRequested = false;
+        /** 兜底：playAnim idle 已真正执行 */
+        bool bIdleSwitchDone = false;
     };
+
+    FString ClipNameOrNone(const FName& ClipName)
+    {
+        return ClipName.IsNone() ? FString(TEXT("None")) : ClipName.ToString();
+    }
 }
 
 UBTTask_CastSkill::UBTTask_CastSkill()
@@ -39,6 +66,7 @@ void UBTTask_CastSkill::InitializeMemory(UBehaviorTreeComponent& OwnerComp, uint
     {
         Memory->LastEndTime = -100000.f;
         Memory->bHasCast = false;
+        Memory->CastIndex = 0;
     }
 }
 
@@ -72,9 +100,38 @@ EBTNodeResult::Type UBTTask_CastSkill::ExecuteTask(UBehaviorTreeComponent& Owner
     Memory->bHitDone = false;
     Memory->bCasting = true;
     Memory->bHasCast = true;
+    Memory->bRetractRequested = false;
+    Memory->bIdleSwitchDone = false;
+    Memory->IdleRequestTime = -1.f;
+    Memory->LastSwitchNorm = -1.f;
+    ++Memory->CastIndex;
 
-    UE_LOG(LogTemp, Log, TEXT("[BT] skill start id=%s duration=%.2fs cooldown=%.2fs hitRadius=%.0f dmg=%.0f"),
-        *SkillId.ToString(), Duration, Cooldown, HitRadius, Damage);
+    // animEnd 动画时钟：AnimLength<=0 时按 Duration / AnimEnd 反推，保证技能正好覆盖到 animEnd
+    Memory->AnimEnd = FMath::Clamp(AnimEnd, 0.f, 1.f);
+    if (AnimLength > 0.f)
+    {
+        Memory->AnimLength = AnimLength;
+    }
+    else if (Memory->AnimEnd > 0.f)
+    {
+        Memory->AnimLength = Duration / Memory->AnimEnd;
+    }
+    else
+    {
+        Memory->AnimLength = FMath::Max(Duration, 0.01f);
+    }
+    if (Memory->AnimLength <= 0.f)
+    {
+        Memory->AnimLength = FMath::Max(Duration, 0.01f);
+    }
+    Memory->AnimNorm = 0.f;
+
+    UE_LOG(LogTemp, Log,
+        TEXT("[BT] skill start id=%s cast=%d duration=%.2fs cooldown=%.2fs hitRadius=%.0f dmg=%.0f ")
+        TEXT("animClip=%s animLen=%.3fs animEnd=%.3f retract=%.2fs"),
+        *SkillId.ToString(), Memory->CastIndex, Duration, Cooldown, HitRadius, Damage,
+        *ClipNameOrNone(AnimClipName), Memory->AnimLength, Memory->AnimEnd, RetractDuration);
+
     return EBTNodeResult::InProgress;
 }
 
@@ -92,7 +149,11 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
     const float Now = Pawn->GetWorld()->GetTimeSeconds();
     const float Elapsed = Now - Memory->StartTime;
 
-    // 判定帧：Duration * 0.6 做一次球形判定
+    // 可测动画时钟：归一化进度 = 施放经过时间 / 剪辑长度
+    const float AnimNorm = Memory->AnimLength > 0.f ? Elapsed / Memory->AnimLength : 1.f;
+    Memory->AnimNorm = AnimNorm;
+
+    // 判定帧：Duration * 0.6 做一次球形判定（animEnd 不改变命中判定）
     if (!Memory->bHitDone && Elapsed >= Duration * HitPhaseRatio)
     {
         Memory->bHitDone = true;
@@ -101,13 +162,67 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
         PerformHit(OwnerComp, Controller, Pawn);
     }
 
+    // 收招：提交 playAnim idle 事件。动画进度未到 animEnd 就挂起，避免硬切。
+    const float ClampedRetract = FMath::Clamp(RetractDuration, 0.f, Duration);
+    const float RetractStart = FMath::Max(0.f, Duration - ClampedRetract);
+    if (!Memory->bRetractRequested && Elapsed >= RetractStart)
+    {
+        Memory->bRetractRequested = true;
+        Memory->IdleRequestTime = Now;
+        if (AnimNorm + AnimNormEpsilon >= Memory->AnimEnd)
+        {
+            // 提交时就已经到点（剪辑很短 / animEnd 很小）：立即切回
+            ExecuteIdleSwitch(OwnerComp, NodeMemory, Elapsed, true, TEXT("retract"));
+        }
+        else
+        {
+            const float DueSeconds = Memory->AnimEnd * Memory->AnimLength;
+            UE_LOG(LogTemp, Log,
+                TEXT("[BT] animEnd defer skill=%s clip=idle elapsed=%.3fs animNorm=%.3f animEnd=%.3f ")
+                TEXT("due=%.3fs bindLen=%.3fs"),
+                *SkillId.ToString(), Elapsed, AnimNorm, Memory->AnimEnd, DueSeconds, Memory->AnimLength);
+        }
+    }
+    else if (Memory->bRetractRequested && !Memory->bIdleSwitchDone
+             && AnimNorm + AnimNormEpsilon >= Memory->AnimEnd)
+    {
+        // 挂起的切回请求到点：执行，并打印实际切回时的动画进度
+        ExecuteIdleSwitch(OwnerComp, NodeMemory, Elapsed, true, TEXT("anim-end"));
+    }
+
     if (Elapsed >= Duration)
     {
+        if (!Memory->bIdleSwitchDone)
+        {
+            // 技能结束时动画还没到 animEnd（剪辑比技能长 / 收招事件被漏）：结束前强制切回并如实记录进度
+            ExecuteIdleSwitch(OwnerComp, NodeMemory, Elapsed,
+                              AnimNorm + AnimNormEpsilon >= Memory->AnimEnd, TEXT("skill-end"));
+        }
         Memory->bCasting = false;
         Memory->LastEndTime = Now;
-        UE_LOG(LogTemp, Log, TEXT("[BT] skill end id=%s elapsed=%.2fs"), *SkillId.ToString(), Elapsed);
+        UE_LOG(LogTemp, Log, TEXT("[BT] skill end id=%s elapsed=%.2fs animNorm=%.3f lastSwitchNorm=%.3f"),
+            *SkillId.ToString(), Elapsed, AnimNorm, Memory->LastSwitchNorm);
         FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
     }
+}
+
+void UBTTask_CastSkill::ExecuteIdleSwitch(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float Elapsed,
+                                          bool bReachedTarget, const TCHAR* Reason)
+{
+    FBTCastSkillMemory* Memory = CastInstanceNodeMemory<FBTCastSkillMemory>(NodeMemory);
+    if (!Memory || Memory->bIdleSwitchDone)
+    {
+        return;
+    }
+    Memory->bIdleSwitchDone = true;
+    Memory->LastSwitchNorm = Memory->AnimNorm;
+
+    // 模拟“执行 playAnim idle”：记录切回时刻的真实动画进度（UE 侧没有 Animator，用动画时钟代替）
+    UE_LOG(LogTemp, Log,
+        TEXT("[BT] animEnd switch skill=%s clip=idle from=%s elapsed=%.3fs animNorm=%.3f ")
+        TEXT("target=%.3f bindLen=%.3fs reason=%s reached=%d"),
+        *SkillId.ToString(), *ClipNameOrNone(AnimClipName), Elapsed, Memory->AnimNorm,
+        Memory->AnimEnd, Memory->AnimLength, Reason, bReachedTarget ? 1 : 0);
 }
 
 void UBTTask_CastSkill::PerformHit(UBehaviorTreeComponent& OwnerComp, AAIController* Controller, APawn* Pawn)

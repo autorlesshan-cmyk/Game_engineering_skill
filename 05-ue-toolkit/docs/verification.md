@@ -345,6 +345,127 @@ runner：`ARuntimeTestRunnerParity`（`place_tree_runner.py` 用
 | `-game` 日志不在 stdout | grep `/tmp/ue_run_parity.log` 得到 0 行 `[BT]` | 从 `~/Library/Logs/UETasks/UETasks.log` 取日志 |
 | Blackboard 里残留已销毁 Actor | 销毁 Dummy 后日志像 `target=...` | 日志用 `IsValid`/`GetNameSafe` 区分 `None / invalid-stale` |
 
+## animEnd 动画覆盖 + 验收矩阵 + 打包运行（v1.6.0，2026-12-09）
+
+v1.6.0 把 UE 侧补到与 Unity 侧 `animEnd` 语义一致，并把验收分层固化成 `docs/acceptance-matrix.md`，
+最后首次跑通 macOS 打包（Development）。
+
+### 编译
+
+```bash
+"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh" \
+  UETasksEditor Mac Development -project="$HOME/Documents/ue-cpp/UETasks.uproject" -NoUBA
+# [1/3] Compile BTTask_CastSkill.cpp → [3/3] Link libUnrealEditor-UETasks.dylib
+# Result: Succeeded（0 error）
+```
+
+另有一次增量编译（`AUTTestGameMode` + `RuntimeTestRunnerFull::ConfigureForRun`）：
+第一次被 clang `-Werror,-Wunreachable-code-loop-increment` 拦下（`TActorIterator` 循环体内 `return`），
+改成循环外判断后 `Result: Succeeded`。证据 `evidence/ue_build_v160.log`。
+
+### animEnd 实现（`BTTask_CastSkill`）
+
+Unity 侧语义：技能只使用动画前 `animEnd`（0~1）比例；收招"切回 idle"延后到动画进度 >= `animEnd`。
+UE 侧没有真实 Animator，用**可测动画时钟** `animNorm = 施放经过时间 / AnimLength` 模拟：
+
+| 参数 | 默认 | 含义 |
+|---|---|---|
+| `AnimClipName` | `None` | 绑定剪辑名（日志/长度校验用） |
+| `AnimLength` | `0` | 剪辑长度（秒）；`<=0` 时按 `Duration / AnimEnd` 反推 |
+| `AnimEnd` | `1.0` | 只使用前多少比例（0~1） |
+| `RetractDuration` | `0.5` | 收招时长：`Duration - RetractDuration` 起提交切回 idle |
+
+行为：收招事件提交时进度未到 → 挂起（`reason` 到点后 `anim-end`）；到点执行并打印实际进度；
+技能结束仍未到点 → 强制切回并记 `reason=skill-end`；`animEnd` 不改命中判定（仍 `Duration*0.6`）。
+
+### 生成 → 校验（animEnd 树）
+
+```bash
+cd ~/Desktop/ue-toolkit
+python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_animend.json /Game/AI
+## bt_build_report.json:    ok=True issues=[]（props_applied 有 anim_end=0.4 / anim_clip_name=Combo_Attack_02_All / anim_length=4.25）
+## bt_validate_report.json: ok=True，10/10（含 "CastSkill animEnd 参数跨进程一致"）
+## deps_report.json:        3 项依赖 independent=True missing=[]
+```
+
+生成器 `CUSTOM_TASKS["CastSkill"]` 新增 `animLength`/`animEnd`/`retractDuration`（float）与
+`animClipName`（FName）；校验器新增跨进程回读（独立编辑器进程重新读资产上的 `anim_end` 等）。
+单元测试：`tests/test_bt_from_json.py` **13/13**、`tests/test_ue_project.py` **21/21**（`evidence/unit_tests_v160.txt`）。
+
+### 运行期（编辑器 -game，真跑 8 秒）
+
+树 `BT_MonsterAnimEnd` = `Sequence[ CastSkill{BTDecorator_Loop:3}, Wait(0.5), Log ]`，
+技能 `Duration=1.70s`、`AnimLength=4.25s`、`AnimEnd=0.4`、`RetractDuration=0.5s`。
+证据 `evidence/ue_runtime_animend.log`。
+
+```
+[BT] skill start id=skill_a cast=1 duration=1.70s ... animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end
+[BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[TEST] RESULT t=8.00 hits=4 hp=60
+```
+
+| 项 | 期望 | 实测 | 偏差 |
+|---|---|---|---|
+| 收招事件时刻 / 进度 | — | `1.200s / 0.282` | 原硬切点 |
+| 切回时刻 | 1.700s | `1.700s`（4/4） | 0 |
+| 切回进度 | 0.400 | **0.400（4/4）** | 0（允许 ±0.05） |
+| 命中 | 1.02s | `1.02s`（4/4） | 0 |
+
+回归：旧树 `BT_MonsterFull`（不带 animEnd，默认 `AnimEnd=1.0`、`AnimLength` 反推 1.200s）重跑 8 秒，
+`animEnd defer ... animNorm=0.584 animEnd=1.000` → `animEnd switch ... elapsed=1.200s animNorm=1.000 target=1.000`，
+`RESULT hits=2 hp=50` 与 v1.5.0 行为一致，证明确实不破坏老树。证据 `evidence/ue_runtime_full_v160.log`。
+
+### 打包（macOS Development，三次尝试如实记录）
+
+```bash
+"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
+  -project="$HOME/Documents/ue-cpp/UETasks.uproject" -noP4 -platform=Mac -clientconfig=Development \
+  -cook -build -stage -pak -archive -archivedirectory="$HOME/Documents/ue-cpp/Build" \
+  -map=/Game/Maps/TestMap -utf8output
+```
+
+| 尝试 | 结果 | 说明 |
+|---|---|---|
+| 1 | `BUILD SUCCESSFUL`，打包后运行失败 | 只按 `-map` cook，`/Game/AI` 树资产没进 pak → `[TEST] BT asset not found`（证据 `ue_runtime_packaged_attempt1.log`）。修：`Config/DefaultGame.ini` 加 `+DirectoriesToAlwaysCook=(Path="/Game/AI")` |
+| 2 | `BUILD SUCCESSFUL`（cook 517/524） | AI 资产已进 pak；确认打包日志在 App Sandbox 容器里 |
+| 3 | **`BUILD SUCCESSFUL` + 产物运行通过** | 最终代码重新打包：cook 517/524、stage/pak/archive 全过（96s） |
+
+打包产物运行（`evidence/ue_runtime_packaged.log`，58 行 `[BT]/[TEST]`）：
+
+```
+[TEST] RunBehaviorTree=1 tree=BT_MonsterAnimEnd runSeconds=8.0
+[BT] skill hit id=skill_a target=TargetDummy_... class=TargetDummy dmg=10
+[BT] animEnd defer  ... elapsed=1.200s animNorm=0.282 animEnd=0.400 ...
+[BT] animEnd switch ... elapsed=1.700s animNorm=0.400 target=0.400 ...
+[TEST] RESULT t=8.00 hits=4 hp=60 final=(0,400,0) spawn=(0,400,0) distToSpawn=0
+```
+
+4 次施放全部 `animNorm=0.400`；进程 rc=0。产物路径/大小/运行命令见 `evidence/package_artifacts_v160.txt`。
+
+**如实说明**：UAT 的 Mac Development（非 Distribution）archive 步骤只把 `Binaries/Mac/UETasks.app`
+（app 壳，无 `Contents/UE` 内容）复制进归档目录（引擎 `ApplePlatform.Automation.GetFinalAppPath` 行为）；
+本工程用 `ditto` 把 stage 产物补进 `Build/Mac/UETasks.app` 后再运行验证。stage 产物本身是完整可运行包。
+打包产物带 App Sandbox，`[BT]` 日志（Log 级）不在 stdout，在
+`~/Library/Containers/com.YourCompany.UETasks/Data/Library/Logs/UETasks/UETasks.log`。
+
+### 本版修掉/踩到的问题
+
+| 问题 | 现象 | 修法 |
+|---|---|---|
+| 字符串路径加载的树不会被打包 cook | 打包 app 报 `[TEST] BT asset not found` | `Config/DefaultGame.ini` 加 `+DirectoriesToAlwaysCook=(Path="/Game/AI")` |
+| Mac Development archive 只有 app 壳 | `Build/Mac/UETasks.app` 缺 `Contents/UE`，直接运行报 descriptor/ICU 错误 | 用 `ditto` 从 `Saved/StagedBuilds` 补全归档（Distribution 模式未验） |
+| 打包日志看不到 | stdout 只有 Display 级；`[BT]` 是 Log 级；日志在 App Sandbox 容器 | 从 `~/Library/Containers/com.YourCompany.UETasks/.../UETasks.log` 取 |
+| `TActorIterator` 循环体内 return | clang `-Werror,-Wunreachable-code-loop-increment` 编译失败 | 循环外判断 `bHasRunnerInMap` |
+| 打包验证依赖地图里的测试 Actor | 不稳健（cook 路径可能剥离/改行为） | 新增 `AUTTestGameMode` + `-btpackagedtest` 兜底（本次地图 runner 在，只验证到 skip 分支） |
+
+### 验收分层
+
+详见 `docs/acceptance-matrix.md`：L1 结构 ✅、L2 行为 ✅、L3 动画 ✅（本轮补）、
+L4 生命周期 ⚠️ 部分、L5 打包 ✅（本轮补，macOS Development）。
+
 ## 未验证 / 限制
 
 | 项 | 原因 |
@@ -352,7 +473,13 @@ runner：`ARuntimeTestRunnerParity`（`place_tree_runner.py` 用
 | 有 NavMesh 时的路径移动分支 | 本工程未烘焙 NavMesh，`MoveToTarget`/`ReturnToSpawn`/`Patrol` 只实测了直线退化路径（`nav=0 fallback=direct`） |
 | 多 AI 共享同一棵树的冷却记账 | 冷却状态存在节点实例内存（per tree instance），但本次只用一个 AI 验证 |
 | 技能被打断 | `OnTaskFinished` 里按打断时刻记冷却，未单独构造打断用例 |
-| 打包后运行 | 只在 `-game` 未打包环境跑过 |
+| 真实动画资产 | UE 侧没有 FBX/Animator，`animEnd` 用可测动画时钟模拟；不能推出"UE 动画播放本身正确" |
+| `CastBestSkill` 的 animEnd | 多技能绑定不同剪辑未接 animEnd（本轮只做了 `CastSkill`） |
+| `animEnd` 强制切回分支 | `reason=skill-end` 分支只有代码路径，运行期没有构造"剪辑比技能长"的用例 |
+| Windows 打包 | 只做了 macOS Development；Windows BuildCookRun/签名未验 |
+| Shipping/Distribution 打包 | 未执行；签名/公证未验 |
+| 打包后其它树 | 只打包跑了 `BT_MonsterAnimEnd`；战斗全链路/巡逻/parity 未逐个打包重跑 |
+| `AUTTestGameMode` spawn 兜底 | 打包产物地图自带 runner，只验证到 "runner already in map, skip spawn" 分支 |
 | `Parallel` 运行期语义 | 只验证到生成 + 结构校验；SimpleParallel 的中断/背景树清理需要单独用例 |
 | `Guard` 的 TargetValid 变体 | 运行期只跑了 BlackboardKey 变体；TargetValid 变体在 `BT_MonsterParity` 做结构 + 参数回读校验 |
 | `ReactiveSelector` 语义差异 | UE 的“可用”只能由装饰器条件表达；抢占会复位旧分支（Unity 普通 Selector 不会） |
@@ -365,6 +492,19 @@ runner：`ARuntimeTestRunnerParity`（`place_tree_runner.py` 用
 
 | 文件 | 内容 |
 |---|---|
+| `evidence/ue_runtime_animend.log` | **v1.6.0 animEnd 运行期证据**（defer 0.282 → switch 0.400 ×4、命中/中断） |
+| `evidence/ue_runtime_full_v160.log` | v1.6.0 回归：旧树 `BT_MonsterFull` 默认 `animEnd=1.0` 路径 |
+| `evidence/ue_runtime_packaged.log` | **v1.6.0 打包产物运行证据**（8s、hits=4、4 次切回 0.400、RESULT） |
+| `evidence/ue_runtime_packaged_attempt1.log` | 打包尝试 1 失败证据（树资产未 cook） |
+| `evidence/ue_package_v160.log` | 三次 BuildCookRun 关键日志 + archive 行为说明 |
+| `evidence/package_artifacts_v160.txt` | 打包产物路径/大小/运行命令/日志位置 |
+| `evidence/ue_build_v160.log` | v1.6.0 编译日志（animEnd + GameMode） |
+| `evidence/bt_build_report_animend.json` | `BT_MonsterAnimEnd` 生成报告（animEnd 参数回读） |
+| `evidence/bt_validate_report_animend.json` | 结构校验 **10/10**（含 animEnd 跨进程一致） |
+| `evidence/deps_report_animend.json` | 依赖报告 |
+| `evidence/unit_tests_v160.txt` | 单元测试 13/13 + 21/21 |
+| `evidence/place_animend_report.json` | animEnd runner 放置记录 |
+| `evidence/place_full_v160_report.json` | 回归 runner 放置记录 |
 | `evidence/ue_runtime_parity.log` | **v1.5.0 运行期证据**（165 行：抢占 / Guard 回退 / 冷却回退 / 黑板三件套 / Invert / HasTarget） |
 | `evidence/ue_build_v150.log` | v1.5.0 编译日志（20 个动作，`Result: Succeeded`） |
 | `evidence/bt_build_report_parity.json` | `BT_MonsterParity` 生成报告（23 节点 + 2 种 Guard + 驱动服务 + 数组参数回读） |

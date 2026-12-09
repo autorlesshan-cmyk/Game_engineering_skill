@@ -6,7 +6,8 @@ v1.5.0 给生成器加了：
   - enum_props（UENUM，如 UTBlackboardValueType / UTGuardConditionType）
   - array_str_props / array_float_props（TArray<FString> / TArray<float>，CastBestSkill 技能列表）
   - bool_props
-以及 ReactiveSelector / Invert 自定义复合节点、Guard 装饰器的注册。
+以及 ReactiveSelector / Invert 自定义复合节点、Guard 装饰器的注册；
+v1.6.0 再补 CastSkill 的 animEnd 动画覆盖参数（animClipName/animLength/animEnd/retractDuration）。
 
 这里用假的 unreal 模块 import 生成器，直接测参数写入、回读、枚举名转换和整棵树的构建，
 不依赖编辑器。运行：
@@ -238,6 +239,33 @@ class GeneratorParamsTest(unittest.TestCase):
         props = self.last_props("Log")
         self.assertEqual(props["text"], "hello-bt")
         self.assertEqual(props["log_warning"], "True")
+
+    def test_cast_skill_anim_end_props(self):
+        """v1.6.0：CastSkill 的 animEnd 动画覆盖参数要真的写进节点并回读（含 FName / float）。"""
+        self.gen.make_task("CastSkill", {
+            "skillId": "skill_a",
+            "duration": 1.7,
+            "cooldown": 0.0,
+            "hitRadius": 500,
+            "damage": 10,
+            "animClipName": "Combo_Attack_02_All",
+            "animLength": 4.25,
+            "animEnd": 0.4,
+            "retractDuration": 0.5,
+        }, FakeUObject())
+        props = self.last_props("CastSkill")
+        self.assertEqual(props["skill_id"], "skill_a")
+        self.assertEqual(props["anim_clip_name"], "Combo_Attack_02_All")
+        self.assertEqual(props["anim_length"], "4.25")
+        self.assertEqual(props["anim_end"], "0.4")
+        self.assertEqual(props["retract_duration"], "0.5")
+
+    def test_cast_skill_anim_end_defaults_absent(self):
+        """不加 animEnd 参数时不写这些属性（默认值 1.0 / 0 由 C++ 负责）。"""
+        task, _ = self.gen.make_task("CastSkill", {"duration": 1.2}, FakeUObject())
+        self.assertEqual(task.get_editor_property("duration"), 1.2)
+        for prop in ("anim_clip_name", "anim_length", "anim_end", "retract_duration"):
+            self.assertIsNone(task.get_editor_property(prop))
 
     def test_cast_best_skill_arrays(self):
         """新增的数组参数支持：TArray<FString> skills + TArray<float> cooldowns，回读要能证明写进去了。"""

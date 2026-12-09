@@ -1,0 +1,57 @@
+# v1.6.0 macOS 打包记录（BuildCookRun，UE 5.8.4，Mac Development）
+#
+# 最终成功命令（2026-12-09 23:30:07–23:31:43，96s）：
+#   "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
+#     -project="$HOME/Documents/ue-cpp/UETasks.uproject" -noP4 -platform=Mac -clientconfig=Development \
+#     -cook -build -stage -pak -archive -archivedirectory="$HOME/Documents/ue-cpp/Build" \
+#     -map=/Game/Maps/TestMap -utf8output
+# 结果：BUILD SUCCESSFUL（520 packages 列表：517 cooked + 7 skipped by platform；build/stage/pak/archive 全过）。
+#
+# 三次尝试（如实记录）：
+#   尝试1 23:17:55：BUILD SUCCESSFUL，但 /Game/AI 不在 cook 列表 -> 打包后 BT asset not found（见
+#                   evidence/ue_runtime_packaged_attempt1.log）。修复：Config/DefaultGame.ini
+#                   +DirectoriesToAlwaysCook=(Path="/Game/AI")。
+#   尝试2 23:25:39：BUILD SUCCESSFUL（517 packages），AI 资产已进 pak；本轮起日志改从
+#                   App Sandbox 容器读取（stdout 只有 Display 级，[BT] 是 Log 级）。
+#   尝试3 23:30:07：最终代码（AUTTestGameMode + RuntimeTestRunnerFull::ConfigureForRun）重新打包，
+#                   产物运行通过（见 evidence/ue_runtime_packaged.log）。
+#
+# 已知 Mac Development archive 行为（如实记录）：UAT 的 ApplePlatform.Automation.GetFinalAppPath 在
+# 非 Distribution 模式返回 Binaries/Mac/UETasks.app（只有 app 壳，无 Contents/UE 内容），所以
+# -archive 复制到 Build/Mac 的是不完整 app；本工程用 ditto 把 stage 产物
+#   Saved/StagedBuilds/Mac/UETasks.app -> Build/Mac/UETasks.app
+# 补全归档目录后再运行验证（见 evidence/package_artifacts_v160.txt）。stage 产物本身是完整可运行包。
+# ============================================================================
+# --- 尝试1（每次构建动作数少 1 个：没有 TestGameMode；cook 501 packages）---
+[33/39] Compile [Apple] RuntimeTestRunnerFull.cpp
+[36/39] Link [Apple] UETasks
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/hanzijian/Documents/ue-cpp/UETasks.uproject" -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac  -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.09-23.18.28.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+LogCook: Display: Packages Cooked: 494, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 501
+********** STAGE COMMAND COMPLETED **********
+Copying Development package /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app to archive directory /Users/hanzijian/Documents/ue-cpp/Build/Mac/UETasks.app
+********** ARCHIVE COMMAND COMPLETED **********
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 2m 2s
+
+# --- 尝试2（加 DirectoriesToAlwaysCook；cook 524 packages）---
+[26/33] Compile [Apple] RuntimeTestRunnerFull.cpp
+[30/33] Link [Apple] UETasks
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/hanzijian/Documents/ue-cpp/UETasks.uproject" -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac  -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.09-23.26.10.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+LogCook: Display: Packages Cooked: 517, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 524
+********** STAGE COMMAND COMPLETED **********
+Copying Development package /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app to archive directory /Users/hanzijian/Documents/ue-cpp/Build/Mac/UETasks.app
+********** ARCHIVE COMMAND COMPLETED **********
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 1m 32s
+
+# --- 尝试3（最终代码；cook 524 packages）---
+[26/34] Compile [Apple] RuntimeTestRunnerFull.cpp
+[29/34] Compile [Apple] TestGameMode.cpp
+[31/34] Link [Apple] UETasks
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/hanzijian/Documents/ue-cpp/UETasks.uproject" -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac  -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.09-23.30.40.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+LogCook: Display: Packages Cooked: 517, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 524
+********** STAGE COMMAND COMPLETED **********
+Copying Development package /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app to archive directory /Users/hanzijian/Documents/ue-cpp/Build/Mac/UETasks.app
+********** ARCHIVE COMMAND COMPLETED **********
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 1m 35s

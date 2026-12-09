@@ -11,7 +11,9 @@ v1.5.0 起期望结构包含：
   - Repeater → BTDecorator_Loop（同时比对 NumLoops 默认值）、Guard → BTDecorator_Guard（自定义）；
   - 自定义复合节点 ReactiveSelector → BTComposite_ReactiveSelector、
     Invert → BTComposite_Invert（单子节点，额外校验子节点数 = 1）；
-  - ReactiveSelector 额外校验节点上确实挂着 BTService_ReactiveSelectorDriver 驱动服务。
+  - ReactiveSelector 额外校验节点上确实挂着 BTService_ReactiveSelectorDriver 驱动服务；
+  - v1.6.0 校验 CastSkill 的 animEnd 动画覆盖参数（anim_end / anim_clip_name / anim_length）
+    是否跨进程持久化到资产上（不只看同进程的生成报告）。
 """
 import json
 import os
@@ -211,6 +213,87 @@ def main():
         got_dec = collect_decorators(got)
         check("装饰器一致", want_dec == got_dec, f"want={want_dec} got={got_dec}")
         report["decorators"] = {"want": want_dec, "got": got_dec}
+
+        # v1.6.0：CastSkill 的 animEnd 参数跨进程回读。
+        # 生成报告的 props_applied 只能证明“同一个编辑器进程里写进去了”，这里在独立进程里
+        # 重新打开资产读 anim_end / anim_clip_name / anim_length，证明参数真的持久化。
+        def collect_cast_skill_spec(node, out):
+            if node is None:
+                return
+            if node.get("type") == "CastSkill":
+                args = node.get("args") or {}
+                out.append({
+                    "animEnd": float(args.get("animEnd", 1.0)),
+                    "animClipName": str(args.get("animClipName", "None")),
+                    "animLength": float(args.get("animLength", 0.0)),
+                })
+            for child in node.get("children") or []:
+                collect_cast_skill_spec(child, out)
+
+        def collect_cast_skill_actual(node, out):
+            if node is None:
+                return
+            try:
+                cls_name = node.get_class().get_name()
+            except Exception:
+                return
+            if cls_name == "BTTask_CastSkill":
+                entry = {}
+                for prop in ("anim_end", "anim_clip_name", "anim_length"):
+                    try:
+                        # 统一转成字符串：FName/unreal 对象不能直接 json.dump
+                        entry[prop] = str(node.get_editor_property(prop))
+                    except Exception as exc:
+                        entry[prop] = f"<读取失败：{exc}>"
+                out.append(entry)
+            try:
+                children = node.get_editor_property("children")
+            except Exception:
+                return
+            for child in children:
+                sub = None
+                for prop in ("child_task", "child_composite"):
+                    try:
+                        sub = child.get_editor_property(prop)
+                    except Exception:
+                        sub = None
+                    if sub is not None:
+                        break
+                collect_cast_skill_actual(sub, out)
+
+        want_cast = []
+        collect_cast_skill_spec(spec["root"], want_cast)
+        if want_cast:
+            got_cast = []
+            collect_cast_skill_actual(root_node, got_cast)
+            ok = len(want_cast) == len(got_cast)
+            problems = []
+            if not ok:
+                problems.append(f"CastSkill 节点数 want={len(want_cast)} got={len(got_cast)}")
+            for index, (want_item, got_item) in enumerate(zip(want_cast, got_cast)):
+                try:
+                    got_end = float(got_item.get("anim_end"))
+                except (TypeError, ValueError):
+                    got_end = None
+                try:
+                    got_len = float(got_item.get("anim_length"))
+                except (TypeError, ValueError):
+                    got_len = None
+                got_clip = str(got_item.get("anim_clip_name"))
+                if got_end is None or abs(got_end - want_item["animEnd"]) > 1e-4:
+                    ok = False
+                    problems.append(f"#{index} animEnd want={want_item['animEnd']} got={got_item.get('anim_end')}")
+                if got_len is None or abs(got_len - want_item["animLength"]) > 1e-4:
+                    ok = False
+                    problems.append(f"#{index} animLength want={want_item['animLength']} got={got_item.get('anim_length')}")
+                if got_clip != want_item["animClipName"]:
+                    ok = False
+                    problems.append(f"#{index} animClipName want={want_item['animClipName']} got={got_item.get('anim_clip_name')}")
+            check("CastSkill animEnd 参数跨进程一致", ok, "; ".join(problems) if problems else str(want_cast))
+            in_range = all(0.0 <= item["animEnd"] <= 1.0 for item in want_cast)
+            check("CastSkill animEnd 范围 0~1", in_range,
+                  str([item["animEnd"] for item in want_cast]))
+            report["cast_skill_anim"] = {"want": want_cast, "got": got_cast}
 
         # BTComposite_SimpleParallel 的运行期约束：恰好 2 个子节点（主任务 + 背景子树）
         def check_parallel(node):

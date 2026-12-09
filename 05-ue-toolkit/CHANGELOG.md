@@ -1,6 +1,52 @@
 # 变更记录
 
-# 变更记录
+## 1.6.0 — animEnd 动画覆盖 + L1–L5 验收矩阵 + macOS 打包运行
+
+- `BTTask_CastSkill` 新增 4 个动画参数：`AnimClipName`（FName）、`AnimLength`（float，`<=0` 时按
+  `Duration / AnimEnd` 反推）、`AnimEnd`（0~1，默认 1.0）、`RetractDuration`（默认 0.5）。
+  用**可测动画时钟**模拟 `animNorm = 施放经过时间 / AnimLength`：收招的"切回 idle"请求在
+  `animNorm < AnimEnd` 时挂起，到点才执行并打印实际进度；技能结束仍未到点则强制切回
+  （`reason=skill-end`）；`animEnd` 只限制终点，**不改命中判定**（仍 `Duration*0.6`）。
+- 日志与 Unity 侧对齐：`[BT] animEnd defer skill=... clip=idle elapsed=1.200s animNorm=0.282
+  animEnd=0.400 due=1.700s bindLen=4.250s` → `[BT] animEnd switch ... elapsed=1.700s
+  animNorm=0.400 target=0.400 ... reason=anim-end`。
+- 生成器 `scripts/bt_from_json.py`：`CUSTOM_TASKS["CastSkill"]` 增加
+  `animLength`/`animEnd`/`retractDuration`（float）与 `animClipName`（FName）参数；
+  生成器单元测试 11→**13**（新增 animEnd 参数写入/缺省两条）。
+- 校验器 `scripts/validate_bt.py`：新增 **CastSkill animEnd 参数跨进程回读**（独立编辑器进程重新
+  读资产上的 `anim_end`/`anim_clip_name`/`anim_length`）与 `animEnd ∈ [0,1]` 范围检查；
+  animEnd 树校验 **10/10** 全 true。
+- 新增验证树 `trees/monster_animend.json` =
+  `Sequence[ CastSkill{BTDecorator_Loop:3}, Wait(0.5), Log ]`，技能
+  `Duration=1.70s / AnimLength=4.25s / AnimEnd=0.4 / RetractDuration=0.5s`。
+- 运行期实测（编辑器 `-game -nullrhi`，8 秒）：收招事件在 `1.200s / animNorm=0.282` 挂起，
+  **4/4 次都在 1.700s / animNorm=0.400 切回**（目标 0.400，偏差 0）；命中仍 `1.02s`，
+  `hits=4 / hp=60`，第 5 次施放在 8s 截止时被中断。证据 `evidence/ue_runtime_animend.log`。
+- 回归：旧树 `BT_MonsterFull`（不带 animEnd，默认 `AnimEnd=1.0`、`AnimLength` 反推 1.200s）重跑 8 秒，
+  `defer 0.700s/0.584` → `switch 1.200s/1.000`，`hits=2 hp=50`，行为与 v1.5.0 一致。
+  证据 `evidence/ue_runtime_full_v160.log`。
+- 新增 `docs/acceptance-matrix.md`：按 **L1 结构 / L2 行为 / L3 动画 / L4 生命周期 / L5 打包** 分层，
+  每层写"怎么验 + 通过标准 + 实际证据路径 + 未验证项"。当前状态：L1 ✅、L2 ✅、L3 ✅、L4 ⚠️ 部分、L5 ✅。
+- **macOS 打包首次跑通（Development）**：`RunUAT.sh BuildCookRun -cook -build -stage -pak -archive`
+  → `BUILD SUCCESSFUL`（cook 517/524、96s），产物运行 8 秒，4 次 animEnd 切回全 0.400、
+  `[TEST] RESULT t=8.00 hits=4 hp=60`。三次尝试如实记录：
+  1. 第一次只按 `-map` cook，**字符串路径加载的行为树没进 pak** → 打包后 `[TEST] BT asset not found`；
+     修复 `Config/DefaultGame.ini` 加 `+DirectoriesToAlwaysCook=(Path="/Game/AI")`；
+  2. 第二次确认 AI 资产进 pak；
+  3. 第三次最终代码打包，产物运行通过。
+- 打包踩到的坑（已记录，未全部解决）：Mac **Development** 模式的 UAT archive 只把
+  `Binaries/Mac/UETasks.app`（app 壳，无 `Contents/UE`）复制进归档目录，本轮用 `ditto` 从
+  stage 产物 `Saved/StagedBuilds/Mac/UETasks.app` 补全 `Build/Mac/UETasks.app` 后再验证；
+  打包产物带 App Sandbox，`[BT]` 日志（Log 级）不在 stdout，在
+  `~/Library/Containers/com.YourCompany.UETasks/Data/Library/Logs/UETasks/UETasks.log`。
+- 新增打包运行入口 `AUTTestGameMode`（`-btpackagedtest` 时自动 spawn runner，不依赖地图里烘焙的
+  测试 Actor）+ `ARuntimeTestRunnerFull::ConfigureForRun`；踩到并修掉 clang
+  `-Werror,-Wunreachable-code-loop-increment`（`TActorIterator` 循环体内 `return`）。
+- 编译 0 error（animEnd 3 个动作 + GameMode 3 个动作，`Result: Succeeded`）。
+- 文档：新增 `docs/acceptance-matrix.md`；`docs/verification.md` 补 v1.6.0 编译/生成/运行期/打包全链路；
+  README 更新状态与限制；`docs/ue-mapping.md` 补 animEnd 参数表与证据；
+  `docs/ue-cpp.md`、`docs/ue-port-checklist.md` 同步；`ue-project/` 镜像新增 `Config/`
+  （`DefaultEngine.ini` 默认地图/GameMode、`DefaultGame.ini` cook 目录）。
 
 ## 1.5.0 — 23/23 节点补齐（等价实现）+ 运行期验证
 

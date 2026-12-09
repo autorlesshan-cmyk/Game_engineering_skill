@@ -1,0 +1,32 @@
+{
+  "name": "BT_MonsterAnimEnd",
+  "blackboard": [
+    { "key": "TargetActor", "type": "Object" },
+    { "key": "bTargetLocked", "type": "Bool" }
+  ],
+  "root": {
+    "type": "Sequence",
+    "children": [
+      {
+        "type": "CastSkill",
+        "decorators": [
+          { "type": "Repeater", "args": { "NumLoops": 3 } }
+        ],
+        "args": {
+          "skillId": "skill_a",
+          "duration": 1.7,
+          "cooldown": 0.0,
+          "hitRadius": 500,
+          "damage": 10,
+          "targetClass": "/Script/UETasks.TargetDummy",
+          "animClipName": "Combo_Attack_02_All",
+          "animLength": 4.25,
+          "animEnd": 0.4,
+          "retractDuration": 0.5
+        }
+      },
+      { "type": "Wait", "args": { "seconds": 0.5 } },
+      { "type": "Log", "args": { "text": "animend-cycle-done" } }
+    ]
+  }
+}

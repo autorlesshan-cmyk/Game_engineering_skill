@@ -11,6 +11,7 @@ Xcode 装好并接受许可后，UE C++ 才能编译。本目录是验证过的�
 | 进入生成的树 | JSON 里的 `HitBox` 节点 | ✅ 回读为 `BTTask_HitBox` |
 | v1.4.0 新任务 | `BTTask_Patrol` + 扩展后的 `RuntimeTestRunnerFull` | ✅ 编译通过，运行期 8 秒验证（见 `docs/verification.md`） |
 | v1.5.0 新节点 | 5 任务 + `BTComposite_ReactiveSelector`/`BTComposite_Invert` + `BTDecorator_Guard` + `UTSkillCooldownSubsystem` | ✅ 编译 0 error；生成/校验全 true；12 秒运行期验证抢占/回退/冷却（见 `docs/ue-mapping.md`） |
+| v1.6.0 animEnd | `BTTask_CastSkill` 增加 `AnimClipName`/`AnimLength`/`AnimEnd`/`RetractDuration`；`AUTTestGameMode` 打包运行入口 | ✅ 编译 0 error；运行期切回进度 `animNorm=0.400`（4/4，目标 0.400）；macOS Development 打包产物运行通过（见 `docs/acceptance-matrix.md` L5） |
 
 ## 两个关键坑
 

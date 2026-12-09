@@ -22,6 +22,12 @@ ARuntimeTestRunnerFull::ARuntimeTestRunnerFull()
     PrimaryActorTick.bCanEverTick = false;
 }
 
+void ARuntimeTestRunnerFull::ConfigureForRun(const FString& InTreePath, float InRunSeconds)
+{
+    TreePath = InTreePath;
+    RunSeconds = InRunSeconds;
+}
+
 void ARuntimeTestRunnerFull::BeginPlay()
 {
     Super::BeginPlay();

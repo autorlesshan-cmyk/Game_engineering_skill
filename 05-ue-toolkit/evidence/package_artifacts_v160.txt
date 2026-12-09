@@ -1,0 +1,23 @@
+# v1.6.0 打包产物（2026-12-09）
+# 命令与三次尝试见 evidence/ue_package_v160.log
+
+[stage 产物（完整可运行包）]
+path = /Users/hanzijian/Documents/ue-cpp/Saved/StagedBuilds/Mac/UETasks.app
+size = 870M
+exe  = Contents/MacOS/UETasks
+content = Contents/UE/UETasks/Content/Paks/UETasks-Mac.pak (+ .ucas/.utoc IoStore)
+
+[归档产物（用 ditto 从 stage 产物补全，因为 UAT Development 模式只 archive 了 Binaries 里的 app 壳）]
+path = /Users/hanzijian/Documents/ue-cpp/Build/Mac/UETasks.app
+size = 870M
+
+[运行方式]
+/Users/hanzijian/Documents/ue-cpp/Build/Mac/UETasks.app/Contents/MacOS/UETasks \
+  -nullrhi -unattended -nosplash -stdout -btpackagedtest
+
+[日志位置（App Sandbox）]
+/Users/hanzijian/Library/Containers/com.YourCompany.UETasks/Data/Library/Logs/UETasks/UETasks.log
+
+[结果]
+8 秒游戏时间跑完 BT_MonsterAnimEnd：4 次完整施放全部 animEnd switch animNorm=0.400，
+第 5 次在 8s 截止时被打断；[TEST] RESULT t=8.00 hits=4 hp=60。

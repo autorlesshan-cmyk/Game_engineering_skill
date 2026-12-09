@@ -1,0 +1,18 @@
+{
+  "level": "/Game/Maps/TestMap",
+  "tree": "/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd",
+  "run_seconds": 8.0,
+  "runner_class": "RuntimeTestRunnerFull",
+  "destroy_target_at": -1.0,
+  "out": "/Users/hanzijian/Documents/ue-cpp/place_animend_report.json",
+  "removed": [
+    "RuntimeTestRunnerFull"
+  ],
+  "spawned": "<Object '/Game/Maps/TestMap.TestMap:PersistentLevel.RuntimeTestRunnerFull_0' (0x8a99e414100) Class 'RuntimeTestRunnerFull'>",
+  "properties": {
+    "tree_path": "/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd",
+    "run_seconds": "8.0",
+    "destroy_target_at": "-1.0"
+  },
+  "saved": true
+}

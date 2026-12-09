@@ -1,0 +1,57 @@
+# v1.6.0 单元测试（纯逻辑，不启动 UE）
+#
+# 1) python3 tests/test_bt_from_json.py
+#    覆盖：CastSkill 的 animEnd 参数写入/回读（anim_clip_name/anim_length/anim_end/retract_duration），
+#          缺省时不写（默认值由 C++ 负责），以及 v1.5.0 的枚举/数组/装饰器用例。
+test_add_blackboard_int (__main__.GeneratorParamsTest) ... ok
+test_array_prop_accepts_numeric_strings (__main__.GeneratorParamsTest) ... ok
+test_build_parity_subtree (__main__.GeneratorParamsTest)
+整棵小树：ReactiveSelector + Guard + Invert + 黑板任务，验证类映射/服务补挂/报告。 ... ok
+test_cast_best_skill_arrays (__main__.GeneratorParamsTest)
+新增的数组参数支持：TArray<FString> skills + TArray<float> cooldowns，回读要能证明写进去了。 ... ok
+test_cast_skill_anim_end_defaults_absent (__main__.GeneratorParamsTest)
+不加 animEnd 参数时不写这些属性（默认值 1.0 / 0 由 C++ 负责）。 ... ok
+test_cast_skill_anim_end_props (__main__.GeneratorParamsTest)
+v1.6.0：CastSkill 的 animEnd 动画覆盖参数要真的写进节点并回读（含 FName / float）。 ... ok
+test_check_blackboard_compare_enum (__main__.GeneratorParamsTest) ... ok
+test_enum_member_name (__main__.GeneratorParamsTest) ... ok
+test_guard_decorator (__main__.GeneratorParamsTest) ... ok
+test_has_target_class_prop (__main__.GeneratorParamsTest) ... ok
+test_log_bool_prop (__main__.GeneratorParamsTest) ... ok
+test_repeater_decorator_still_works (__main__.GeneratorParamsTest) ... ok
+test_set_blackboard_enum_and_str_and_bool (__main__.GeneratorParamsTest) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.003s
+
+OK
+
+# 2) python3 tests/test_ue_project.py（UE 环境探测，21 条）
+test_missing_association_reports_reason (__main__.EngineAssociationTest) ... ok
+test_nonexistent_project_reports_reason (__main__.EngineAssociationTest) ... ok
+test_reads_association_from_chinese_space_path (__main__.EngineAssociationTest) ... ok
+test_common_prefers_matching_version (__main__.FindUeFlowTest) ... ok
+test_env_engine_root_wins_over_project (__main__.FindUeFlowTest) ... ok
+test_failure_lists_scanned_paths_and_reason (__main__.FindUeFlowTest) ... ok
+test_guid_project_reverse_lookup_on_windows (__main__.FindUeFlowTest) ... ok
+test_macos_common_dir_fallback_with_project (__main__.FindUeFlowTest)
+macOS 无注册表：UE_PROJECT 的版本号用于在常见目录里挑对引擎。 ... ok
+test_missing_association_still_falls_back_to_common (__main__.FindUeFlowTest) ... ok
+test_ue_project_reverse_lookup_on_windows (__main__.FindUeFlowTest)
+完整链路：UE_PROJECT -> EngineAssociation -> 假注册表 -> Win64 编辑器。 ... ok
+test_where_is_last_resort (__main__.FindUeFlowTest) ... ok
+test_no_source_message_lists_scanned_paths (__main__.HintTest) ... ok
+test_windows_hint_contains_user_command (__main__.HintTest) ... ok
+test_engine_dir_input (__main__.RegistryResolveTest) ... ok
+test_guid_match_ignores_outer_braces (__main__.RegistryResolveTest) ... ok
+test_guid_source_build_case_insensitive (__main__.RegistryResolveTest) ... ok
+test_installed_directory_dict_form (__main__.RegistryResolveTest) ... ok
+test_installed_directory_with_forward_slashes (__main__.RegistryResolveTest) ... ok
+test_mixed_slashes_with_chinese_and_spaces (__main__.RegistryResolveTest) ... ok
+test_normalize_windows_path_mixed (__main__.RegistryResolveTest) ... ok
+test_unknown_association_returns_none (__main__.RegistryResolveTest) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.009s
+
+OK

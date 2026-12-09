@@ -6,6 +6,8 @@
 （组合 4 + 装饰 3 + 基础 4 + 黑板 3 + 战斗 8 + 移动 1）。
 v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并做过运行期或结构验证**；
 其中 `Inverter` 用自定义复合节点 `BTComposite_Invert` 做等价替代（UE 5.8 没有原生 Inverter）。
+v1.6.0 不改节点清单，只给 `CastSkill` 补 `animEnd` 动画覆盖参数，并把验收分层固化成
+`docs/acceptance-matrix.md`（L1 结构 / L2 行为 / L3 动画 / L4 生命周期 / L5 打包）。
 另有 UE 侧额外实现的 `LockTarget`（不计入 23，运行期已验）。
 
 **类型口径**：
@@ -34,7 +36,7 @@ v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并�
 | 14 | 黑板 | `AddBlackboard` | `BTTask_AddBlackboard` | 自定义 | ✅ 运行期（10 → 15） |
 | 15 | 战斗 | `SelectTarget` | `BTTask_SelectTarget` | 自定义 | ✅ 运行期 |
 | 16 | 战斗 | `MoveToTarget` | `BTTask_MoveToTarget` | 自定义 | ✅ 运行期（无 NavMesh 直线退化） |
-| 17 | 战斗 | `CastSkill` | `BTTask_CastSkill` | 自定义 | ✅ 运行期（阶段/命中/冷却拒绝） |
+| 17 | 战斗 | `CastSkill` | `BTTask_CastSkill` | 自定义 | ✅ 运行期（阶段/命中/冷却拒绝 + v1.6.0 animEnd 切回进度） |
 | 18 | 战斗 | `CastBestSkill` | `BTTask_CastBestSkill` | 自定义 | ✅ 运行期（冷却跳过/全冷却失败/命中） |
 | 19 | 战斗 | `HitBox` | `BTTask_HitBox` | 自定义 | ✅ 运行期 |
 | 20 | 战斗 | `EnterStun` | `BTTask_EnterStun` | 自定义 | ✅ 运行期 |
@@ -46,6 +48,36 @@ v1.5.0 把 v1.4.0 剩下的 9 个节点补齐，**23/23 全部有 UE 实现并�
 全部 23 个节点都出现在 `trees/monster_parity.json` 里（`ReactiveSelector` 为根，
 `Inverter`/`Guard`/`Repeater` 用复合/装饰器形态），生成报告 `bt_build_report_parity.json`
 的 `created` 覆盖 23 类节点，校验报告 13/13 全 true。
+
+## v1.6.0 animEnd 动画覆盖（CastSkill）
+
+Unity 侧语义：技能只使用绑定动画剪辑的前 `animEnd`（0~1）比例；收招的“切回 idle”延后到
+动画进度到达 `animEnd` 再执行，避免硬切（Unity 实测切回时 `animNorm=0.395/0.400`，见
+`behavior-skill-v2/docs/animation-alignment.md`）。
+
+UE 侧没有真实 Animator，用**可测动画时钟**模拟：`animNorm = 施放经过时间 / AnimLength`。
+`BTTask_CastSkill` 新增 4 个参数：
+
+| 参数 | 类型 | 默认 | 行为 |
+|---|---|---|---|
+| `AnimClipName` | FName | None | 绑定剪辑名，只用于日志/长度校验（UE 不真正播放动画） |
+| `AnimLength` | float | 0 | 剪辑长度（秒）；<=0 时按 `Duration / AnimEnd` 反推 |
+| `AnimEnd` | float | 1.0 | 只用前多少比例（0~1）；收招切回延后到该进度 |
+| `RetractDuration` | float | 0.5 | 收招时长：`Duration - RetractDuration` 起提交“切回 idle”事件 |
+
+行为：
+
+- 收招事件提交时若 `animNorm < AnimEnd`，挂起并打
+  `[BT] animEnd defer skill=... clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s`；
+- 到点执行挂起的切回并打
+  `[BT] animEnd switch skill=... clip=idle from=... elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end`；
+- 技能结束仍未到点（剪辑比技能长 / animEnd 太大）→ 结束前强制切回，`reason=skill-end`，如实记录实际进度；
+- `animEnd` 只限制终点，**不改命中判定**（仍是 `Duration * 0.6` 的球形判定）。
+
+实测（`Duration=1.70`、`AnimLength=4.25`、`AnimEnd=0.4`，树 `BT_MonsterAnimEnd`，`CastSkill{Loop:3}`）：
+4 次完整施放的 defer 都在 `1.200s / animNorm=0.282`，switch 都在 `1.700s / animNorm=0.400
+（目标 0.400，偏差 0）`；第 5 次在 8 秒截止时被中断。命中仍发生在 `elapsed=1.02s`，
+`hits=4`、Dummy `hp=60`。证据 `evidence/ue_runtime_animend.log`。
 
 ## v1.5.0 新增的 9 个节点
 
@@ -373,6 +405,24 @@ bb.modify(); bb.post_edit_change()              # 关键：不调用则改动不
 | `evidence/bt_parity_probe.json` | 新类注册与枚举探针（`has_classes` / UENUM 成员 / 服务 / 数组写入） |
 | `evidence/place_parity_report.json` | parity runner 放进 `TestMap` 的记录 |
 
+## 证据文件（v1.6.0 新增）
+
+| 文件 | 内容 |
+|---|---|
+| `evidence/ue_build_v160.log` | 编译日志（animEnd 3 个动作 + GameMode 3 个动作，`Result: Succeeded`） |
+| `evidence/bt_build_report_animend.json` | `BT_MonsterAnimEnd` 生成报告（CastSkill animEnd 参数回读 + Loop:3） |
+| `evidence/bt_validate_report_animend.json` | 结构校验 **10/10**（含 animEnd 跨进程参数一致） |
+| `evidence/deps_report_animend.json` | 依赖报告（3 项，`independent: true`） |
+| `evidence/ue_runtime_animend.log` | **animEnd 运行期证据**（57 行：defer 0.282 → switch 0.400 ×4 + 命中/中断） |
+| `evidence/ue_runtime_full_v160.log` | 旧树 `BT_MonsterFull` 回归（默认 `animEnd=1.0` 路径，hits=2） |
+| `evidence/ue_runtime_packaged.log` | **打包产物运行证据**（58 行：8s / hits=4 / 4 次切回 0.400 / RESULT） |
+| `evidence/ue_runtime_packaged_attempt1.log` | 打包尝试 1 失败证据（树资产未 cook → `BT asset not found`） |
+| `evidence/ue_package_v160.log` | 三次 BuildCookRun 关键日志 + Mac Development archive 行为说明 |
+| `evidence/package_artifacts_v160.txt` | 打包产物路径/大小/运行命令/日志位置 |
+| `evidence/place_animend_report.json` | animEnd runner 放进 `TestMap` 的记录 |
+| `evidence/place_full_v160_report.json` | 回归 runner（`BT_MonsterFull`）放置记录 |
+| `evidence/unit_tests_v160.txt` | 单元测试：生成器 13/13（含 animEnd 参数）+ UE 环境探测 21/21 |
+
 ## 历史节点与运行期证据（v1.3.0 / v1.4.0）
 
 | 节点 | 参数 | 行为 |
@@ -380,7 +430,7 @@ bb.modify(); bb.post_edit_change()              # 关键：不调用则改动不
 | `MoveToTarget` | `TargetKey`、`StopDistance`、`MoveSpeed` | 读黑板目标 → 有 NavData 用 `MoveToActor`；否则直线退化 → 到点 Succeeded，否则 Running |
 | `IsTargetValid` | `TargetKey`、`TargetClass` | 空/销毁/类不匹配 → Failed，否则 Succeeded |
 | `LockTarget` | `TargetKey`、`LockKey` | 目标有效 → 锁定写黑板；否则解锁并 Failed |
-| `CastSkill` | `SkillId`、`Duration`、`Cooldown`、`HitRadius`、`Damage`、`TargetClass` | 0.6 时长做一次球形判定，结束 Succeeded；实例内存记冷却 |
+| `CastSkill` | `SkillId`、`Duration`、`Cooldown`、`HitRadius`、`Damage`、`TargetClass`；v1.6.0 增加 `AnimClipName`、`AnimLength`、`AnimEnd`、`RetractDuration` | 0.6 时长做一次球形判定，结束 Succeeded；实例内存记冷却；收招切回 idle 延后到 animEnd（见下节） |
 | `ReturnToSpawn` | `ArriveDistance`、`MoveSpeed` | 缓存出生点 → 朝出生点移动 → 到达 Succeeded |
 | `Patrol` | `PointCount`、`Radius`、`ArriveDistance`、`WaitSeconds`、`MoveSpeed` | 绕出生点均分路径点循环巡逻，永远 Running |
 

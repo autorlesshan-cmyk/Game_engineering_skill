@@ -1,0 +1,107 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_animend.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 1,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
+    },
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Log",
+      "ue": "BTTask_Log"
+    },
+    {
+      "depth": 0,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterAnimEnd_BB.BT_MonsterAnimEnd_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "warnings": [],
+  "props_applied": [
+    {
+      "node": "CastSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x97ba6707000) Class 'Class'>",
+        "skill_id": "skill_a",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "duration": "1.7000000476837158",
+        "cooldown": "0.0",
+        "hit_radius": "500.0",
+        "damage": "10.0",
+        "anim_length": "4.25",
+        "anim_end": "0.4000000059604645",
+        "retract_duration": "0.5"
+      }
+    },
+    {
+      "node": "Log",
+      "values": {
+        "text": "animend-cycle-done",
+        "log_warning": "False"
+      }
+    }
+  ],
+  "decorators_applied": [
+    {
+      "node": "CastSkill",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=3,Key=\"\")"
+          }
+        }
+      ]
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_1",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=3,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_1",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}
