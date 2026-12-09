@@ -62,8 +62,8 @@ jobs:
           for d in sorted(root.iterdir()):
               if not d.is_dir() or d.name.startswith('.'):
                   continue
-              if d.name in ('docs', 'verify'):
-                  continue
+              if not d.name[:2].isdigit():
+                  continue   # 只检查 NN- 开头的 skill 目录
               if not any((d / n).exists() for n in ('SKILL.md', 'README.md')):
                   missing.append(d.name)
           if missing:
