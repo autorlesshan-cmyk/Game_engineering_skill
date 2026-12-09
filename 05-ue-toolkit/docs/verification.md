@@ -103,7 +103,7 @@ runner：`ARuntimeTestRunnerFull`（放到 `TestMap`，`-game -nullrhi` 启动�
 | 移动（位置变化） | `MoveToTarget nav=0 fallback=direct`（**无 NavMesh 退化路径**）；`state t=0.50 agent=(142,400,0)` → `t=1.00 agent=(280,400,0)`；到达 `dist=120` 返回 Succeeded |
 | 施放技能 | `skill start` → `skill phase ... name=hit elapsed=0.72s (60%)` → `skill hit ... dmg=25`（Dummy `hits=1`）→ `skill end` |
 | 冷却拒绝 | `skill cooldown ... remaining=2.80s reject`，随后 `1.46s`、`0.12s` 各拒绝一次；冷却结束后第二次施放成功（`hits=2 hp=50`） |
-| 回出生点 | `ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0)` → `direct arrived dist=80 pos=(80,400,0)`，8 秒内重复 4 次 |
+| 回出生点 | `ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0)` → `direct arrived dist=80 pos=(80,400,0)`；8 秒内完成 3 次，第 4 次在截止时还在回程（`RESULT ... distToSpawn=215`） |
 
 ### 过程中修掉的真问题（有日志/代码证据）
 
