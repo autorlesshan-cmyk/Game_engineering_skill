@@ -71,6 +71,32 @@ def read_decorators(arr):
     return out
 
 
+def property_probe(bt):
+    """逐项打印属性名：组合节点 / 连线结构 / 行为树资产各自暴露了什么。
+
+    结论：组合节点没有 decorators 属性；装饰器在 FBTCompositeChild（连线）上，根节点在
+    BehaviorTree.root_decorators 上。这就是“装饰器不是子节点”的直接证据。
+    """
+    def describe(obj, props):
+        out = {}
+        for prop in props:
+            try:
+                value = obj.get_editor_property(prop)
+                out[prop] = {"readable": True, "type": type(value).__name__, "value": str(value)[:160]}
+            except Exception as exc:  # noqa: BLE001
+                out[prop] = {"readable": False, "error": str(exc)[:200]}
+        return out
+
+    root = bt.get_editor_property("root_node")
+    first_child = root.get_editor_property("children")[0]
+    return {
+        "BTComposite_Selector": describe(root, ["decorators", "services", "children"]),
+        "BTCompositeChild": describe(first_child, ["decorators", "decorator_ops", "services",
+                                                   "child_task", "child_composite"]),
+        "BehaviorTree": describe(bt, ["root_node", "root_decorators", "blackboard_asset"]),
+    }
+
+
 def snapshot(bt):
     """把整棵树的装饰器位置打印出来：根 / 每个子节点连线各有哪些装饰器。"""
     root = bt.get_editor_property("root_node")
@@ -187,6 +213,7 @@ def main_create():
     root_dec.append(make_loop(bt, 5))
     bt.set_editor_property("root_decorators", root_dec)
 
+    report["result"]["property_probe"] = step("逐项属性探测", lambda: property_probe(bt))
     report["result"]["snapshot_before_save"] = snapshot(bt)
     unreal.EditorAssetLibrary.save_loaded_asset(bt)
     report["result"]["saved"] = True

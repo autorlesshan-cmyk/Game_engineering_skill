@@ -39,10 +39,75 @@
           "finish_mode_after": "<BTParallelMode.WAIT_FOR_BACKGROUND: 1>"
         }
       }
+    },
+    {
+      "step": "逐项属性探测",
+      "ok": true,
+      "value": {
+        "BTComposite_Selector": {
+          "decorators": {
+            "readable": false,
+            "error": "BTComposite_Selector: Failed to find property 'decorators' for attribute 'decorators' on 'BTComposite_Selector'"
+          },
+          "services": {
+            "readable": true,
+            "type": "Array",
+            "value": "[]"
+          },
+          "children": {
+            "readable": true,
+            "type": "Array",
+            "value": "[{child_composite: \"/Script/AIModule.BTComposite_Sequence'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Sequence_2'\", child_task: None, decorators: (\"/Sc"
+          }
+        },
+        "BTCompositeChild": {
+          "decorators": {
+            "readable": true,
+            "type": "Array",
+            "value": "[\"/Script/AIModule.BTDecorator_Loop'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTDecorator_Loop_3'\"]"
+          },
+          "decorator_ops": {
+            "readable": true,
+            "type": "Array",
+            "value": "[]"
+          },
+          "services": {
+            "readable": false,
+            "error": "BTCompositeChild: Failed to find property 'services' for attribute 'services' on 'BTCompositeChild'"
+          },
+          "child_task": {
+            "readable": true,
+            "type": "NoneType",
+            "value": "None"
+          },
+          "child_composite": {
+            "readable": true,
+            "type": "BTComposite_Sequence",
+            "value": "<Object '/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Sequence_2' (0x48a9e6d3ac0) Class 'BTComposite_Sequence'>"
+          }
+        },
+        "BehaviorTree": {
+          "root_node": {
+            "readable": true,
+            "type": "BTComposite_Selector",
+            "value": "<Object '/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Selector_1' (0x48a9e6d2f80) Class 'BTComposite_Selector'>"
+          },
+          "root_decorators": {
+            "readable": true,
+            "type": "Array",
+            "value": "[\"/Script/AIModule.BTDecorator_Loop'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTDecorator_Loop_5'\"]"
+          },
+          "blackboard_asset": {
+            "readable": true,
+            "type": "NoneType",
+            "value": "None"
+          }
+        }
+      }
     }
   ],
   "result": {
-    "reused": false,
+    "reused": true,
     "bt": "/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2",
     "capabilities": {
       "has_BTDecorator_Loop": true,
@@ -76,6 +141,67 @@
         "finish_mode_default": "<BTParallelMode.ABORT_BACKGROUND: 0>",
         "finish_mode_write_ok": true,
         "finish_mode_after": "<BTParallelMode.WAIT_FOR_BACKGROUND: 1>"
+      }
+    },
+    "property_probe": {
+      "BTComposite_Selector": {
+        "decorators": {
+          "readable": false,
+          "error": "BTComposite_Selector: Failed to find property 'decorators' for attribute 'decorators' on 'BTComposite_Selector'"
+        },
+        "services": {
+          "readable": true,
+          "type": "Array",
+          "value": "[]"
+        },
+        "children": {
+          "readable": true,
+          "type": "Array",
+          "value": "[{child_composite: \"/Script/AIModule.BTComposite_Sequence'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Sequence_2'\", child_task: None, decorators: (\"/Sc"
+        }
+      },
+      "BTCompositeChild": {
+        "decorators": {
+          "readable": true,
+          "type": "Array",
+          "value": "[\"/Script/AIModule.BTDecorator_Loop'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTDecorator_Loop_3'\"]"
+        },
+        "decorator_ops": {
+          "readable": true,
+          "type": "Array",
+          "value": "[]"
+        },
+        "services": {
+          "readable": false,
+          "error": "BTCompositeChild: Failed to find property 'services' for attribute 'services' on 'BTCompositeChild'"
+        },
+        "child_task": {
+          "readable": true,
+          "type": "NoneType",
+          "value": "None"
+        },
+        "child_composite": {
+          "readable": true,
+          "type": "BTComposite_Sequence",
+          "value": "<Object '/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Sequence_2' (0x48a9e6d3ac0) Class 'BTComposite_Sequence'>"
+        }
+      },
+      "BehaviorTree": {
+        "root_node": {
+          "readable": true,
+          "type": "BTComposite_Selector",
+          "value": "<Object '/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTComposite_Selector_1' (0x48a9e6d2f80) Class 'BTComposite_Selector'>"
+        },
+        "root_decorators": {
+          "readable": true,
+          "type": "Array",
+          "value": "[\"/Script/AIModule.BTDecorator_Loop'/Game/AI/BT_DecorProbeV2.BT_DecorProbeV2:BTDecorator_Loop_5'\"]"
+        },
+        "blackboard_asset": {
+          "readable": true,
+          "type": "NoneType",
+          "value": "None"
+        }
       }
     },
     "snapshot_before_save": {
