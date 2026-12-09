@@ -6,7 +6,11 @@
   DSH_RUN_SECONDS   跑多少秒（默认 8）
   DSH_DESTROY_AT    多少秒后销毁目标 Dummy 模拟“目标清空”（默认 -1 = 不销毁；仅 Full runner）
   DSH_RUNNER_CLASS  运行期 runner 类名（默认 RuntimeTestRunnerFull；
-                    v1.5.0 新增 RuntimeTestRunnerParity）
+                    v1.5.0 新增 RuntimeTestRunnerParity；
+                    v1.7.0 新增 RuntimeTestRunnerL4）
+  DSH_L4_MODE       v1.7.0：L4 用例模式（Die/Stun/Multi/Reuse），仅 RuntimeTestRunnerL4 用
+  DSH_SECONDARY_TREE v1.7.0：第二棵树（仅 Die 用例：另一只 AI 的战斗树）
+  DSH_STUN_AT        v1.7.0：Stun 用例置 bStunned 的时刻（默认 1.5）
   DSH_PLACE_OUT     报告输出路径（默认 <Project>/place_tree_report.json）
 
 用法示例（v1.4.0 巡逻验证）：
@@ -26,7 +30,11 @@ TREE = os.environ.get("DSH_TREE", "/Game/AI/BT_MonsterFull.BT_MonsterFull")
 RUN_SECONDS = float(os.environ.get("DSH_RUN_SECONDS", "8"))
 DESTROY_AT = float(os.environ.get("DSH_DESTROY_AT", "-1"))
 RUNNER_CLASS = os.environ.get("DSH_RUNNER_CLASS", "RuntimeTestRunnerFull")
-RUNNER_CLASSES = ("RuntimeTestRunner", "RuntimeTestRunnerFull", "RuntimeTestRunnerParity")
+RUNNER_CLASSES = ("RuntimeTestRunner", "RuntimeTestRunnerFull", "RuntimeTestRunnerParity",
+                  "RuntimeTestRunnerL4")
+L4_MODE = os.environ.get("DSH_L4_MODE", "Multi")
+SECONDARY_TREE = os.environ.get("DSH_SECONDARY_TREE", "")
+STUN_AT = float(os.environ.get("DSH_STUN_AT", "1.5"))
 
 try:
     OUT = os.environ.get("DSH_PLACE_OUT") or os.path.join(unreal.Paths.project_dir(), "place_tree_report.json")
@@ -35,6 +43,8 @@ except Exception:
 
 report = {"level": LEVEL, "tree": TREE, "run_seconds": RUN_SECONDS,
           "runner_class": RUNNER_CLASS, "destroy_target_at": DESTROY_AT, "out": OUT}
+if RUNNER_CLASS == "RuntimeTestRunnerL4":
+    report.update({"l4_mode": L4_MODE, "secondary_tree": SECONDARY_TREE, "stun_at": STUN_AT})
 
 
 def destroy_runner(actor):
@@ -76,11 +86,25 @@ def main():
         runner.set_editor_property("run_seconds", RUN_SECONDS)
         applied = {"tree_path": str(runner.get_editor_property("tree_path")),
                    "run_seconds": str(runner.get_editor_property("run_seconds"))}
-        try:
-            runner.set_editor_property("destroy_target_at", DESTROY_AT)
-            applied["destroy_target_at"] = str(runner.get_editor_property("destroy_target_at"))
-        except Exception as exc:
-            report.setdefault("warnings", []).append(f"destroy_target_at 未设置：{exc}")
+        if RUNNER_CLASS == "RuntimeTestRunnerL4":
+            # v1.7.0：L4 用例属性（Die/Stun/Multi/Reuse + 第二棵树 + 各用例时刻）
+            def set_prop(name, value):
+                try:
+                    runner.set_editor_property(name, value)
+                    applied[name] = str(runner.get_editor_property(name))
+                except Exception as exc:
+                    report.setdefault("warnings", []).append(f"{name} 未设置：{exc}")
+
+            set_prop("mode", L4_MODE)
+            set_prop("secondary_tree_path", SECONDARY_TREE)
+            set_prop("stun_at", STUN_AT)
+            set_prop("destroy_at", DESTROY_AT if DESTROY_AT > 0 else 2.5)
+        else:
+            try:
+                runner.set_editor_property("destroy_target_at", DESTROY_AT)
+                applied["destroy_target_at"] = str(runner.get_editor_property("destroy_target_at"))
+            except Exception as exc:
+                report.setdefault("warnings", []).append(f"destroy_target_at 未设置：{exc}")
         report["runner_class"] = RUNNER_CLASS
         report["spawned"] = str(runner)
         report["properties"] = applied

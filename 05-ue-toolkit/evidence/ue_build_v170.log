@@ -1,0 +1,22 @@
+# v1.7.0 编译日志摘录（Build.sh UETasksEditor Mac Development -NoUBA）
+# 完整命令：
+#   "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh" UETasksEditor Mac Development \
+#     -project="$HOME/Documents/ue-cpp/UETasks.uproject" -NoUBA
+# 新增：L4 生命周期观测（冷却子系统统计 / EnterStun 延迟硬直 / Die remaining_ai / RuntimeTestRunnerL4）
+# ============================================================================
+UHT compiled-in object format Default
+===== Toolchain Information =====
+Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+===== End Toolchain Information =====
+[1/8] Compile [Apple] BTTask_EnterStun.cpp [NoUba]
+[2/8] Compile [Apple] UTSkillCooldownSubsystem.cpp [NoUba]
+[3/8] Compile [Apple] BTTask_Die.cpp [NoUba]
+[4/8] Compile [Apple] BTTask_CastSkill.cpp [NoUba]
+[5/8] Compile [Apple] Module.UETasks.cpp [NoUba]
+[6/8] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
+[7/8] Compile [Apple] RuntimeTestRunnerL4.cpp [NoUba]
+[8/8] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+Result: Succeeded

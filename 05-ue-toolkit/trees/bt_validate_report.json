@@ -1,31 +1,31 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_parity_runtime.json",
-  "asset": "/Game/AI/BT_MonsterParityRuntime",
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_stun.json",
+  "asset": "/Game/AI/BT_MonsterStun",
   "checks": [
     {
       "name": "资产存在",
       "ok": true,
-      "detail": "/Game/AI/BT_MonsterParityRuntime"
+      "detail": "/Game/AI/BT_MonsterStun"
     },
     {
       "name": "命名前缀 BT_",
       "ok": true,
-      "detail": "BT_MonsterParityRuntime"
+      "detail": "BT_MonsterStun"
     },
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterParityRuntime_BB.BT_MonsterParityRuntime_BB' (0x721aedcc480) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterStun_BB.BT_MonsterStun_BB' (0x950ddad6480) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
       "ok": true,
-      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bPanic\"), Name(\"ParityFloat\"), Name(\"ParityInt\"), Name(\"ParityBool\"), Name(\"ParityTarget\")]"
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\"), Name(\"bStunned\")]"
     },
     {
       "name": "树结构一致",
       "ok": true,
-      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTTask_Wait, BTTask_Log], BTComposite_Sequence[BTTask_Log, BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_Log], BTTask_Log], BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTComposite_Selector[BTTask_CheckBlackboard, BTTask_Log], BTComposite_Selector[BTTask_HasTarget, BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTTask_CastBestSkill, BTTask_Wait], BTTask_Log, BTTask_Wait]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_Log, BTTask_Wait, BTTask_Log], BTComposite_Sequence[BTTask_Log, BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_Log], BTTask_Log], BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_SetBlackboard, BTTask_AddBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTTask_CheckBlackboard, BTComposite_Selector[BTTask_CheckBlackboard, BTTask_Log], BTComposite_Selector[BTTask_HasTarget, BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTComposite_Invert[BTTask_CheckBlackboard], BTTask_Log], BTComposite_Selector[BTTask_CastBestSkill, BTTask_Wait], BTTask_Log, BTTask_Wait]]"
+      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]]"
     },
     {
       "name": "装饰器一致",
@@ -33,14 +33,14 @@
       "detail": "want={'root/0': [('BTDecorator_Guard', None)]} got={'root/0': [('BTDecorator_Guard', None)]}"
     },
     {
-      "name": "Invert 子节点数=1",
+      "name": "CastSkill animEnd 参数跨进程一致",
       "ok": true,
-      "detail": "实际 1 个：BTComposite_Invert[BTTask_CheckBlackboard]"
+      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25}]"
     },
     {
-      "name": "Invert 子节点数=1",
+      "name": "CastSkill animEnd 范围 0~1",
       "ok": true,
-      "detail": "实际 1 个：BTComposite_Invert[BTTask_CheckBlackboard]"
+      "detail": "[0.4]"
     },
     {
       "name": "ReactiveSelector 有驱动服务",
@@ -76,6 +76,22 @@
         ]
       ]
     }
+  },
+  "cast_skill_anim": {
+    "want": [
+      {
+        "animEnd": 0.4,
+        "animClipName": "Combo_Attack_02_All",
+        "animLength": 4.25
+      }
+    ],
+    "got": [
+      {
+        "anim_end": "0.4000000059604645",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "anim_length": "4.25"
+      }
+    ]
   },
   "redirectors": [],
   "ok": true

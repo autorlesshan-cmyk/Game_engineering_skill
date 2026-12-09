@@ -1,0 +1,125 @@
+{
+  "name": "BT_MonsterStun",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "bTargetLocked",
+      "type": "Bool"
+    },
+    {
+      "key": "bStunned",
+      "type": "Bool"
+    }
+  ],
+  "root": {
+    "type": "ReactiveSelector",
+    "children": [
+      {
+        "type": "Sequence",
+        "decorators": [
+          {
+            "type": "Guard",
+            "args": {
+              "conditionType": "BlackboardKey",
+              "key": "bStunned",
+              "valueType": "Bool",
+              "expectedBool": true
+            }
+          }
+        ],
+        "children": [
+          {
+            "type": "EnterStun",
+            "args": {
+              "seconds": 0.4
+            }
+          },
+          {
+            "type": "Log",
+            "args": {
+              "text": "stun-branch-exit"
+            }
+          },
+          {
+            "type": "SetBlackboard",
+            "args": {
+              "key": "bStunned",
+              "valueType": "Bool",
+              "boolValue": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "SelectTarget",
+            "args": {
+              "radius": 2000,
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "IsTargetValid",
+            "args": {
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "LockTarget",
+            "args": {
+              "targetKey": "TargetActor",
+              "lockKey": "bTargetLocked"
+            }
+          },
+          {
+            "type": "MoveToTarget",
+            "args": {
+              "targetKey": "TargetActor",
+              "stopDistance": 120,
+              "moveSpeed": 300
+            }
+          },
+          {
+            "type": "Selector",
+            "children": [
+              {
+                "type": "CastSkill",
+                "args": {
+                  "skillId": "melee_01",
+                  "duration": 1.7,
+                  "cooldown": 3.0,
+                  "hitRadius": 200,
+                  "damage": 10,
+                  "animLength": 4.25,
+                  "animEnd": 0.4,
+                  "retractDuration": 0.5,
+                  "animClipName": "Combo_Attack_02_All",
+                  "targetClass": "/Script/UETasks.TargetDummy"
+                }
+              },
+              {
+                "type": "Wait",
+                "args": {
+                  "seconds": 0.2
+                }
+              }
+            ]
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 0.2
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

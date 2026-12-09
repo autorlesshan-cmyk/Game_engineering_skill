@@ -1,0 +1,172 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_multi.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 2,
+      "node": "IsTargetValid",
+      "ue": "BTTask_IsTargetValid"
+    },
+    {
+      "depth": 2,
+      "node": "LockTarget",
+      "ue": "BTTask_LockTarget"
+    },
+    {
+      "depth": 2,
+      "node": "MoveToTarget",
+      "ue": "BTTask_MoveToTarget"
+    },
+    {
+      "depth": 2,
+      "node": "CastBestSkill",
+      "ue": "BTTask_CastBestSkill"
+    },
+    {
+      "depth": 2,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "ReturnToSpawn",
+      "ue": "BTTask_ReturnToSpawn"
+    },
+    {
+      "depth": 0,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [
+    "TargetActor",
+    "bTargetLocked"
+  ],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterMulti_BB.BT_MonsterMulti_BB",
+    "state": "created"
+  },
+  "reused": false,
+  "warnings": [],
+  "props_applied": [
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x4229df18000) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "2000.0"
+      }
+    },
+    {
+      "node": "IsTargetValid",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x4229df18000) Class 'Class'>",
+        "target_key": "TargetActor"
+      }
+    },
+    {
+      "node": "LockTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "lock_key": "bTargetLocked"
+      }
+    },
+    {
+      "node": "MoveToTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "stop_distance": "120.0",
+        "move_speed": "300.0"
+      }
+    },
+    {
+      "node": "CastBestSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x4229df18000) Class 'Class'>",
+        "default_cooldown": "4.0",
+        "duration": "0.4000000059604645",
+        "hit_radius": "500.0",
+        "damage": "10.0",
+        "skill_ids": "[\"skill_a\", \"skill_b\"]",
+        "skill_cooldowns": "[6.000000, 5.000000]"
+      }
+    },
+    {
+      "node": "ReturnToSpawn",
+      "values": {
+        "arrive_distance": "80.0",
+        "move_speed": "300.0"
+      }
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterMulti.BT_MonsterMulti",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_IsTargetValid",
+      "name": "BTTask_IsTargetValid_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_LockTarget",
+      "name": "BTTask_LockTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_MoveToTarget",
+      "name": "BTTask_MoveToTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_CastBestSkill",
+      "name": "BTTask_CastBestSkill_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_ReturnToSpawn",
+      "name": "BTTask_ReturnToSpawn_0",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

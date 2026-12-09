@@ -1,0 +1,76 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_die.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 1,
+      "node": "Log",
+      "ue": "BTTask_Log"
+    },
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Die",
+      "ue": "BTTask_Die"
+    },
+    {
+      "depth": 0,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterDie_BB.BT_MonsterDie_BB",
+    "state": "created"
+  },
+  "reused": false,
+  "warnings": [],
+  "props_applied": [
+    {
+      "node": "Log",
+      "values": {
+        "text": "die-ai-ready",
+        "log_warning": "False"
+      }
+    },
+    {
+      "node": "Die",
+      "values": {}
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterDie.BT_MonsterDie",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Die",
+      "name": "BTTask_Die_0",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

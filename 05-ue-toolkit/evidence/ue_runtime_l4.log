@@ -1,0 +1,1171 @@
+# UE 运行期实测：L4 生命周期（2026-12-09，v1.7.0）
+# 工程：/Users/hanzijian/Documents/ue-cpp（模块 UETasks，UE 5.8.4）
+# 入口：TestMap 里由 place_tree_runner.py 放置的 ARuntimeTestRunnerL4（Mode=Die/Stun/Multi/Reuse）
+# 运行："/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd" $HOME/Documents/ue-cpp/UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout
+# 日志来自 ~/Library/Logs/UETasks/UETasks.log；以下为各用例 [BT]/[TEST] 行原样摘录（未改写）。
+# 机器验收脚本：scripts/verify_l4_evidence.py（结果 evidence/l4_verify_report.json）
+
+====================================================================================================
+# 用例 1/4：Die（死亡：AI0 的树里放 Die；AI1 跑战斗树，验证自身销毁 + 其他 AI 继续跑）
+# 树：/Game/AI/BT_MonsterDie.BT_MonsterDie；第二棵树：/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+# 放置命令（环境变量 + place_tree_runner.py，节选）：
+#   DSH_RUNNER_CLASS=RuntimeTestRunnerL4
+#        DSH_L4_MODE=Die
+#        DSH_TREE=/Game/AI/BT_MonsterDie.BT_MonsterDie
+#        DSH_SECONDARY_TREE=/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+#        DSH_RUN_SECONDS=5
+#        DSH_DESTROY_AT=-1
+# 断言：
+#   - [BT] Die self=... remaining_ai=1（Pawn 销毁前打印，remaining_ai=其他存活 AI 数）
+#   - [TEST] die RESULT ... self_destroyed=1 self_tree_running=0 other_ai_alive=1
+#   - Die 之后仍有 TestAgentPawn_1 的 SelectTarget/MoveToTarget/CastBestSkill 行（其他 AI 的树继续跑）
+====================================================================================================
+[2026.12.09-15.49.44:605][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.49.45:082][  0]LogTemp: [TEST] l4 runner begin mode=DIE tree=/Game/AI/BT_MonsterDie.BT_MonsterDie secondary=/Game/AI/BT_MonsterMulti.BT_MonsterMulti runSeconds=5.0 stunAt=1.50 destroyAt=2.50
+[2026.12.09-15.49.45:083][  0]LogTemp: [TEST] die begin ais=2 runSeconds=5.0 dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-15.49.45:083][  0]LogTemp: [TEST] l4 spawn tag=die-self agent=TestAgentPawn_0 pos=(0,400,0) tree=BT_MonsterDie start_delay=0.00
+[2026.12.09-15.49.45:083][  0]LogTemp: [TEST] l4 tree-start tag=die-self agent=TestAgentPawn_0 tree=BT_MonsterDie t=0.00 run=1
+[2026.12.09-15.49.45:083][  0]LogTemp: [TEST] l4 spawn tag=die-other agent=TestAgentPawn_1 pos=(0,1200,0) tree=BT_MonsterMulti start_delay=0.00
+[2026.12.09-15.49.45:083][  0]LogTemp: [BT] ReturnToSpawn cache spawn=(0,1200,0)
+[2026.12.09-15.49.45:083][  0]LogTemp: [TEST] l4 tree-start tag=die-other agent=TestAgentPawn_1 tree=BT_MonsterMulti t=0.00 run=1
+[2026.12.09-15.49.45:393][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=894
+[2026.12.09-15.49.45:393][  1]LogTemp: [BT] die-ai-ready
+[2026.12.09-15.49.45:395][  2]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.49.45:396][  3]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.49.45:396][  4]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=894 stop=120 speed=300
+[2026.12.09-15.49.45:396][  4]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=894
+[2026.12.09-15.49.45:396][  4]LogTemp: [BT] MoveToTarget direct pos=(0,1200,0) dist=894 step=0.2
+[2026.12.09-15.49.45:428][404]LogTemp: [BT] MoveToTarget direct pos=(27,1146,0) dist=834 step=0.2
+[2026.12.09-15.49.45:431][452]LogTemp: [TEST] die state t=0.25 self_valid=1 self_pos=(0,400,0) other_valid=1 other_pos=(30,1140,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=2
+[2026.12.09-15.49.45:456][804]LogTemp: [BT] MoveToTarget direct pos=(54,1093,0) dist=774 step=0.2
+[2026.12.09-15.49.45:467][952]LogTemp: [TEST] die state t=0.50 self_valid=1 self_pos=(0,400,0) other_valid=1 other_pos=(64,1073,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=2
+[2026.12.09-15.49.45:471][  3]LogTemp: [BT] Die self=TestAgentPawn_0 remaining_ai=1
+[2026.12.09-15.49.45:471][  3]LogTemp: [BT] Die destroyed self_valid=0 remaining_ai=1
+[2026.12.09-15.49.45:488][201]LogTemp: [BT] MoveToTarget direct pos=(81,1039,0) dist=714 step=0.2
+[2026.12.09-15.49.45:506][448]LogTemp: [TEST] die self_destroyed t=0.75 self=die-self remaining_ai=1 other_valid=1 other_pos=(97,1006,0)
+[2026.12.09-15.49.45:506][448]LogTemp: [TEST] die state t=0.75 self_valid=0 self_pos=None other_valid=1 other_pos=(97,1006,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:518][602]LogTemp: [BT] MoveToTarget direct pos=(108,985,0) dist=654 step=0.2
+[2026.12.09-15.49.45:543][948]LogTemp: [TEST] die state t=1.00 self_valid=0 self_pos=None other_valid=1 other_pos=(131,939,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:547][  3]LogTemp: [BT] MoveToTarget direct pos=(134,931,0) dist=594 step=0.2
+[2026.12.09-15.49.45:576][403]LogTemp: [BT] MoveToTarget direct pos=(161,877,0) dist=534 step=0.2
+[2026.12.09-15.49.45:579][448]LogTemp: [TEST] die state t=1.25 self_valid=0 self_pos=None other_valid=1 other_pos=(164,871,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:605][804]LogTemp: [BT] MoveToTarget direct pos=(188,824,0) dist=474 step=0.2
+[2026.12.09-15.49.45:616][948]LogTemp: [TEST] die state t=1.50 self_valid=0 self_pos=None other_valid=1 other_pos=(198,804,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:634][204]LogTemp: [BT] MoveToTarget direct pos=(215,770,0) dist=414 step=0.2
+[2026.12.09-15.49.45:652][448]LogTemp: [TEST] die state t=1.75 self_valid=0 self_pos=None other_valid=1 other_pos=(231,737,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:663][605]LogTemp: [BT] MoveToTarget direct pos=(242,716,0) dist=354 step=0.2
+[2026.12.09-15.49.45:688][948]LogTemp: [TEST] die state t=2.00 self_valid=0 self_pos=None other_valid=1 other_pos=(265,670,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:692][  6]LogTemp: [BT] MoveToTarget direct pos=(269,662,0) dist=294 step=0.2
+[2026.12.09-15.49.45:721][406]LogTemp: [BT] MoveToTarget direct pos=(296,609,0) dist=234 step=0.2
+[2026.12.09-15.49.45:724][448]LogTemp: [TEST] die state t=2.25 self_valid=0 self_pos=None other_valid=1 other_pos=(298,603,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:750][806]LogTemp: [BT] MoveToTarget direct pos=(322,555,0) dist=174 step=0.2
+[2026.12.09-15.49.45:761][948]LogTemp: [TEST] die state t=2.50 self_valid=0 self_pos=None other_valid=1 other_pos=(332,536,0) other_target=TargetDummy_0 other_casts=0 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:776][164]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(346,507,0)
+[2026.12.09-15.49.45:776][165]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.49.45:776][166]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.49.45:796][448]LogTemp: [TEST] die state t=2.75 self_valid=0 self_pos=None other_valid=1 other_pos=(346,507,0) other_target=TargetDummy_0 other_casts=1 other_hits=0 remaining_ai=1
+[2026.12.09-15.49.45:811][645]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.49.45:811][645]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.49.45:811][645]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.49.45:811][645]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.49.45:832][948]LogTemp: [TEST] die state t=3.00 self_valid=0 self_pos=None other_valid=1 other_pos=(346,507,0) other_target=TargetDummy_0 other_casts=1 other_hits=1 remaining_ai=1
+[2026.12.09-15.49.45:833][966]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.49.45:862][370]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.49.45:862][371]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.49.45:862][372]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.49.45:862][373]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.49.45:862][373]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.49.45:862][374]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.49.45:862][374]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.49.45:862][374]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.49.45:868][448]LogTemp: [TEST] die state t=3.25 self_valid=0 self_pos=None other_valid=1 other_pos=(346,507,0) other_target=TargetDummy_0 other_casts=2 other_hits=1 remaining_ai=1
+[2026.12.09-15.49.45:897][854]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.49.45:897][854]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.49.45:897][854]LogTemp: [TEST] dummy hit dmg=10.0 hp=80.0 hits=2
+[2026.12.09-15.49.45:897][854]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.49.45:904][948]LogTemp: [TEST] die state t=3.50 self_valid=0 self_pos=None other_valid=1 other_pos=(346,507,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.45:920][174]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.49.45:939][448]LogTemp: [TEST] die state t=3.75 self_valid=0 self_pos=None other_valid=1 other_pos=(346,507,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.45:949][578]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.49.45:949][579]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.49.45:949][580]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.49.45:949][581]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.49.45:949][581]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.49.45:949][582]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.49.45:949][582]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.49.45:949][582]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.49.45:949][583]LogTemp: [BT] ReturnToSpawn begin spawn=(0,1200,0) pos=(346,507,0) dist=774 speed=300
+[2026.12.09-15.49.45:949][583]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=774
+[2026.12.09-15.49.45:949][583]LogTemp: [BT] ReturnToSpawn direct pos=(346,507,0) dist=774 step=0.2
+[2026.12.09-15.49.45:975][948]LogTemp: [TEST] die state t=4.00 self_valid=0 self_pos=None other_valid=1 other_pos=(322,556,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.45:978][983]LogTemp: [BT] ReturnToSpawn direct pos=(319,561,0) dist=714 step=0.2
+[2026.12.09-15.49.46:007][384]LogTemp: [BT] ReturnToSpawn direct pos=(293,615,0) dist=654 step=0.2
+[2026.12.09-15.49.46:012][448]LogTemp: [TEST] die state t=4.25 self_valid=0 self_pos=None other_valid=1 other_pos=(288,624,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.46:036][785]LogTemp: [BT] ReturnToSpawn direct pos=(266,669,0) dist=594 step=0.2
+[2026.12.09-15.49.46:048][948]LogTemp: [TEST] die state t=4.50 self_valid=0 self_pos=None other_valid=1 other_pos=(255,691,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.46:065][186]LogTemp: [BT] ReturnToSpawn direct pos=(239,723,0) dist=534 step=0.2
+[2026.12.09-15.49.46:084][448]LogTemp: [TEST] die state t=4.75 self_valid=0 self_pos=None other_valid=1 other_pos=(221,758,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.46:094][587]LogTemp: [BT] ReturnToSpawn direct pos=(212,776,0) dist=474 step=0.2
+[2026.12.09-15.49.46:120][948]LogTemp: [TEST] die state t=5.00 self_valid=0 self_pos=None other_valid=1 other_pos=(188,825,0) other_target=TargetDummy_0 other_casts=2 other_hits=2 remaining_ai=1
+[2026.12.09-15.49.46:120][948]LogTemp: [TEST] die RESULT t=5.00 self_destroyed=1 self_tree_running=0 other_ai_alive=1 other_moved_after_die=1 other_casts_after_die=2 other_hits_after_die=2 other_pos=(188,825,0) remaining_ai=1 die_detected_t=0.75
+# （Die 用例共 88 行 [BT]/[TEST]）
+
+====================================================================================================
+# 用例 2/4：Stun（打断：施放中途（t=1.5s）置 bStunned=true，ReactiveSelector 抢占 → CastSkill Aborted → EnterStun）
+# 树：/Game/AI/BT_MonsterStun.BT_MonsterStun
+# 放置命令（环境变量 + place_tree_runner.py，节选）：
+#   DSH_RUNNER_CLASS=RuntimeTestRunnerL4
+#        DSH_L4_MODE=Stun
+#        DSH_TREE=/Game/AI/BT_MonsterStun.BT_MonsterStun
+#        DSH_RUN_SECONDS=7
+#        DSH_STUN_AT=1.5
+#        DSH_DESTROY_AT=-1
+# 断言：
+#   - [BT] skill interrupted id=melee_01 cast=1 result=2（2=EBTNodeResult::Aborted）
+#   - [BT] EnterStun self=... seconds=0.40 interrupt_cast=1 skill=melee_01
+#   - cast=1 没有 animEnd defer/switch（收招逻辑不执行）；cast=2 才有 defer→switch
+#   - 打断后冷却从打断时刻起算：紧跟 skill cooldown ... reject（remaining≈2.6s 递减），[TEST] stun RESULT ... post_interrupt_rejects>0
+#   - EnterStun 结束后 stun-branch-exit + Guard condition lost → 回到战斗分支
+====================================================================================================
+[2026.12.09-15.52.46:269][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.52.46:726][  0]LogTemp: [TEST] l4 runner begin mode=STUN tree=/Game/AI/BT_MonsterStun.BT_MonsterStun secondary= runSeconds=7.0 stunAt=1.50 destroyAt=2.50
+[2026.12.09-15.52.46:726][  0]LogTemp: [TEST] stun begin ais=1 runSeconds=7.0 stunAt=1.50 dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-15.52.46:726][  0]LogTemp: [TEST] l4 spawn tag=stun-ai agent=TestAgentPawn_0 pos=(0,400,0) tree=BT_MonsterStun start_delay=0.00
+[2026.12.09-15.52.46:726][  0]LogTemp: [TEST] l4 tree-start tag=stun-ai agent=TestAgentPawn_0 tree=BT_MonsterStun t=0.00 run=1
+[2026.12.09-15.52.47:030][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=400
+[2026.12.09-15.52.47:030][  2]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:031][  3]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:031][  4]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=400 stop=120 speed=300
+[2026.12.09-15.52.47:031][  4]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=400
+[2026.12.09-15.52.47:031][  4]LogTemp: [BT] MoveToTarget direct pos=(0,400,0) dist=400 step=0.2
+[2026.12.09-15.52.47:061][404]LogTemp: [BT] MoveToTarget direct pos=(60,400,0) dist=340 step=0.2
+[2026.12.09-15.52.47:065][459]LogTemp: [TEST] stun state t=0.25 pos=(68,400,0) target=TargetDummy_0 bStunned=0 interrupts=0 casts=0 hits=0 rejects=0
+[2026.12.09-15.52.47:091][804]LogTemp: [BT] MoveToTarget direct pos=(120,400,0) dist=280 step=0.2
+[2026.12.09-15.52.47:103][959]LogTemp: [TEST] stun state t=0.50 pos=(143,400,0) target=TargetDummy_0 bStunned=0 interrupts=0 casts=0 hits=0 rejects=0
+[2026.12.09-15.52.47:122][204]LogTemp: [BT] MoveToTarget direct pos=(180,400,0) dist=220 step=0.2
+[2026.12.09-15.52.47:140][459]LogTemp: [TEST] stun state t=0.75 pos=(218,400,0) target=TargetDummy_0 bStunned=0 interrupts=0 casts=0 hits=0 rejects=0
+[2026.12.09-15.52.47:151][604]LogTemp: [BT] MoveToTarget direct pos=(240,400,0) dist=160 step=0.2
+[2026.12.09-15.52.47:170][871]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.52.47:170][872]LogTemp: [BT] skill start id=melee_01 cast=1 duration=1.70s cooldown=3.00s hitRadius=200 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.52.47:177][959]LogTemp: [TEST] stun state t=1.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=0 casts=1 hits=0 rejects=0
+[2026.12.09-15.52.47:213][459]LogTemp: [TEST] stun state t=1.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=0 casts=1 hits=0 rejects=0
+[2026.12.09-15.52.47:250][959]LogTemp: [TEST] stun trigger t=1.50 key=bStunned value=1 casts_before=1 rejects_before=0
+[2026.12.09-15.52.47:250][959]LogTemp: [TEST] stun state t=1.50 pos=(280,400,0) target=TargetDummy_0 bStunned=1 interrupts=0 casts=1 hits=0 rejects=0
+[2026.12.09-15.52.47:250][960]LogTemp: [BT] ReactiveSelector preempt activeChild=1 preemptChild=0 depth=0 result=abort-old-branch
+[2026.12.09-15.52.47:250][960]LogTemp: [BT] skill interrupted id=melee_01 cast=1 result=2, cooldown starts now (lastEnd=1.50)
+[2026.12.09-15.52.47:250][960]LogTemp: [BT] EnterStun self=TestAgentPawn_0 seconds=0.40 interrupt_cast=1 skill=melee_01
+[2026.12.09-15.52.47:285][459]LogTemp: [TEST] stun state t=1.75 pos=(280,400,0) target=TargetDummy_0 bStunned=1 interrupts=1 casts=1 hits=0 rejects=0
+[2026.12.09-15.52.47:307][760]LogTemp: [BT] EnterStun end self=TestAgentPawn_0 elapsed=0.40s
+[2026.12.09-15.52.47:307][761]LogTemp: [BT] stun-branch-exit
+[2026.12.09-15.52.47:307][762]LogTemp: [BT] SetBlackboard key=bStunned type=Bool value=false
+[2026.12.09-15.52.47:307][763]LogTemp: [BT] Guard condition lost key=bStunned(Bool) -> abort branch (branch result=failed, reset)
+[2026.12.09-15.52.47:307][763]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:307][764]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:307][765]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:307][766]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:307][766]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:307][767]LogTemp: [BT] skill cooldown id=melee_01 remaining=2.60s cooldown=3.00s reject
+[2026.12.09-15.52.47:321][959]LogTemp: [TEST] stun state t=2.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=1
+[2026.12.09-15.52.47:357][459]LogTemp: [TEST] stun state t=2.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=1
+[2026.12.09-15.52.47:365][573]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:365][574]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:366][575]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:366][576]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:366][576]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:366][577]LogTemp: [BT] skill cooldown id=melee_01 remaining=2.19s cooldown=3.00s reject
+[2026.12.09-15.52.47:394][959]LogTemp: [TEST] stun state t=2.50 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=2
+[2026.12.09-15.52.47:424][383]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:424][384]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:424][385]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:424][386]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:424][386]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:425][387]LogTemp: [BT] skill cooldown id=melee_01 remaining=1.79s cooldown=3.00s reject
+[2026.12.09-15.52.47:430][459]LogTemp: [TEST] stun state t=2.75 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=3
+[2026.12.09-15.52.47:466][959]LogTemp: [TEST] stun state t=3.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=3
+[2026.12.09-15.52.47:483][193]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:483][194]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:483][195]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:483][196]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:483][196]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:483][197]LogTemp: [BT] skill cooldown id=melee_01 remaining=1.38s cooldown=3.00s reject
+[2026.12.09-15.52.47:502][459]LogTemp: [TEST] stun state t=3.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=4
+[2026.12.09-15.52.47:538][959]LogTemp: [TEST] stun state t=3.50 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=4
+[2026.12.09-15.52.47:541][  3]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:541][  4]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:541][  5]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:541][  6]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:541][  6]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:541][  7]LogTemp: [BT] skill cooldown id=melee_01 remaining=0.98s cooldown=3.00s reject
+[2026.12.09-15.52.47:574][459]LogTemp: [TEST] stun state t=3.75 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=5
+[2026.12.09-15.52.47:600][813]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:600][814]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:600][815]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:600][816]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:600][816]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:600][817]LogTemp: [BT] skill cooldown id=melee_01 remaining=0.57s cooldown=3.00s reject
+[2026.12.09-15.52.47:610][959]LogTemp: [TEST] stun state t=4.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=6
+[2026.12.09-15.52.47:647][459]LogTemp: [TEST] stun state t=4.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=6
+[2026.12.09-15.52.47:659][623]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:659][624]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:659][625]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:659][626]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:659][626]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:659][627]LogTemp: [BT] skill cooldown id=melee_01 remaining=0.17s cooldown=3.00s reject
+[2026.12.09-15.52.47:684][959]LogTemp: [TEST] stun state t=4.50 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=1 hits=0 rejects=7
+[2026.12.09-15.52.47:718][433]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:718][434]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:718][435]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:718][436]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:718][436]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:718][437]LogTemp: [BT] skill start id=melee_01 cast=2 duration=1.70s cooldown=3.00s hitRadius=200 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
+[2026.12.09-15.52.47:719][459]LogTemp: [TEST] stun state t=4.75 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=0 rejects=7
+[2026.12.09-15.52.47:755][959]LogTemp: [TEST] stun state t=5.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=0 rejects=7
+[2026.12.09-15.52.47:792][459]LogTemp: [TEST] stun state t=5.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=0 rejects=7
+[2026.12.09-15.52.47:828][959]LogTemp: [TEST] stun state t=5.50 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=0 rejects=7
+[2026.12.09-15.52.47:864][459]LogTemp: [TEST] stun state t=5.75 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=0 rejects=7
+[2026.12.09-15.52.47:866][478]LogTemp: [BT] skill phase id=melee_01 name=hit elapsed=1.02s (60%)
+[2026.12.09-15.52.47:866][478]LogTemp: [BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.52.47:866][478]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.52.47:866][478]LogTemp: [BT] skill hits id=melee_01 hits=1 dmg=10 radius=200
+[2026.12.09-15.52.47:891][837]LogTemp: [BT] animEnd defer skill=melee_01 cast=2 clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[2026.12.09-15.52.47:900][959]LogTemp: [TEST] stun state t=6.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=1 rejects=7
+[2026.12.09-15.52.47:936][459]LogTemp: [TEST] stun state t=6.25 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=1 rejects=7
+[2026.12.09-15.52.47:964][837]LogTemp: [BT] animEnd switch skill=melee_01 cast=2 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
+[2026.12.09-15.52.47:964][837]LogTemp: [BT] skill end id=melee_01 cast=2 elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[2026.12.09-15.52.47:973][959]LogTemp: [TEST] stun state t=6.50 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=1 rejects=7
+[2026.12.09-15.52.47:993][241]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:993][242]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.52.47:993][243]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.52.47:993][244]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.52.47:993][244]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.52.47:993][245]LogTemp: [BT] skill cooldown id=melee_01 remaining=2.80s cooldown=3.00s reject
+[2026.12.09-15.52.48:009][459]LogTemp: [TEST] stun state t=6.75 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=1 rejects=8
+[2026.12.09-15.52.48:045][959]LogTemp: [TEST] stun state t=7.00 pos=(280,400,0) target=TargetDummy_0 bStunned=0 interrupts=1 casts=2 hits=1 rejects=8
+[2026.12.09-15.52.48:045][959]LogTemp: [TEST] stun RESULT t=7.00 triggered=1 interrupts=1 casts=2 hits=1 rejects=8 post_interrupt_rejects=8 stun_at=1.50 stun_triggered_t=1.50 pos=(280,400,0)
+# （Stun 用例共 115 行 [BT]/[TEST]）
+
+====================================================================================================
+# 用例 3/4：Multi（多 AI：4 个 AI + 1 个 Dummy 跑 10 秒（4 个 AI 的行为树错开 0.8s 启动））
+# 树：/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+# 放置命令（环境变量 + place_tree_runner.py，节选）：
+#   DSH_RUNNER_CLASS=RuntimeTestRunnerL4
+#        DSH_L4_MODE=Multi
+#        DSH_TREE=/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+#        DSH_RUN_SECONDS=10
+#        DSH_DESTROY_AT=-1
+# 断言：
+#   - [TEST] multi ai=4 casts=.. hits=.. minDist=..（4 个 AI 都 alive=1、target=TargetDummy_0、casts≥1）
+#   - 4 个 AI 各自 start skill_a/skill_b；A 的 skill_a 冷却（skip ai=A remaining≈5.8s）时 B 仍能 start skill_a
+#   - 两两距离 < 50 的记录：overlap_pairs=0（无）
+#   - hits 账目：每 AI hits 之和 = dummy 实际受击次数（hits_consistent=1）
+====================================================================================================
+[2026.12.09-15.50.18:618][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 runner begin mode=MULTI tree=/Game/AI/BT_MonsterMulti.BT_MonsterMulti secondary= runSeconds=10.0 stunAt=1.50 destroyAt=2.50
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] multi begin ais=4 runSeconds=10.0 stagger=0.80 dummy=TargetDummy_0 pos=(2000,2000,0)
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 spawn tag=multi-ai0 agent=TestAgentPawn_0 pos=(2600,2000,0) tree=BT_MonsterMulti start_delay=0.00
+[2026.12.09-15.50.19:082][  0]LogTemp: [BT] ReturnToSpawn cache spawn=(2600,2000,0)
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 tree-start tag=multi-ai0 agent=TestAgentPawn_0 tree=BT_MonsterMulti t=0.00 run=1
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 spawn tag=multi-ai1 agent=TestAgentPawn_1 pos=(1400,2000,0) tree=BT_MonsterMulti start_delay=0.80
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 spawn tag=multi-ai2 agent=TestAgentPawn_2 pos=(2000,2600,0) tree=BT_MonsterMulti start_delay=1.60
+[2026.12.09-15.50.19:082][  0]LogTemp: [TEST] l4 spawn tag=multi-ai3 agent=TestAgentPawn_3 pos=(2000,1400,0) tree=BT_MonsterMulti start_delay=2.40
+[2026.12.09-15.50.19:391][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:392][  2]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:392][  3]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:392][  4]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=600 stop=120 speed=300
+[2026.12.09-15.50.19:392][  4]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:392][  4]LogTemp: [BT] MoveToTarget direct pos=(2600,2000,0) dist=600 step=0.2
+[2026.12.09-15.50.19:423][404]LogTemp: [BT] MoveToTarget direct pos=(2540,2000,0) dist=540 step=0.2
+[2026.12.09-15.50.19:427][451]LogTemp: [TEST] multi state t=0.25 all_valid=1 minDist=802.4 pair=ai0-ai2 ai0=ai0=(2533,2000,0) ai1=ai1=(1400,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=no-bb t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:454][804]LogTemp: [BT] MoveToTarget direct pos=(2480,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.19:465][951]LogTemp: [TEST] multi state t=0.50 all_valid=1 minDist=754.7 pair=ai0-ai2 ai0=ai0=(2458,2000,0) ai1=ai1=(1400,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=no-bb t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:484][205]LogTemp: [BT] MoveToTarget direct pos=(2420,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.19:502][451]LogTemp: [TEST] multi state t=0.75 all_valid=1 minDist=711.7 pair=ai0-ai2 ai0=ai0=(2383,2000,0) ai1=ai1=(1400,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=no-bb t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:510][551]LogTemp: [BT] ReturnToSpawn cache spawn=(1400,2000,0)
+[2026.12.09-15.50.19:510][551]LogTemp: [TEST] l4 tree-start tag=multi-ai1 agent=TestAgentPawn_1 tree=BT_MonsterMulti t=0.80 run=1
+[2026.12.09-15.50.19:510][551]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:510][552]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:511][553]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:511][554]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=600 stop=120 speed=300
+[2026.12.09-15.50.19:511][554]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:511][554]LogTemp: [BT] MoveToTarget direct pos=(1400,2000,0) dist=600 step=0.2
+[2026.12.09-15.50.19:514][606]LogTemp: [BT] MoveToTarget direct pos=(2360,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.19:536][951]LogTemp: [TEST] multi state t=1.00 all_valid=1 minDist=674.3 pair=ai0-ai2 ai0=ai0=(2308,2000,0) ai1=ai1=(1460,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:537][955]LogTemp: [BT] MoveToTarget direct pos=(1460,2000,0) dist=540 step=0.2
+[2026.12.09-15.50.19:541][  7]LogTemp: [BT] MoveToTarget direct pos=(2299,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.19:563][356]LogTemp: [BT] MoveToTarget direct pos=(1520,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.19:566][407]LogTemp: [BT] MoveToTarget direct pos=(2239,2000,0) dist=240 step=0.2
+[2026.12.09-15.50.19:569][451]LogTemp: [TEST] multi state t=1.25 all_valid=1 minDist=643.6 pair=ai0-ai2 ai0=ai0=(2233,2000,0) ai1=ai1=(1535,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:590][757]LogTemp: [BT] MoveToTarget direct pos=(1581,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.19:593][807]LogTemp: [BT] MoveToTarget direct pos=(2179,2000,0) dist=180 step=0.2
+[2026.12.09-15.50.19:603][951]LogTemp: [TEST] multi state t=1.50 all_valid=1 minDist=548.1 pair=ai0-ai1 ai0=ai0=(2158,2000,0) ai1=ai1=(1610,2000,0) ai2=ai2=(2000,2600,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=no-bb t3=no-bb casts=0 0 0 0
+[2026.12.09-15.50.19:616][151]LogTemp: [BT] ReturnToSpawn cache spawn=(2000,2600,0)
+[2026.12.09-15.50.19:616][151]LogTemp: [TEST] l4 tree-start tag=multi-ai2 agent=TestAgentPawn_2 tree=BT_MonsterMulti t=1.60 run=1
+[2026.12.09-15.50.19:616][151]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:616][152]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:616][153]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:616][154]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=600 stop=120 speed=300
+[2026.12.09-15.50.19:616][154]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:616][154]LogTemp: [BT] MoveToTarget direct pos=(2000,2600,0) dist=600 step=0.2
+[2026.12.09-15.50.19:616][158]LogTemp: [BT] MoveToTarget direct pos=(1641,2000,0) dist=359 step=0.2
+[2026.12.09-15.50.19:619][204]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2120,2000,0)
+[2026.12.09-15.50.19:619][205]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:619][205]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.19:636][451]LogTemp: [TEST] multi state t=1.75 all_valid=1 minDist=435.3 pair=ai0-ai1 ai0=ai0=(2120,2000,0) ai1=ai1=(1685,2000,0) ai2=ai2=(2000,2555,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=no-bb casts=1 0 0 0
+[2026.12.09-15.50.19:643][554]LogTemp: [BT] MoveToTarget direct pos=(2000,2540,0) dist=540 step=0.2
+[2026.12.09-15.50.19:644][559]LogTemp: [BT] MoveToTarget direct pos=(1701,2000,0) dist=299 step=0.2
+[2026.12.09-15.50.19:652][685]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.19:652][685]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:652][685]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.50.19:652][685]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:670][951]LogTemp: [TEST] multi state t=2.00 all_valid=1 minDist=360.3 pair=ai0-ai1 ai0=ai0=(2120,2000,0) ai1=ai1=(1760,2000,0) ai2=ai2=(2000,2480,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=no-bb casts=1 0 0 0
+[2026.12.09-15.50.19:670][955]LogTemp: [BT] MoveToTarget direct pos=(2000,2480,0) dist=480 step=0.2
+[2026.12.09-15.50.19:670][960]LogTemp: [BT] MoveToTarget direct pos=(1761,2000,0) dist=239 step=0.2
+[2026.12.09-15.50.19:674][  6]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:697][356]LogTemp: [BT] MoveToTarget direct pos=(2000,2420,0) dist=420 step=0.2
+[2026.12.09-15.50.19:697][360]LogTemp: [BT] MoveToTarget direct pos=(1821,2000,0) dist=179 step=0.2
+[2026.12.09-15.50.19:700][410]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:700][411]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:700][412]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:701][413]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:701][413]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:701][414]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.19:701][414]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:701][414]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.19:703][451]LogTemp: [TEST] multi state t=2.25 all_valid=1 minDist=285.3 pair=ai0-ai1 ai0=ai0=(2120,2000,0) ai1=ai1=(1835,2000,0) ai2=ai2=(2000,2405,0) ai3=ai3=(2000,1400,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=no-bb casts=2 0 0 0
+[2026.12.09-15.50.19:724][751]LogTemp: [BT] ReturnToSpawn cache spawn=(2000,1400,0)
+[2026.12.09-15.50.19:724][751]LogTemp: [TEST] l4 tree-start tag=multi-ai3 agent=TestAgentPawn_3 tree=BT_MonsterMulti t=2.40 run=1
+[2026.12.09-15.50.19:724][751]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:724][752]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:724][753]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:724][754]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=600 stop=120 speed=300
+[2026.12.09-15.50.19:724][754]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=600
+[2026.12.09-15.50.19:724][754]LogTemp: [BT] MoveToTarget direct pos=(2000,1400,0) dist=600 step=0.2
+[2026.12.09-15.50.19:724][754]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(1880,2000,0)
+[2026.12.09-15.50.19:724][755]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:724][755]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.19:724][757]LogTemp: [BT] MoveToTarget direct pos=(2000,2359,0) dist=360 step=0.2
+[2026.12.09-15.50.19:733][894]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.19:733][894]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:733][894]LogTemp: [TEST] dummy hit dmg=10.0 hp=80.0 hits=2
+[2026.12.09-15.50.19:733][894]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:736][951]LogTemp: [TEST] multi state t=2.50 all_valid=1 minDist=240.0 pair=ai0-ai1 ai0=ai0=(2120,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2330,0) ai3=ai3=(2000,1430,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 1 0 0
+[2026.12.09-15.50.19:750][155]LogTemp: [BT] MoveToTarget direct pos=(2000,1460,0) dist=540 step=0.2
+[2026.12.09-15.50.19:750][158]LogTemp: [BT] MoveToTarget direct pos=(2000,2299,0) dist=299 step=0.2
+[2026.12.09-15.50.19:753][214]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:754][235]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.19:754][235]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:754][235]LogTemp: [TEST] dummy hit dmg=10.0 hp=70.0 hits=3
+[2026.12.09-15.50.19:754][235]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:769][451]LogTemp: [TEST] multi state t=2.75 all_valid=1 minDist=240.0 pair=ai0-ai1 ai0=ai0=(2120,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2255,0) ai3=ai3=(2000,1505,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 1 0 0
+[2026.12.09-15.50.19:776][554]LogTemp: [BT] MoveToTarget direct pos=(2000,1520,0) dist=480 step=0.2
+[2026.12.09-15.50.19:776][555]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:776][559]LogTemp: [BT] MoveToTarget direct pos=(2000,2239,0) dist=239 step=0.2
+[2026.12.09-15.50.19:780][618]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:780][619]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:780][620]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:780][621]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:780][621]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:780][622]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.19:780][622]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.19:780][622]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_0 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.19:781][623]LogTemp: [BT] ReturnToSpawn begin spawn=(2600,2000,0) pos=(2120,2000,0) dist=480 speed=300
+[2026.12.09-15.50.19:781][623]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.19:781][623]LogTemp: [BT] ReturnToSpawn direct pos=(2120,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.19:801][951]LogTemp: [TEST] multi state t=3.00 all_valid=1 minDist=216.6 pair=ai1-ai2 ai0=ai0=(2169,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2180,0) ai3=ai3=(2000,1580,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 1 0 0
+[2026.12.09-15.50.19:801][954]LogTemp: [BT] MoveToTarget direct pos=(2000,1580,0) dist=420 step=0.2
+[2026.12.09-15.50.19:802][959]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:802][959]LogTemp: [BT] MoveToTarget direct pos=(2000,2179,0) dist=179 step=0.2
+[2026.12.09-15.50.19:802][960]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:802][961]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:802][962]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:802][962]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:802][963]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.19:802][963]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:802][963]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.19:806][ 23]LogTemp: [BT] ReturnToSpawn direct pos=(2180,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.19:828][354]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2000,2120,0)
+[2026.12.09-15.50.19:828][355]LogTemp: [BT] MoveToTarget direct pos=(2000,1640,0) dist=360 step=0.2
+[2026.12.09-15.50.19:828][355]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_2 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:828][355]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_2 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.19:832][423]LogTemp: [BT] ReturnToSpawn direct pos=(2240,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.19:833][443]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.19:833][443]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:833][443]LogTemp: [TEST] dummy hit dmg=10.0 hp=60.0 hits=4
+[2026.12.09-15.50.19:833][443]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:834][451]LogTemp: [TEST] multi state t=3.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2244,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1655,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 1 0
+[2026.12.09-15.50.19:853][756]LogTemp: [BT] MoveToTarget direct pos=(2000,1700,0) dist=300 step=0.2
+[2026.12.09-15.50.19:854][763]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:858][823]LogTemp: [BT] ReturnToSpawn direct pos=(2300,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.19:859][835]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_2 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.19:859][835]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_2 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:859][835]LogTemp: [TEST] dummy hit dmg=10.0 hp=50.0 hits=5
+[2026.12.09-15.50.19:859][835]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_2 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:866][951]LogTemp: [TEST] multi state t=3.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2319,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1730,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 1 0
+[2026.12.09-15.50.19:879][156]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_2 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:879][157]LogTemp: [BT] MoveToTarget direct pos=(2000,1761,0) dist=240 step=0.2
+[2026.12.09-15.50.19:880][167]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:880][168]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:880][169]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:880][170]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:880][170]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:880][171]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.19:880][171]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.19:880][171]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.19:880][172]LogTemp: [BT] ReturnToSpawn begin spawn=(1400,2000,0) pos=(1880,2000,0) dist=480 speed=300
+[2026.12.09-15.50.19:880][172]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.19:880][172]LogTemp: [BT] ReturnToSpawn direct pos=(1880,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.19:884][223]LogTemp: [BT] ReturnToSpawn direct pos=(2360,2000,0) dist=240 step=0.2
+[2026.12.09-15.50.19:898][451]LogTemp: [TEST] multi state t=3.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2394,2000,0) ai1=ai1=(1838,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1805,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 1 0
+[2026.12.09-15.50.19:905][558]LogTemp: [BT] MoveToTarget direct pos=(2000,1821,0) dist=179 step=0.2
+[2026.12.09-15.50.19:905][560]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:905][561]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:905][562]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:905][563]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:905][563]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:905][564]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_2 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.19:905][564]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_2 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:905][564]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_2 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.19:906][572]LogTemp: [BT] ReturnToSpawn direct pos=(1820,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.19:910][624]LogTemp: [BT] ReturnToSpawn direct pos=(2420,2000,0) dist=180 step=0.2
+[2026.12.09-15.50.19:931][951]LogTemp: [TEST] multi state t=4.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2469,2000,0) ai1=ai1=(1763,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1880,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 0
+[2026.12.09-15.50.19:931][954]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2000,1880,0)
+[2026.12.09-15.50.19:931][955]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_3 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:931][955]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_3 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.19:932][973]LogTemp: [BT] ReturnToSpawn direct pos=(1760,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.19:935][ 25]LogTemp: [BT] ReturnToSpawn direct pos=(2480,2000,0) dist=120 step=0.2
+[2026.12.09-15.50.19:937][ 44]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_2 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.19:937][ 44]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_2 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:937][ 44]LogTemp: [TEST] dummy hit dmg=10.0 hp=40.0 hits=6
+[2026.12.09-15.50.19:937][ 44]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_2 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:952][290]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2520,2000,0)
+[2026.12.09-15.50.19:953][292]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.19:953][293]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:953][294]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:953][295]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.19:953][295]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.19:953][295]LogTemp: [BT] MoveToTarget direct pos=(2520,2000,0) dist=520 step=0.2
+[2026.12.09-15.50.19:958][364]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_2 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.19:958][374]LogTemp: [BT] ReturnToSpawn direct pos=(1700,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.19:962][435]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_3 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.19:962][435]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_3 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.19:962][435]LogTemp: [TEST] dummy hit dmg=10.0 hp=30.0 hits=7
+[2026.12.09-15.50.19:962][435]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_3 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.19:963][451]LogTemp: [TEST] multi state t=4.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2496,2000,0) ai1=ai1=(1688,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1880,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 1
+[2026.12.09-15.50.19:980][695]LogTemp: [BT] MoveToTarget direct pos=(2460,2000,0) dist=460 step=0.2
+[2026.12.09-15.50.19:984][755]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_3 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.19:985][768]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:985][769]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.19:985][771]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.19:985][771]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.19:985][771]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.19:985][772]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_2 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.19:985][772]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_2 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.19:985][772]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_2 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.19:985][773]LogTemp: [BT] ReturnToSpawn begin spawn=(2000,2600,0) pos=(2000,2120,0) dist=480 speed=300
+[2026.12.09-15.50.19:985][773]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.19:985][773]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2120,0) dist=480 step=0.2
+[2026.12.09-15.50.19:985][775]LogTemp: [BT] ReturnToSpawn direct pos=(1639,2000,0) dist=240 step=0.2
+[2026.12.09-15.50.19:997][951]LogTemp: [TEST] multi state t=4.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2421,2000,0) ai1=ai1=(1613,2000,0) ai2=ai2=(2000,2147,0) ai3=ai3=(2000,1880,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 1
+[2026.12.09-15.50.20:006][ 96]LogTemp: [BT] MoveToTarget direct pos=(2400,2000,0) dist=400 step=0.2
+[2026.12.09-15.50.20:010][159]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:010][160]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:010][161]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:010][162]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.20:010][162]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:010][163]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_3 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.20:010][163]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_3 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:010][163]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_3 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.20:011][174]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2180,0) dist=420 step=0.2
+[2026.12.09-15.50.20:011][176]LogTemp: [BT] ReturnToSpawn direct pos=(1579,2000,0) dist=179 step=0.2
+[2026.12.09-15.50.20:028][451]LogTemp: [TEST] multi state t=4.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2346,2000,0) ai1=ai1=(1538,2000,0) ai2=ai2=(2000,2222,0) ai3=ai3=(2000,1880,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:031][497]LogTemp: [BT] MoveToTarget direct pos=(2340,2000,0) dist=340 step=0.2
+[2026.12.09-15.50.20:036][575]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2240,0) dist=360 step=0.2
+[2026.12.09-15.50.20:036][577]LogTemp: [BT] ReturnToSpawn direct pos=(1519,2000,0) dist=119 step=0.2
+[2026.12.09-15.50.20:042][643]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_3 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.20:042][643]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_3 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:042][643]LogTemp: [TEST] dummy hit dmg=10.0 hp=20.0 hits=8
+[2026.12.09-15.50.20:042][643]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_3 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:054][839]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(1480,2000,0)
+[2026.12.09-15.50.20:054][841]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:054][842]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:054][843]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:054][844]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:054][844]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:054][844]LogTemp: [BT] MoveToTarget direct pos=(1480,2000,0) dist=520 step=0.2
+[2026.12.09-15.50.20:058][898]LogTemp: [BT] MoveToTarget direct pos=(2279,2000,0) dist=280 step=0.2
+[2026.12.09-15.50.20:061][951]LogTemp: [TEST] multi state t=5.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2271,2000,0) ai1=ai1=(1496,2000,0) ai2=ai2=(2000,2297,0) ai3=ai3=(2000,1880,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:062][963]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_3 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:063][976]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2301,0) dist=300 step=0.2
+[2026.12.09-15.50.20:080][245]LogTemp: [BT] MoveToTarget direct pos=(1540,2000,0) dist=460 step=0.2
+[2026.12.09-15.50.20:084][299]LogTemp: [BT] MoveToTarget direct pos=(2219,2000,0) dist=219 step=0.2
+[2026.12.09-15.50.20:088][367]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:088][368]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:088][369]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:088][370]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.20:088][370]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:088][371]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_3 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.20:088][371]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_3 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.20:088][371]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_3 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:088][372]LogTemp: [BT] ReturnToSpawn begin spawn=(2000,1400,0) pos=(2000,1880,0) dist=480 speed=300
+[2026.12.09-15.50.20:088][372]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:088][372]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1880,0) dist=480 step=0.2
+[2026.12.09-15.50.20:089][377]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2361,0) dist=239 step=0.2
+[2026.12.09-15.50.20:094][451]LogTemp: [TEST] multi state t=5.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2196,2000,0) ai1=ai1=(1571,2000,0) ai2=ai2=(2000,2372,0) ai3=ai3=(2000,1868,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:108][646]LogTemp: [BT] MoveToTarget direct pos=(1600,2000,0) dist=400 step=0.2
+[2026.12.09-15.50.20:111][700]LogTemp: [BT] MoveToTarget direct pos=(2159,2000,0) dist=159 step=0.2
+[2026.12.09-15.50.20:116][773]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1820,0) dist=420 step=0.2
+[2026.12.09-15.50.20:116][778]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2421,0) dist=179 step=0.2
+[2026.12.09-15.50.20:128][951]LogTemp: [TEST] multi state t=5.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2121,2000,0) ai1=ai1=(1646,2000,0) ai2=ai2=(2000,2447,0) ai3=ai3=(2000,1793,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:129][962]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2120,2000,0)
+[2026.12.09-15.50.20:129][963]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=2.52s
+[2026.12.09-15.50.20:129][963]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_b cooling remaining=2.13s
+[2026.12.09-15.50.20:129][963]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_0 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:129][964]LogTemp: [BT] ReturnToSpawn begin spawn=(2600,2000,0) pos=(2120,2000,0) dist=480 speed=300
+[2026.12.09-15.50.20:129][964]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:129][964]LogTemp: [BT] ReturnToSpawn direct pos=(2120,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.20:134][ 47]LogTemp: [BT] MoveToTarget direct pos=(1661,2000,0) dist=340 step=0.2
+[2026.12.09-15.50.20:143][174]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1760,0) dist=360 step=0.2
+[2026.12.09-15.50.20:143][179]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2481,0) dist=119 step=0.2
+[2026.12.09-15.50.20:155][365]LogTemp: [BT] ReturnToSpawn direct pos=(2180,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.20:160][440]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2000,2520,0)
+[2026.12.09-15.50.20:160][442]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:160][443]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:160][444]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:160][445]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:160][445]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:160][445]LogTemp: [BT] MoveToTarget direct pos=(2000,2520,0) dist=520 step=0.2
+[2026.12.09-15.50.20:161][448]LogTemp: [BT] MoveToTarget direct pos=(1721,2000,0) dist=279 step=0.2
+[2026.12.09-15.50.20:161][451]LogTemp: [TEST] multi state t=5.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2193,2000,0) ai1=ai1=(1721,2000,0) ai2=ai2=(2000,2519,0) ai3=ai3=(2000,1718,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:169][575]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1699,0) dist=300 step=0.2
+[2026.12.09-15.50.20:182][766]LogTemp: [BT] ReturnToSpawn direct pos=(2240,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.20:187][847]LogTemp: [BT] MoveToTarget direct pos=(2000,2460,0) dist=460 step=0.2
+[2026.12.09-15.50.20:187][849]LogTemp: [BT] MoveToTarget direct pos=(1781,2000,0) dist=219 step=0.2
+[2026.12.09-15.50.20:194][951]LogTemp: [TEST] multi state t=6.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2268,2000,0) ai1=ai1=(1796,2000,0) ai2=ai2=(2000,2444,0) ai3=ai3=(2000,1643,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:196][976]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1639,0) dist=239 step=0.2
+[2026.12.09-15.50.20:209][167]LogTemp: [BT] ReturnToSpawn direct pos=(2301,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.20:214][247]LogTemp: [BT] MoveToTarget direct pos=(2000,2400,0) dist=400 step=0.2
+[2026.12.09-15.50.20:214][250]LogTemp: [BT] MoveToTarget direct pos=(1841,2000,0) dist=159 step=0.2
+[2026.12.09-15.50.20:222][377]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1579,0) dist=179 step=0.2
+[2026.12.09-15.50.20:228][451]LogTemp: [TEST] multi state t=6.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2343,2000,0) ai1=ai1=(1871,2000,0) ai2=ai2=(2000,2369,0) ai3=ai3=(2000,1568,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:231][511]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(1880,2000,0)
+[2026.12.09-15.50.20:231][512]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=2.52s
+[2026.12.09-15.50.20:231][512]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.13s
+[2026.12.09-15.50.20:231][512]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:232][513]LogTemp: [BT] ReturnToSpawn begin spawn=(1400,2000,0) pos=(1880,2000,0) dist=480 speed=300
+[2026.12.09-15.50.20:232][513]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:232][513]LogTemp: [BT] ReturnToSpawn direct pos=(1880,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.20:235][568]LogTemp: [BT] ReturnToSpawn direct pos=(2361,2000,0) dist=239 step=0.2
+[2026.12.09-15.50.20:241][648]LogTemp: [BT] MoveToTarget direct pos=(2000,2339,0) dist=340 step=0.2
+[2026.12.09-15.50.20:249][778]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1519,0) dist=119 step=0.2
+[2026.12.09-15.50.20:258][913]LogTemp: [BT] ReturnToSpawn direct pos=(1820,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.20:261][951]LogTemp: [TEST] multi state t=6.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2418,2000,0) ai1=ai1=(1814,2000,0) ai2=ai2=(2000,2294,0) ai3=ai3=(2000,1493,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:262][969]LogTemp: [BT] ReturnToSpawn direct pos=(2421,2000,0) dist=179 step=0.2
+[2026.12.09-15.50.20:266][ 39]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2000,1480,0)
+[2026.12.09-15.50.20:266][ 41]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:266][ 42]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:267][ 43]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:267][ 44]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:267][ 44]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:267][ 44]LogTemp: [BT] MoveToTarget direct pos=(2000,1480,0) dist=520 step=0.2
+[2026.12.09-15.50.20:267][ 49]LogTemp: [BT] MoveToTarget direct pos=(2000,2279,0) dist=279 step=0.2
+[2026.12.09-15.50.20:285][314]LogTemp: [BT] ReturnToSpawn direct pos=(1760,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.20:288][370]LogTemp: [BT] ReturnToSpawn direct pos=(2481,2000,0) dist=119 step=0.2
+[2026.12.09-15.50.20:293][445]LogTemp: [BT] MoveToTarget direct pos=(2000,1540,0) dist=460 step=0.2
+[2026.12.09-15.50.20:294][450]LogTemp: [BT] MoveToTarget direct pos=(2000,2219,0) dist=219 step=0.2
+[2026.12.09-15.50.20:294][451]LogTemp: [TEST] multi state t=6.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2493,2000,0) ai1=ai1=(1739,2000,0) ai2=ai2=(2000,2219,0) ai3=ai3=(2000,1541,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:306][631]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2520,2000,0)
+[2026.12.09-15.50.20:306][633]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:306][634]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:306][635]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:306][636]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:306][636]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:306][637]LogTemp: [BT] MoveToTarget direct pos=(2520,2000,0) dist=520 step=0.2
+[2026.12.09-15.50.20:312][715]LogTemp: [BT] ReturnToSpawn direct pos=(1700,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.20:321][846]LogTemp: [BT] MoveToTarget direct pos=(2000,1600,0) dist=400 step=0.2
+[2026.12.09-15.50.20:321][851]LogTemp: [BT] MoveToTarget direct pos=(2000,2159,0) dist=159 step=0.2
+[2026.12.09-15.50.20:328][951]LogTemp: [TEST] multi state t=7.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2473,2000,0) ai1=ai1=(1664,2000,0) ai2=ai2=(2000,2144,0) ai3=ai3=(2000,1616,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:334][ 37]LogTemp: [BT] MoveToTarget direct pos=(2460,2000,0) dist=460 step=0.2
+[2026.12.09-15.50.20:339][112]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2000,2120,0)
+[2026.12.09-15.50.20:339][113]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_2 id=skill_a cooling remaining=2.52s
+[2026.12.09-15.50.20:339][113]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_2 id=skill_b cooling remaining=2.13s
+[2026.12.09-15.50.20:339][113]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_2 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:339][114]LogTemp: [BT] ReturnToSpawn begin spawn=(2000,2600,0) pos=(2000,2120,0) dist=480 speed=300
+[2026.12.09-15.50.20:339][114]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:339][114]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2120,0) dist=480 step=0.2
+[2026.12.09-15.50.20:339][116]LogTemp: [BT] ReturnToSpawn direct pos=(1639,2000,0) dist=240 step=0.2
+[2026.12.09-15.50.20:348][247]LogTemp: [BT] MoveToTarget direct pos=(2000,1661,0) dist=340 step=0.2
+[2026.12.09-15.50.20:362][438]LogTemp: [BT] MoveToTarget direct pos=(2400,2000,0) dist=400 step=0.2
+[2026.12.09-15.50.20:362][451]LogTemp: [TEST] multi state t=7.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2398,2000,0) ai1=ai1=(1589,2000,0) ai2=ai2=(2000,2171,0) ai3=ai3=(2000,1691,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:367][514]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2180,0) dist=420 step=0.2
+[2026.12.09-15.50.20:367][517]LogTemp: [BT] ReturnToSpawn direct pos=(1579,2000,0) dist=179 step=0.2
+[2026.12.09-15.50.20:376][648]LogTemp: [BT] MoveToTarget direct pos=(2000,1721,0) dist=279 step=0.2
+[2026.12.09-15.50.20:388][839]LogTemp: [BT] MoveToTarget direct pos=(2339,2000,0) dist=340 step=0.2
+[2026.12.09-15.50.20:393][915]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2240,0) dist=360 step=0.2
+[2026.12.09-15.50.20:394][918]LogTemp: [BT] ReturnToSpawn direct pos=(1519,2000,0) dist=119 step=0.2
+[2026.12.09-15.50.20:396][951]LogTemp: [TEST] multi state t=7.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2323,2000,0) ai1=ai1=(1514,2000,0) ai2=ai2=(2000,2246,0) ai3=ai3=(2000,1766,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:402][ 49]LogTemp: [BT] MoveToTarget direct pos=(2000,1781,0) dist=219 step=0.2
+[2026.12.09-15.50.20:411][180]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(1480,2000,0)
+[2026.12.09-15.50.20:411][182]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:411][183]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:411][184]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:411][185]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:411][185]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:411][185]LogTemp: [BT] MoveToTarget direct pos=(1480,2000,0) dist=520 step=0.2
+[2026.12.09-15.50.20:415][240]LogTemp: [BT] MoveToTarget direct pos=(2279,2000,0) dist=279 step=0.2
+[2026.12.09-15.50.20:419][316]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2300,0) dist=300 step=0.2
+[2026.12.09-15.50.20:429][450]LogTemp: [BT] MoveToTarget direct pos=(2000,1841,0) dist=159 step=0.2
+[2026.12.09-15.50.20:429][451]LogTemp: [TEST] multi state t=7.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2248,2000,0) ai1=ai1=(1520,2000,0) ai2=ai2=(2000,2321,0) ai3=ai3=(2000,1841,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:437][585]LogTemp: [BT] MoveToTarget direct pos=(1540,2000,0) dist=460 step=0.2
+[2026.12.09-15.50.20:442][641]LogTemp: [BT] MoveToTarget direct pos=(2219,2000,0) dist=219 step=0.2
+[2026.12.09-15.50.20:446][711]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2000,1880,0)
+[2026.12.09-15.50.20:446][712]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_3 id=skill_a cooling remaining=2.52s
+[2026.12.09-15.50.20:446][712]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_3 id=skill_b cooling remaining=2.13s
+[2026.12.09-15.50.20:446][712]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_3 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:446][713]LogTemp: [BT] ReturnToSpawn begin spawn=(2000,1400,0) pos=(2000,1880,0) dist=480 speed=300
+[2026.12.09-15.50.20:446][713]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:446][713]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1880,0) dist=480 step=0.2
+[2026.12.09-15.50.20:447][717]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2361,0) dist=240 step=0.2
+[2026.12.09-15.50.20:462][951]LogTemp: [TEST] multi state t=8.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2173,2000,0) ai1=ai1=(1595,2000,0) ai2=ai2=(2000,2396,0) ai3=ai3=(2000,1844,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=2 2 2 2
+[2026.12.09-15.50.20:464][986]LogTemp: [BT] MoveToTarget direct pos=(1600,2000,0) dist=400 step=0.2
+[2026.12.09-15.50.20:468][ 42]LogTemp: [BT] MoveToTarget direct pos=(2159,2000,0) dist=159 step=0.2
+[2026.12.09-15.50.20:472][113]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1820,0) dist=420 step=0.2
+[2026.12.09-15.50.20:473][118]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2421,0) dist=179 step=0.2
+[2026.12.09-15.50.20:485][303]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2120,2000,0)
+[2026.12.09-15.50.20:485][304]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.20:485][304]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.20:491][386]LogTemp: [BT] MoveToTarget direct pos=(1660,2000,0) dist=340 step=0.2
+[2026.12.09-15.50.20:495][451]LogTemp: [TEST] multi state t=8.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2120,2000,0) ai1=ai1=(1670,2000,0) ai2=ai2=(2000,2471,0) ai3=ai3=(2000,1769,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=3 2 2 2
+[2026.12.09-15.50.20:498][514]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1760,0) dist=360 step=0.2
+[2026.12.09-15.50.20:499][518]LogTemp: [BT] ReturnToSpawn direct pos=(2000,2481,0) dist=119 step=0.2
+[2026.12.09-15.50.20:517][781]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2000,2520,0)
+[2026.12.09-15.50.20:517][783]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:517][784]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:517][785]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:517][785]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.20:517][785]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:517][785]LogTemp: [TEST] dummy hit dmg=10.0 hp=10.0 hits=9
+[2026.12.09-15.50.20:517][785]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:517][786]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:517][786]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:517][786]LogTemp: [BT] MoveToTarget direct pos=(2000,2520,0) dist=520 step=0.2
+[2026.12.09-15.50.20:517][787]LogTemp: [BT] MoveToTarget direct pos=(1720,2000,0) dist=280 step=0.2
+[2026.12.09-15.50.20:525][914]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1700,0) dist=300 step=0.2
+[2026.12.09-15.50.20:527][951]LogTemp: [TEST] multi state t=8.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2120,2000,0) ai1=ai1=(1745,2000,0) ai2=ai2=(2000,2495,0) ai3=ai3=(2000,1694,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=3 2 2 2
+[2026.12.09-15.50.20:537][105]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.20:543][187]LogTemp: [BT] MoveToTarget direct pos=(2000,2460,0) dist=460 step=0.2
+[2026.12.09-15.50.20:543][188]LogTemp: [BT] MoveToTarget direct pos=(1781,2000,0) dist=220 step=0.2
+[2026.12.09-15.50.20:551][315]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1640,0) dist=240 step=0.2
+[2026.12.09-15.50.20:559][451]LogTemp: [TEST] multi state t=8.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2120,2000,0) ai1=ai1=(1820,2000,0) ai2=ai2=(2000,2420,0) ai3=ai3=(2000,1619,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=3 2 2 2
+[2026.12.09-15.50.20:563][509]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:563][510]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:563][511]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:563][512]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.20:563][512]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:563][513]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.20:563][513]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:563][513]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.20:568][588]LogTemp: [BT] MoveToTarget direct pos=(2000,2400,0) dist=400 step=0.2
+[2026.12.09-15.50.20:568][589]LogTemp: [BT] MoveToTarget direct pos=(1841,2000,0) dist=159 step=0.2
+[2026.12.09-15.50.20:577][716]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1579,0) dist=180 step=0.2
+[2026.12.09-15.50.20:586][852]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(1880,2000,0)
+[2026.12.09-15.50.20:586][853]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.20:586][853]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.20:593][951]LogTemp: [TEST] multi state t=9.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2120,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2345,0) ai3=ai3=(2000,1544,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=4 3 2 2
+[2026.12.09-15.50.20:595][989]LogTemp: [BT] MoveToTarget direct pos=(2000,2339,0) dist=340 step=0.2
+[2026.12.09-15.50.20:595][994]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.20:595][994]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:595][994]LogTemp: [TEST] dummy hit dmg=10.0 hp=0.0 hits=10
+[2026.12.09-15.50.20:595][994]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:603][117]LogTemp: [BT] ReturnToSpawn direct pos=(2000,1519,0) dist=119 step=0.2
+[2026.12.09-15.50.20:616][313]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:617][334]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.20:617][334]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:617][334]LogTemp: [TEST] dummy hit dmg=10.0 hp=-10.0 hits=11
+[2026.12.09-15.50.20:617][334]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:620][380]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(2000,1480,0)
+[2026.12.09-15.50.20:620][382]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:620][383]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:621][384]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:621][385]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=520 stop=120 speed=300
+[2026.12.09-15.50.20:621][385]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=520
+[2026.12.09-15.50.20:621][385]LogTemp: [BT] MoveToTarget direct pos=(2000,1480,0) dist=520 step=0.2
+[2026.12.09-15.50.20:621][390]LogTemp: [BT] MoveToTarget direct pos=(2000,2279,0) dist=279 step=0.2
+[2026.12.09-15.50.20:625][451]LogTemp: [TEST] multi state t=9.25 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2120,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2270,0) ai3=ai3=(2000,1490,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=4 3 2 2
+[2026.12.09-15.50.20:637][653]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.20:643][717]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:643][718]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:643][719]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:643][720]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.20:643][720]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:643][721]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.20:643][721]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.20:643][721]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_0 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.20:643][722]LogTemp: [BT] ReturnToSpawn begin spawn=(2600,2000,0) pos=(2120,2000,0) dist=480 speed=300
+[2026.12.09-15.50.20:643][722]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=480
+[2026.12.09-15.50.20:643][722]LogTemp: [BT] ReturnToSpawn direct pos=(2120,2000,0) dist=480 step=0.2
+[2026.12.09-15.50.20:647][785]LogTemp: [BT] MoveToTarget direct pos=(2000,1540,0) dist=460 step=0.2
+[2026.12.09-15.50.20:648][791]LogTemp: [BT] MoveToTarget direct pos=(2000,2219,0) dist=219 step=0.2
+[2026.12.09-15.50.20:658][951]LogTemp: [TEST] multi state t=9.50 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2155,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2195,0) ai3=ai3=(2000,1565,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=4 3 2 2
+[2026.12.09-15.50.20:665][ 57]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:665][ 58]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.20:665][ 59]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.20:665][ 61]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.20:665][ 61]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.20:665][ 61]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.20:665][ 61]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:665][ 61]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.20:669][122]LogTemp: [BT] ReturnToSpawn direct pos=(2180,2000,0) dist=420 step=0.2
+[2026.12.09-15.50.20:673][186]LogTemp: [BT] MoveToTarget direct pos=(2000,1600,0) dist=400 step=0.2
+[2026.12.09-15.50.20:674][192]LogTemp: [BT] MoveToTarget direct pos=(2000,2159,0) dist=159 step=0.2
+[2026.12.09-15.50.20:690][451]LogTemp: [TEST] multi state t=9.75 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2230,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1640,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=4 4 2 2
+[2026.12.09-15.50.20:690][453]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(2000,2120,0)
+[2026.12.09-15.50.20:690][454]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_2 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.20:690][454]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_2 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.20:695][523]LogTemp: [BT] ReturnToSpawn direct pos=(2240,2000,0) dist=360 step=0.2
+[2026.12.09-15.50.20:696][542]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.20:696][542]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:696][542]LogTemp: [TEST] dummy hit dmg=10.0 hp=-20.0 hits=12
+[2026.12.09-15.50.20:696][542]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:699][587]LogTemp: [BT] MoveToTarget direct pos=(2000,1660,0) dist=340 step=0.2
+[2026.12.09-15.50.20:717][862]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.20:720][924]LogTemp: [BT] ReturnToSpawn direct pos=(2300,2000,0) dist=300 step=0.2
+[2026.12.09-15.50.20:721][935]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_2 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.20:721][935]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_2 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.20:721][935]LogTemp: [TEST] dummy hit dmg=10.0 hp=-30.0 hits=13
+[2026.12.09-15.50.20:721][935]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_2 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi state t=10.00 all_valid=1 minDist=169.7 pair=ai1-ai2 ai0=ai0=(2305,2000,0) ai1=ai1=(1880,2000,0) ai2=ai2=(2000,2120,0) ai3=ai3=(2000,1715,0) t0=TargetDummy_0 t1=TargetDummy_0 t2=TargetDummy_0 t3=TargetDummy_0 casts=4 4 3 2
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi ai0 tag=multi-ai0 name=TestAgentPawn_0 alive=1 pos=(2305,2000,0) target=TargetDummy_0 casts=4 skill_a=2 skill_b=2 hits=4 rejects=0 cooldown=skill_a:4.58s,skill_b:4.18s
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi ai1 tag=multi-ai1 name=TestAgentPawn_1 alive=1 pos=(1880,2000,0) target=TargetDummy_0 casts=4 skill_a=2 skill_b=2 hits=4 rejects=0 cooldown=skill_a:5.35s,skill_b:4.96s
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi ai2 tag=multi-ai2 name=TestAgentPawn_2 alive=1 pos=(2000,2120,0) target=TargetDummy_0 casts=3 skill_a=2 skill_b=1 hits=3 rejects=0 cooldown=skill_a:0.00s,skill_b:0.00s
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi ai3 tag=multi-ai3 name=TestAgentPawn_3 alive=1 pos=(2000,1715,0) target=TargetDummy_0 casts=2 skill_a=1 skill_b=1 hits=2 rejects=0 cooldown=skill_a:0.40s,skill_b:0.01s
+[2026.12.09-15.50.20:723][951]LogTemp: [TEST] multi ai=4 casts=13 hits=13 minDist=169.7 overlap_pairs=0 samples=40 alive=4 targets_ok=4 dummy_hits=13 hits_consistent=1
+[2026.12.09-15.50.20:723][952]LogTemp: [BT] CastBestSkill interrupted ai=TestAgentPawn_2 id=skill_a result=2 cooldown=6.00s starts now
+# （Multi 用例共 481 行 [BT]/[TEST]）
+
+====================================================================================================
+# 用例 4/4：Reuse（对象复用（UE 等价）：destroy 控制器+Pawn 后同位置重新 spawn，树/缓存从初始状态重跑）
+# 树：/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+# 放置命令（环境变量 + place_tree_runner.py，节选）：
+#   DSH_RUNNER_CLASS=RuntimeTestRunnerL4
+#        DSH_L4_MODE=Reuse
+#        DSH_TREE=/Game/AI/BT_MonsterMulti.BT_MonsterMulti
+#        DSH_RUN_SECONDS=7
+#        DSH_DESTROY_AT=2.5
+# 断言：
+#   - [TEST] reuse destroy ... casts=2 ... cooldown=skill_a:4.86s（旧 Pawn 的冷却/统计）
+#   - [TEST] reuse respawn ... pos=(181,400,0) expected_pos=(181,400,0) casts=0 cooldown=None stale_cooling=0
+#   - 第二次 [BT] ReturnToSpawn cache spawn=（重新初始化，值为 respawn 位置，不是旧的 (0,400)）
+#   - 重建后 CastBestSkill select index=0 skipped_cooling=0（实例状态/冷却不串）；[TEST] reuse RESULT ... fresh_casts>0 tree_restarted=1
+====================================================================================================
+[2026.12.09-15.50.35:549][  0]LogTemp: [BT] skill cooldown subsystem initialized
+[2026.12.09-15.50.36:021][  0]LogTemp: [TEST] l4 runner begin mode=REUSE tree=/Game/AI/BT_MonsterMulti.BT_MonsterMulti secondary= runSeconds=7.0 stunAt=1.50 destroyAt=2.50
+[2026.12.09-15.50.36:021][  0]LogTemp: [TEST] reuse begin ais=1 runSeconds=7.0 destroyAt=2.50 spawn=(0,400,0)
+[2026.12.09-15.50.36:021][  0]LogTemp: [TEST] l4 spawn tag=reuse-ai agent=TestAgentPawn_0 pos=(0,400,0) tree=BT_MonsterMulti start_delay=0.00
+[2026.12.09-15.50.36:021][  0]LogTemp: [BT] ReturnToSpawn cache spawn=(0,400,0)
+[2026.12.09-15.50.36:021][  0]LogTemp: [TEST] l4 tree-start tag=reuse-ai agent=TestAgentPawn_0 tree=BT_MonsterMulti t=0.00 run=1
+[2026.12.09-15.50.36:330][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=400
+[2026.12.09-15.50.36:330][  2]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:331][  3]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:331][  4]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=400 stop=120 speed=300
+[2026.12.09-15.50.36:331][  4]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=400
+[2026.12.09-15.50.36:331][  4]LogTemp: [BT] MoveToTarget direct pos=(0,400,0) dist=400 step=0.2
+[2026.12.09-15.50.36:361][404]LogTemp: [BT] MoveToTarget direct pos=(60,400,0) dist=340 step=0.2
+[2026.12.09-15.50.36:364][448]LogTemp: [TEST] reuse state t=0.25 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(67,400,0) target=TargetDummy_0 casts=0 hits=0 cooldown=None
+[2026.12.09-15.50.36:390][804]LogTemp: [BT] MoveToTarget direct pos=(120,400,0) dist=280 step=0.2
+[2026.12.09-15.50.36:401][948]LogTemp: [TEST] reuse state t=0.50 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(142,400,0) target=TargetDummy_0 casts=0 hits=0 cooldown=None
+[2026.12.09-15.50.36:419][204]LogTemp: [BT] MoveToTarget direct pos=(180,400,0) dist=220 step=0.2
+[2026.12.09-15.50.36:437][448]LogTemp: [TEST] reuse state t=0.75 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(217,400,0) target=TargetDummy_0 casts=0 hits=0 cooldown=None
+[2026.12.09-15.50.36:448][605]LogTemp: [BT] MoveToTarget direct pos=(240,400,0) dist=160 step=0.2
+[2026.12.09-15.50.36:467][871]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.36:467][872]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.36:467][872]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.36:473][948]LogTemp: [TEST] reuse state t=1.00 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(280,400,0) target=TargetDummy_0 casts=1 hits=0 cooldown=None
+[2026.12.09-15.50.36:502][352]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.36:502][352]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.36:502][352]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.09-15.50.36:502][352]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.36:509][448]LogTemp: [TEST] reuse state t=1.25 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(280,400,0) target=TargetDummy_0 casts=1 hits=1 cooldown=None
+[2026.12.09-15.50.36:526][673]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.36:545][948]LogTemp: [TEST] reuse state t=1.50 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(280,400,0) target=TargetDummy_0 casts=1 hits=1 cooldown=skill_a:5.86s
+[2026.12.09-15.50.36:554][ 77]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:555][ 78]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:555][ 79]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:555][ 80]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.36:555][ 80]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:555][ 81]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.36:555][ 81]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_0 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.36:555][ 81]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.36:582][448]LogTemp: [TEST] reuse state t=1.75 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=1 cooldown=skill_a:5.61s
+[2026.12.09-15.50.36:590][561]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_0 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.36:590][561]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_0 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.36:590][561]LogTemp: [TEST] dummy hit dmg=10.0 hp=80.0 hits=2
+[2026.12.09-15.50.36:590][561]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_0 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.36:614][882]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_0 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.36:618][948]LogTemp: [TEST] reuse state t=2.00 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:5.36s,skill_b:4.97s
+[2026.12.09-15.50.36:643][286]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:643][288]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:643][288]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:643][289]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.36:643][289]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:643][290]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.36:643][290]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.36:643][290]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_0 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.36:643][291]LogTemp: [BT] ReturnToSpawn begin spawn=(0,400,0) pos=(280,400,0) dist=280 speed=300
+[2026.12.09-15.50.36:643][291]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=280
+[2026.12.09-15.50.36:643][291]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=280 step=0.2
+[2026.12.09-15.50.36:654][448]LogTemp: [TEST] reuse state t=2.25 phase=before agent_valid=1 agent=TestAgentPawn_0 pos=(256,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:5.11s,skill_b:4.72s
+[2026.12.09-15.50.36:672][692]LogTemp: [BT] ReturnToSpawn direct pos=(220,400,0) dist=220 step=0.2
+[2026.12.09-15.50.36:691][948]LogTemp: [TEST] reuse destroy t=2.50 agent=TestAgentPawn_0 pos=(181,400,0) casts=2 hits=2 rejects=0 cooldown=skill_a:4.86s,skill_b:4.47s stats=casts=2 [skill_a=1,skill_b=1] hits=2 interrupts=0 rejects=0
+[2026.12.09-15.50.36:691][948]LogTemp: [TEST] reuse destroyed t=2.50 agent_valid=0 controller_valid=0
+[2026.12.09-15.50.36:691][948]LogTemp: [TEST] reuse state t=2.50 phase=destroyed agent_valid=0 agent=None pos=None target=no-ai casts=-1 hits=-1 cooldown=n/a
+[2026.12.09-15.50.36:726][448]LogTemp: [TEST] reuse state t=2.75 phase=destroyed agent_valid=0 agent=None pos=None target=no-ai casts=-1 hits=-1 cooldown=n/a
+[2026.12.09-15.50.36:733][548]LogTemp: [TEST] l4 spawn tag=reuse-ai-respawn agent=TestAgentPawn_1 pos=(181,400,0) tree=BT_MonsterMulti start_delay=0.00
+[2026.12.09-15.50.36:733][548]LogTemp: [BT] ReturnToSpawn cache spawn=(181,400,0)
+[2026.12.09-15.50.36:733][548]LogTemp: [TEST] l4 tree-start tag=reuse-ai-respawn agent=TestAgentPawn_1 tree=BT_MonsterMulti t=2.80 run=1
+[2026.12.09-15.50.36:733][548]LogTemp: [TEST] reuse respawn t=2.80 agent=TestAgentPawn_1 pos=(181,400,0) expected_pos=(181,400,0) casts=0 cooldown=None stale_cooling=0
+[2026.12.09-15.50.36:734][548]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=219
+[2026.12.09-15.50.36:734][549]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:734][550]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:734][551]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=219 stop=120 speed=300
+[2026.12.09-15.50.36:734][551]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=219
+[2026.12.09-15.50.36:734][551]LogTemp: [BT] MoveToTarget direct pos=(181,400,0) dist=219 step=0.2
+[2026.12.09-15.50.36:763][948]LogTemp: [TEST] reuse state t=3.00 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(241,400,0) target=TargetDummy_0 casts=0 hits=0 cooldown=None
+[2026.12.09-15.50.36:763][951]LogTemp: [BT] MoveToTarget direct pos=(241,400,0) dist=159 step=0.2
+[2026.12.09-15.50.36:782][209]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.36:782][210]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=0 id=skill_a skipped_cooling=0 duration=0.40s cooldown=6.00s
+[2026.12.09-15.50.36:782][210]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a hitRadius=500 dmg=10
+[2026.12.09-15.50.36:799][448]LogTemp: [TEST] reuse state t=3.25 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=1 hits=0 cooldown=None
+[2026.12.09-15.50.36:816][690]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_a name=hit elapsed=0.24s
+[2026.12.09-15.50.36:816][690]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.36:816][690]LogTemp: [TEST] dummy hit dmg=10.0 hp=70.0 hits=3
+[2026.12.09-15.50.36:816][690]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.36:834][948]LogTemp: [TEST] reuse state t=3.50 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=1 hits=1 cooldown=None
+[2026.12.09-15.50.36:839][ 10]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_a elapsed=0.40s cooldown=6.00s
+[2026.12.09-15.50.36:868][414]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:868][415]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:868][416]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:868][417]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.36:868][417]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:868][418]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.80s
+[2026.12.09-15.50.36:868][418]LogTemp: [BT] CastBestSkill select ai=TestAgentPawn_1 index=1 id=skill_b skipped_cooling=1 duration=0.40s cooldown=5.00s
+[2026.12.09-15.50.36:868][418]LogTemp: [BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_b hitRadius=500 dmg=10
+[2026.12.09-15.50.36:870][448]LogTemp: [TEST] reuse state t=3.75 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=1 cooldown=skill_a:5.78s
+[2026.12.09-15.50.36:902][898]LogTemp: [BT] CastBestSkill phase ai=TestAgentPawn_1 id=skill_b name=hit elapsed=0.24s
+[2026.12.09-15.50.36:902][898]LogTemp: [BT] CastBestSkill hit ai=TestAgentPawn_1 target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.09-15.50.36:902][898]LogTemp: [TEST] dummy hit dmg=10.0 hp=60.0 hits=4
+[2026.12.09-15.50.36:902][898]LogTemp: [BT] CastBestSkill hits ai=TestAgentPawn_1 hits=1 dmg=10 radius=500
+[2026.12.09-15.50.36:906][948]LogTemp: [TEST] reuse state t=4.00 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:5.53s
+[2026.12.09-15.50.36:925][218]LogTemp: [BT] CastBestSkill end ai=TestAgentPawn_1 id=skill_b elapsed=0.40s cooldown=5.00s
+[2026.12.09-15.50.36:941][448]LogTemp: [TEST] reuse state t=4.25 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:5.28s,skill_b:4.88s
+[2026.12.09-15.50.36:953][622]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:953][623]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:953][624]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:953][625]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=120 stop=120 speed=300
+[2026.12.09-15.50.36:953][625]LogTemp: [BT] MoveToTarget already-in-range target=TargetDummy_0 dist=120
+[2026.12.09-15.50.36:953][626]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.19s
+[2026.12.09-15.50.36:953][626]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.80s
+[2026.12.09-15.50.36:953][626]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.36:953][627]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.36:953][627]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.36:953][627]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.36:962][752]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.36:962][754]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:962][755]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:962][756]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:962][757]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.36:962][757]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:962][757]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.36:971][882]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.36:971][883]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.06s
+[2026.12.09-15.50.36:971][883]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.67s
+[2026.12.09-15.50.36:971][883]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.36:971][884]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.36:971][884]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.36:971][884]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.36:976][948]LogTemp: [TEST] reuse state t=4.50 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(270,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:5.03s,skill_b:4.63s
+[2026.12.09-15.50.36:981][  9]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.36:981][ 11]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:981][ 12]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:981][ 13]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:981][ 14]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.36:981][ 14]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:981][ 14]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.36:990][139]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.36:990][140]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.93s
+[2026.12.09-15.50.36:990][140]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.54s
+[2026.12.09-15.50.36:990][140]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.36:990][141]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.36:990][141]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.36:990][141]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.36:999][266]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.36:999][268]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:999][269]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.36:999][270]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.36:999][271]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.36:999][271]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.36:999][271]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:008][396]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:008][397]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.81s
+[2026.12.09-15.50.37:008][397]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.41s
+[2026.12.09-15.50.37:008][397]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:008][398]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:008][398]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:008][398]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:012][448]LogTemp: [TEST] reuse state t=4.75 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(272,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:4.78s,skill_b:4.38s
+[2026.12.09-15.50.37:017][523]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:017][525]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:017][526]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:018][527]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:018][528]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:018][528]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:018][528]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:026][653]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:026][654]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.68s
+[2026.12.09-15.50.37:026][654]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.28s
+[2026.12.09-15.50.37:026][654]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:027][655]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:027][655]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:027][655]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:035][780]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:035][782]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:035][783]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:036][784]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:036][785]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:036][785]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:036][785]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:045][910]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:045][911]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.55s
+[2026.12.09-15.50.37:045][911]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.15s
+[2026.12.09-15.50.37:045][911]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:045][912]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:045][912]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:045][912]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:048][948]LogTemp: [TEST] reuse state t=5.00 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(274,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:4.53s,skill_b:4.13s
+[2026.12.09-15.50.37:054][ 37]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:054][ 39]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:054][ 40]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:054][ 41]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:054][ 42]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:054][ 42]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:054][ 42]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:063][167]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:063][168]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.42s
+[2026.12.09-15.50.37:063][168]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=4.03s
+[2026.12.09-15.50.37:063][168]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:063][169]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:063][169]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:063][169]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:072][294]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:072][296]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:073][297]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:073][298]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:073][299]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:073][299]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:073][299]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:082][424]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:082][425]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.29s
+[2026.12.09-15.50.37:082][425]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.90s
+[2026.12.09-15.50.37:082][425]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:082][426]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:082][426]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:082][426]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:084][448]LogTemp: [TEST] reuse state t=5.25 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(277,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:4.28s,skill_b:3.88s
+[2026.12.09-15.50.37:091][551]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:091][553]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:091][554]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:091][555]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:091][556]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:091][556]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:091][556]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:100][681]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:100][682]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.16s
+[2026.12.09-15.50.37:100][682]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.77s
+[2026.12.09-15.50.37:100][682]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:100][683]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:100][683]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:100][683]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:110][808]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:110][810]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:110][811]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:110][812]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:110][813]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:110][813]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:110][813]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:119][938]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:119][939]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=4.04s
+[2026.12.09-15.50.37:119][939]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.64s
+[2026.12.09-15.50.37:119][939]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:119][940]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:119][940]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:119][940]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:120][948]LogTemp: [TEST] reuse state t=5.50 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(279,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:4.03s,skill_b:3.63s
+[2026.12.09-15.50.37:128][ 65]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:128][ 67]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:128][ 68]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:128][ 69]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:129][ 70]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:129][ 70]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:129][ 70]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:137][195]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:138][196]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.91s
+[2026.12.09-15.50.37:138][196]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.51s
+[2026.12.09-15.50.37:138][196]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:138][197]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:138][197]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:138][197]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:147][322]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:147][324]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:147][325]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:147][326]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:147][327]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:147][327]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:147][327]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:156][448]LogTemp: [TEST] reuse state t=5.75 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(280,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:3.78s,skill_b:3.38s
+[2026.12.09-15.50.37:156][452]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.78s
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.38s
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:156][454]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:165][579]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:165][581]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:165][582]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:165][583]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:165][584]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:165][584]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:165][584]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:175][709]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:175][710]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.65s
+[2026.12.09-15.50.37:175][710]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.25s
+[2026.12.09-15.50.37:175][710]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:175][711]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:175][711]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:175][711]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:184][836]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:184][838]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:184][839]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:184][840]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:184][841]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:184][841]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:184][841]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:192][948]LogTemp: [TEST] reuse state t=6.00 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(277,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:3.53s,skill_b:3.13s
+[2026.12.09-15.50.37:193][966]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:193][967]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.52s
+[2026.12.09-15.50.37:193][967]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.13s
+[2026.12.09-15.50.37:193][967]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:193][968]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:193][968]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:193][968]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:202][ 93]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:202][ 96]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:202][ 96]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:202][ 97]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:202][ 98]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:202][ 98]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:202][ 98]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:211][223]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:211][224]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.39s
+[2026.12.09-15.50.37:211][224]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=3.00s
+[2026.12.09-15.50.37:211][224]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:211][225]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:211][225]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:211][225]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:220][350]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:220][352]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:221][353]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:221][354]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:221][355]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:221][355]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:221][355]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:228][448]LogTemp: [TEST] reuse state t=6.25 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(275,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:3.28s,skill_b:2.88s
+[2026.12.09-15.50.37:230][480]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:230][481]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.26s
+[2026.12.09-15.50.37:230][481]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.87s
+[2026.12.09-15.50.37:230][481]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:230][482]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:230][482]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:230][482]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:239][607]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:239][609]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:239][610]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:239][611]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:239][612]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:239][612]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:239][612]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:249][737]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:249][738]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.14s
+[2026.12.09-15.50.37:249][738]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.74s
+[2026.12.09-15.50.37:249][738]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:249][739]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:249][739]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:249][739]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:258][864]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:258][866]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:258][867]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:258][868]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:259][869]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:259][869]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:259][869]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:264][948]LogTemp: [TEST] reuse state t=6.50 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(273,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:3.03s,skill_b:2.63s
+[2026.12.09-15.50.37:267][994]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:267][995]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=3.01s
+[2026.12.09-15.50.37:267][995]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.61s
+[2026.12.09-15.50.37:267][995]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:268][996]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:268][996]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:268][996]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:277][121]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:277][123]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:277][124]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:277][125]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:277][126]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:277][126]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:277][126]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:286][251]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:286][252]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=2.88s
+[2026.12.09-15.50.37:286][252]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.48s
+[2026.12.09-15.50.37:286][252]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:287][253]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:287][253]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:287][253]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:296][378]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:296][380]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:296][381]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:296][382]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:296][383]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:296][383]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:296][383]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:301][448]LogTemp: [TEST] reuse state t=6.75 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(271,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:2.78s,skill_b:2.38s
+[2026.12.09-15.50.37:305][508]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:305][509]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=2.75s
+[2026.12.09-15.50.37:305][509]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.35s
+[2026.12.09-15.50.37:305][509]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:305][510]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:305][510]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:305][510]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:315][635]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:315][637]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:315][638]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:315][639]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:315][640]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:315][640]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:315][640]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:324][765]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-15.50.37:324][766]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=2.62s
+[2026.12.09-15.50.37:324][766]LogTemp: [BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_b cooling remaining=2.23s
+[2026.12.09-15.50.37:324][766]LogTemp: [BT] CastBestSkill all_cooling ai=TestAgentPawn_1 skills=2 skipped=2 result=failed
+[2026.12.09-15.50.37:324][767]LogTemp: [BT] ReturnToSpawn begin spawn=(181,400,0) pos=(280,400,0) dist=99 speed=300
+[2026.12.09-15.50.37:324][767]LogTemp: [BT] ReturnToSpawn nav=0 fallback=direct dist=99
+[2026.12.09-15.50.37:324][767]LogTemp: [BT] ReturnToSpawn direct pos=(280,400,0) dist=99 step=0.2
+[2026.12.09-15.50.37:333][892]LogTemp: [BT] ReturnToSpawn direct arrived dist=80 pos=(261,400,0)
+[2026.12.09-15.50.37:334][894]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:334][895]LogTemp: [BT] IsTargetValid target=TargetDummy_0 class=TargetDummy result=ok
+[2026.12.09-15.50.37:334][896]LogTemp: [BT] LockTarget target=TargetDummy_0 locked=1 key=bTargetLocked result=ok
+[2026.12.09-15.50.37:334][897]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=139 stop=120 speed=300
+[2026.12.09-15.50.37:334][897]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=139
+[2026.12.09-15.50.37:334][897]LogTemp: [BT] MoveToTarget direct pos=(261,400,0) dist=139 step=0.2
+[2026.12.09-15.50.37:337][948]LogTemp: [TEST] reuse state t=7.00 phase=after-respawn agent_valid=1 agent=TestAgentPawn_1 pos=(269,400,0) target=TargetDummy_0 casts=2 hits=2 cooldown=skill_a:2.53s,skill_b:2.13s
+[2026.12.09-15.50.37:337][948]LogTemp: [TEST] reuse RESULT t=7.00 old_destroyed=1 respawned=1 old_casts=2 old_rejects=0 fresh_casts=2 fresh_hits=2 fresh_rejects=0 stale_cooldown=0 fresh_pos=(269,400,0) tree_restarted=1
+# （Reuse 用例共 410 行 [BT]/[TEST]）
+

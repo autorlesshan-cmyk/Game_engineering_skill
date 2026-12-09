@@ -23,7 +23,7 @@
 | **L1 结构** | 节点类/参数/树形/黑板/装饰器/依赖闭合 | `run_ue.py` 生成 + `validate_bt.py`（独立进程回读）+ `deps_report.py` + 单元测试 | 生成报告 `ok=true` 且无 warning/unsupported；校验全 true；依赖 `independent=true` | ✅ | `bt_build_report_animend.json`、`bt_validate_report_animend.json`（**10/10**）、`deps_report_animend.json`、`unit_tests_v160.txt` |
 | **L2 行为** | 选敌/锁定/移动/施放/命中/冷却回退/抢占/黑板 | `-game -nullrhi` 真跑，读 `~/Library/Logs/UETasks/UETasks.log` 的 `[BT]`/`[TEST]` 行 | 每个行为都有对应日志行且与预期一致；命中数/伤害账目一致 | ✅ | `ue_runtime_full.log`、`ue_runtime_parity.log`、`ue_runtime_animend.log`、`ue_runtime_full_v160.log` |
 | **L3 动画** | `animEnd` 收招切回进度 | 可测动画时钟（`Elapsed / AnimLength`）+ 运行期日志 | 切回时 `animNorm ∈ 目标 animEnd ±0.05`；defer/switch 成对；命中判定不受影响 | ✅ | `ue_runtime_animend.log`（4/4 次 `animNorm=0.400`） |
-| **L4 生命周期** | 回出生点/死亡/冷却/打断/复用 | `-game` 运行期日志 | 回出生点距离收敛；冷却拒绝与恢复可观察；死亡销毁；打断与复用有独立用例 | ⚠️ 部分 | `ue_runtime_full.log`、`ue_runtime_parity.log`、`ue_runtime_animend.log`（打断行） |
+| **L4 生命周期** | 回出生点/死亡/冷却/打断/复用（4 个专项用例） | `-game` 运行期日志 + `scripts/verify_l4_evidence.py` 机器校验 | 死亡销毁且其他 AI 不受影响；EnterStun 打断施放（Aborted + 收招不执行 + 冷却照常开始）；4 AI 独立施放且冷却按 AI 隔离、无位置重叠；destroy 后同位置重建、树/缓存复位 | ✅（4/4 用例通过，证据 91/91 机器校验） | `ue_runtime_l4.log`、`l4_verify_report.json`、`place_l4_{die,stun,multi,reuse}_report.json`、`bt_{build,validate}_report_{die,stun,multi}.json`、`deps_report_{die,stun,multi}.json` |
 | **L5 打包** | 打包产物能跑同一棵树 | `RunUAT.sh BuildCookRun` → 运行 `.app` | BuildCookRun `BUILD SUCCESSFUL`；打包运行日志与编辑器 `-game` 一致（树 tick/命中/animEnd 切回） | ✅ | `ue_package_v160.log`、`ue_runtime_packaged.log`、`package_artifacts_v160.txt`、`ue_runtime_packaged_attempt1.log` |
 
 
@@ -111,10 +111,10 @@ Dummy 从 `hp=100` 打到 `hp=60`（`hits=4`、每发 `dmg=10`），账目一致
 - **`Parallel` 运行期语义**：只验证到生成 + 结构校验（SimpleParallel 3 条约束），
   中断/背景树清理语义未跑；
 - **`Guard` 的 TargetValid 变体**：运行期只跑了 `BlackboardKey` 变体；TargetValid 只有结构/参数回读；
-- **`Die` 运行期**：只有编译 + 结构校验，未单独构造死亡用例；
-- **多 AI / 多怪同屏**：运行期都是单 AI + 单 Dummy，抢占/共享黑板/抢占抖动未验；
-- **技能被打断后的完整断言**：animEnd 运行里出现 `skill interrupted ... cooldown starts now`（第 5 次施放
-  在 8s 截止时被打断），但没有继续断言"打断后冷却是否正确/是否会切回 idle"。
+- **`Die` / 多 AI 同屏 / 技能打断的完整断言**：v1.7.0 已移到 L4 专门用例验证（见下方 L4），
+  L2 不再重复；L4 仍缺 8 怪以上、多目标、不同树混跑；
+- **NavMesh 路径分支**：本工程未烘焙 NavMesh，`MoveToTarget`/`ReturnToSpawn`/`Patrol` 只实测了
+  `nav=0 fallback=direct` 直线退化路径（与 L4 一致）。
 
 ---
 
@@ -187,7 +187,8 @@ DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
 - **真实 Animator/AnimNotify/动画资产**：UE 侧没有 FBX 动画资产，动画时钟是模拟；
   不能从这条证据推出"UE 的动画播放本身正确"；
 - **多技能各自绑定不同剪辑**：`CastBestSkill` 还没有 `animEnd` 参数，多技能剪辑绑定未验；
-- **打断/瞬时切换时 animEnd 的处理**：`OnTaskFinished` 只记冷却，没有"打断后切回 idle"的断言；
+- **打断时的 animEnd**：v1.7.0 L4 已补"被打断的 cast 不执行 defer/switch"（`cast=1` 无 animEnd 日志，
+  `cast=2` 才有）；"打断后主动切回 idle"当前语义就是不做，未验也不打算做；
 - **默认路径（`AnimEnd=1.0`、`AnimLength<=0` 反推）**：见 L4 回归说明（`BT_MonsterFull` 旧树重跑，
   `animLen=1.200s animEnd=1.000` 的 defer/switch 行为，证明确实不破坏老树，但没有独立断言"反推长度=Duration"）。
 
@@ -195,34 +196,108 @@ DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
 
 ## L4 生命周期
 
-### 通过标准
+> v1.7.0 补齐：v1.6.0 及以前 L4 只验了"回出生点 / 冷却 / 重复施放"，死亡、EnterStun 打断、
+> 多 AI 同屏、对象复用四项都没有运行期用例。本轮新增 4 个专项用例并逐项取证，
+> 机器校验脚本 `scripts/verify_l4_evidence.py` 对日志做 **91 条断言**（`l4_verify_report.json`）。
 
-- **回出生点**：`ReturnToSpawn` 记录出生点并收敛（`already-at-spawn` 或 `arrived`），不抖动；
-- **冷却**：冷却中拒绝可观察（`remaining` 递减），冷却结束能再次施放；`CastBestSkill` 能跳过冷却技能；
-- **死亡**：`Die` 后 Pawn 销毁、树停止（无后续 tick）；
-- **打断/复用**：任务被中断时冷却从打断时刻起算；同一节点实例重复施放状态不串（`cast=1..N`）。
+### 怎么验
 
-### 已执行证据
+入口是 `ue-project/Source/UETasks/Public/Test/RuntimeTestRunnerL4.h` 的 `ARuntimeTestRunnerL4`：
+一个 runner 类按 `Mode` 跑四种用例（`Die` / `Stun` / `Multi` / `Reuse`），
+由 `place_tree_runner.py`（新增 `DSH_L4_MODE` / `DSH_SECONDARY_TREE` / `DSH_STUN_AT` 等环境变量）
+放进 `TestMap` 并写属性；`-game -nullrhi` 真跑，最后打 `[TEST] <mode> RESULT ...` 退出。
 
-| 项 | 证据 | 结果 |
+```bash
+cd ~/Documents/ue-cpp
+UE="/Users/Shared/Epic Games/UE_5.8/Engine"
+# 1) 放 runner（以 Die 为例；其它用例只改 DSH_L4_MODE/DSH_TREE/时长）
+DSH_RUNNER_CLASS=RuntimeTestRunnerL4 DSH_L4_MODE=Die \
+DSH_TREE=/Game/AI/BT_MonsterDie.BT_MonsterDie \
+DSH_SECONDARY_TREE=/Game/AI/BT_MonsterMulti.BT_MonsterMulti \
+DSH_RUN_SECONDS=5 DSH_DESTROY_AT=-1 DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_l4_die_report.json" \
+"$UE/Binaries/Mac/UnrealEditor-Cmd" "$HOME/Documents/ue-cpp/UETasks.uproject" \
+  -run=pythonscript -script="$HOME/Documents/ue-cpp/place_tree_runner.py" \
+  -nullrhi -unattended -nosplash -stdout
+
+# 2) 跑
+"$UE/Binaries/Mac/UnrealEditor-Cmd" "$HOME/Documents/ue-cpp/UETasks.uproject" /Game/Maps/TestMap \
+  -game -nullrhi -unattended -nosplash -stdout
+
+# 3) 机器校验（4 个用例的日志拼在 evidence/ue_runtime_l4.log）
+cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
+```
+
+本轮四个用例参数：
+
+| 用例 | 树 | 时长 | 时间线 |
+|---|---|---|---|
+| Die | `BT_MonsterDie`（`Sequence[Log, Wait(0.5), Die]`）+ 另一只 AI 用 `BT_MonsterMulti` | 5s | AI0 在 t≈0.5s 执行 Die |
+| Stun | `BT_MonsterStun`（`ReactiveSelector[ Guard(bStunned)→Sequence[EnterStun, Log, SetBlackboard], 战斗分支 ]`） | 7s | t=1.5s 置 `bStunned=true`；战斗分支 `CastSkill(Duration=1.7s)` 正在施放 |
+| Multi | `BT_MonsterMulti`（`Selector[Sequence[SelectTarget, MoveToTarget, CastBestSkill, Wait], ReturnToSpawn]`） | 10s | 4 AI 围 Dummy 600 处，行为树错开 `0.8s` 启动 |
+| Reuse | 同 `BT_MonsterMulti`（单 AI） | 7s | t=2.5s destroy 控制器+Pawn，0.3s 后同位置重新 spawn |
+
+### 通过标准（逐项）
+
+1. **Die**：`[BT] Die self=... remaining_ai=1`；自身 Pawn 销毁、树停止（`self_tree_running=0`）；
+   另一只 AI 的树继续跑（Die 之后仍有它的 `SelectTarget`/`CastBestSkill`/命中日志）。
+2. **EnterStun 打断**：技能任务返回 **Aborted**（`result=2`）；`[BT] EnterStun ... interrupt_cast=1 skill=melee_01`；
+   被打断的 `cast=1` **没有** `animEnd defer/switch`（收招逻辑不执行）；冷却从打断时刻起算并可在日志里
+   观察到拒绝递减，之后能再次施放。
+3. **多 AI**：4 个 AI 各自独立选敌/移动/施放；`[TEST] multi ai=4 casts=... hits=... minDist=...`；
+   每个 AI `alive=1 target=TargetDummy_0 casts≥1 hits≥1`；命中账目与 Dummy 受击一致；
+   两两距离 < 50 的次数 = 0；**A 的 `skill_a` 在冷却（skip）时 B 仍能 start `skill_a`**（冷却按 AI 隔离）。
+4. **对象复用（UE 等价）**：destroy 后同位置重新 spawn，位置一致；行为树从初始状态重跑
+   （重新 `SelectTarget`、`CastBestSkill select index=0 skipped_cooling=0`）；
+   `BTTask_ReturnToSpawn` 的出生点缓存重新初始化（第二次 `ReturnToSpawn cache spawn=` = 新 spawn 位置，
+   与第一次的值不同）；旧 Pawn 的冷却不串到新 Pawn（`stale_cooling=0`、新 Pawn `casts=0 cooldown=None`）。
+
+### 本轮实际（v1.7.0，证据 `ue_runtime_l4.log`）
+
+| 项 | 关键日志（原样） | 结果 |
 |---|---|---|
-| 回出生点 | `ue_runtime_full.log`：`ReturnToSpawn cache spawn=(0,400,0)` → `begin dist=280` → `direct arrived dist=80`；`RESULT distToSpawn` 收敛 | ✅ |
-| 冷却拒绝/恢复 | `ue_runtime_full.log`：`remaining=2.80s → 1.46s → 0.12s reject`，之后再次 `skill hit`（`RESULT hits=2`） | ✅ |
-| 冷却回退（多技能） | `ue_runtime_parity.log`：`skip skill_a cooling` → `skill_b` → `all_cooling` → 冷却结束重选 | ✅ |
-| 重复施放状态隔离 | `ue_runtime_animend.log`：`cast=1..5` 每次 `animNorm` 从头算，defer/switch 不串 | ✅ |
-| 打断记账 | `ue_runtime_animend.log`：`skill interrupted id=skill_a result=2, cooldown starts now` | ⚠️ 只有日志，无后续断言 |
-| 死亡 | — | ❌ 未执行 |
-| 对象池/复用 | — | ❌ 未执行（UE 侧没有对象池，只有节点实例内存复用） |
-| EnterStun 打断技能 | — | ❌ 未执行 |
+| Die 自毁 | `[BT] Die self=TestAgentPawn_0 remaining_ai=1` → `[BT] Die destroyed self_valid=0 remaining_ai=1` | ✅ |
+| 其他 AI 不受影响 | `[TEST] die RESULT ... other_ai_alive=1 other_moved_after_die=1 other_casts_after_die=2 other_hits_after_die=2 remaining_ai=1`；Die 之后仍有 `[BT] CastBestSkill start ai=TestAgentPawn_1 ...`、`[BT] SelectTarget=`、`[TEST] dummy hit` | ✅ |
+| 打断返回 Aborted | `[BT] skill interrupted id=melee_01 cast=1 result=2, cooldown starts now (lastEnd=1.50)`（`2` = `EBTNodeResult::Aborted`） | ✅ |
+| EnterStun 打断记账 | `[BT] EnterStun self=TestAgentPawn_0 seconds=0.40 interrupt_cast=1 skill=melee_01` → `[BT] EnterStun end ... elapsed=0.40s` → `[BT] stun-branch-exit` → `[BT] Guard condition lost key=bStunned(Bool) -> abort branch` | ✅ |
+| 收招不执行 | `cast=1` 只有 `skill start`/`skill interrupted`，**无** `animEnd defer`/`animEnd switch`；`cast=2`（冷却结束后的完整施放）才有 `defer 1.200s/0.282` → `switch 1.700s/0.400` | ✅ |
+| 冷却照常开始 | 打断后 `[BT] skill cooldown id=melee_01 remaining=2.60s → 2.19 → 1.79 → … → 0.17 reject`，随后 `[BT] skill start id=melee_01 cast=2`；`[TEST] stun RESULT ... interrupts=1 casts=2 hits=1 post_interrupt_rejects=8` | ✅ |
+| 4 AI 独立 | `[TEST] multi ai=4 casts=13 hits=13 minDist=169.7 overlap_pairs=0 samples=40 alive=4 targets_ok=4 dummy_hits=13 hits_consistent=1`；逐 AI：`casts=4/4/3/2`、`skill_a=2/2/2/1`、`hits=4/4/3/2` | ✅ |
+| 冷却按 AI 隔离 | `[BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a` 与 `[BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s` 在 1s 窗口内同时存在（若冷却全局共享，AI1 不可能 start） | ✅ |
+| 无位置重叠 | `overlap_pairs=0`（两两距离 < 50 的采样为 0 次），最小两两距离 `minDist=169.7` | ✅ |
+| destroy + 同位置重建 | `[TEST] reuse destroy ... agent=TestAgentPawn_0 pos=(181,400,0) casts=2 cooldown=skill_a:4.86s,skill_b:4.47s` → `reuse destroyed ... agent_valid=0 controller_valid=0` → `reuse respawn ... agent=TestAgentPawn_1 pos=(181,400,0) expected_pos=(181,400,0) casts=0 cooldown=None stale_cooling=0` | ✅ |
+| 出生点缓存复位 | 第一次 `[BT] ReturnToSpawn cache spawn=(0,400,0)`；重建后第二次 `[BT] ReturnToSpawn cache spawn=(181,400,0)`（= 新 spawn 位置，证明节点实例内存重新初始化而非复用旧缓存） | ✅ |
+| 行为树从初始状态重跑 | 重建后重新 `[BT] SelectTarget=TargetDummy_0` → `MoveToTarget` → `[BT] CastBestSkill select ai=TestAgentPawn_1 index=0 id=skill_a skipped_cooling=0`；`[TEST] reuse RESULT ... fresh_casts=2 fresh_hits=2 tree_restarted=1` | ✅ |
+
+机器校验：`python3 scripts/verify_l4_evidence.py` → **91/91 checks passed**（Die/Stun/Multi/Reuse 四段全 PASS），
+报告 `evidence/l4_verify_report.json`。
+
+### 打断后的冷却判定与理由（要求逐条记录）
+
+**判定：打断的施放照常进入冷却，且从打断时刻起算。**
+
+理由（代码 + 日志两侧）：
+
+- `BTTask_CastSkill::OnTaskFinished` 在任务以非 Succeeded 结束（`Aborted`/`Failed`）且 `bCasting=true` 时，
+  把 `Memory->LastEndTime = 当前世界时间`；下一次 `ExecuteTask` 用
+  `Now - LastEndTime < Cooldown` 判断并返回 `Failed`——所以冷却窗口从打断时刻开始；
+- 运行期日志正好是这条路径：打断发生在 `t=1.50s`（`lastEnd=1.50`），1.7s 技能的 3s 冷却在
+  `1.9s` 处报 `remaining=2.60s`，之后 `2.19→1.79→…→0.17` 递减到 0，然后 `cast=2` 正常开始；
+- 与 Unity 侧 `SkillBook` 的语义一致（被打断也算一次施放结束），因此没有改成"打断不消耗冷却"。
+- 副作用（已如实记录）：打断的那次施放**没有命中**（`hit` 阶段在 `Duration*0.6=1.02s`，而打断在
+  施放后 0.55s），也没有收招切回（`animEnd switch`）；这两个"没发生"正是收招/命中的预期行为。
 
 ### 未验证项
 
-- `Die` 没有运行期用例：只有编译 + 结构校验，`OwnerComp.StopTree()` + `Destroy()` 的实际行为未跑；
-- `EnterStun` 与技能打断没有构造用例；
-- 多 AI 共享同一棵树的冷却记账：`UTSkillCooldownSubsystem` 按 Owner 分 key，结构支持，但未实测；
-- 没有对象池，因此"池化复用后状态复位"在 UE 侧不适用（节点实例内存复用已间接验证）。
-
----
+- **真实对象池**：UE 没有 Unity 的对象池概念，本用例验证的是**等价语义**（destroy → 同位置新建
+  Actor/控制器/树实例 → 节点实例内存/统计/冷却全部重建），不是"从池里取出复用同一 UObject"；
+- **多 AI 规模**：只验了 4 AI + 1 个 Dummy，未做 8/16 怪、多目标、不同树混跑；
+- **Die 的后续清理**：验证了 Pawn 销毁 + 树停止，但 AIController 本身仍留在世界里（未做控制器回收/复用时序）；
+- **打断的其它来源**：只用 `ReactiveSelector + Guard` 抢占制造打断；未验 `StopTree`、Pawn 死亡、外部
+  直接 `Abort` 等打断来源；也没有"打断后主动切回 idle"（当前语义就是不做）；
+- **`EnterStun` 的移动禁用**：只 `StopMovementImmediately` + 任务持续 `Seconds`，没有做真实 movement mode/
+  输入禁用（UE 侧没有 CharacterMovement 的测试 Pawn），所以"硬直期间不能移动"只由任务占位保证；
+- **NavMesh 路径**：多 AI/回出生点仍只跑了 `nav=0 fallback=direct` 直线退化路径（本工程无 NavMesh）；
+- **打包后跑 L4**：L4 四个用例只在编辑器 `-game` 下跑过，没有重新打包重跑（L5 打包证据仍是 animEnd 树）。
 
 ## L5 打包
 
@@ -285,6 +360,19 @@ UE="/Users/Shared/Epic Games/UE_5.8/Engine"
   其它树（战斗全链路/巡逻/parity）没有逐个打包重跑。
 
 ---
+
+## 证据索引（v1.7.0）
+
+| 文件 | 内容 |
+|---|---|
+| `evidence/ue_runtime_l4.log` | **L4 四个用例运行期日志**（Die/Stun/Multi/Reuse，1094 行 `[BT]/[TEST]` 原样摘录；含分段说明共 1171 行） |
+| `evidence/l4_verify_report.json` | **L4 机器校验报告：91/91 checks passed**（Die/Stun/Multi/Reuse 四段） |
+| `evidence/ue_build_v170.log` | v1.7.0 编译日志（8 个动作，`Result: Succeeded`，0 error） |
+| `evidence/bt_build_report_die.json` / `bt_validate_report_die.json` / `deps_report_die.json` | `BT_MonsterDie` 生成 + 结构校验 7/7 + 依赖 |
+| `evidence/bt_build_report_stun.json` / `bt_validate_report_stun.json` / `deps_report_stun.json` | `BT_MonsterStun` 生成 + 结构校验 11/11 + 依赖 |
+| `evidence/bt_build_report_multi.json` / `bt_validate_report_multi.json` / `deps_report_multi.json` | `BT_MonsterMulti` 生成 + 结构校验 8/8 + 依赖 |
+| `evidence/place_l4_die_report.json` / `_stun_` / `_multi_` / `_reuse_` | 4 个 L4 用例的 runner 放置记录（Mode/树/时长/保存成功） |
+| `evidence/unit_tests_v170.txt` | 单元测试回归（生成器 13/13、UE 环境探测 21/21） |
 
 ## 证据索引（v1.6.0）
 

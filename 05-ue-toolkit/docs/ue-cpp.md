@@ -12,6 +12,7 @@ Xcode 装好并接受许可后，UE C++ 才能编译。本目录是验证过的�
 | v1.4.0 新任务 | `BTTask_Patrol` + 扩展后的 `RuntimeTestRunnerFull` | ✅ 编译通过，运行期 8 秒验证（见 `docs/verification.md`） |
 | v1.5.0 新节点 | 5 任务 + `BTComposite_ReactiveSelector`/`BTComposite_Invert` + `BTDecorator_Guard` + `UTSkillCooldownSubsystem` | ✅ 编译 0 error；生成/校验全 true；12 秒运行期验证抢占/回退/冷却（见 `docs/ue-mapping.md`） |
 | v1.6.0 animEnd | `BTTask_CastSkill` 增加 `AnimClipName`/`AnimLength`/`AnimEnd`/`RetractDuration`；`AUTTestGameMode` 打包运行入口 | ✅ 编译 0 error；运行期切回进度 `animNorm=0.400`（4/4，目标 0.400）；macOS Development 打包产物运行通过（见 `docs/acceptance-matrix.md` L5） |
+| v1.7.0 L4 生命周期 | 冷却子系统观测统计、`EnterStun` 延迟硬直 + 打断记账、`Die` 的 `remaining_ai`、新增 `ARuntimeTestRunnerL4`（Die/Stun/Multi/Reuse） | ✅ 编译 0 error（8 动作）；四用例运行期日志 + 机器校验 **91/91**（见 `docs/acceptance-matrix.md` L4） |
 
 ## 两个关键坑
 
@@ -135,6 +136,33 @@ public:
   抢占交给 `ReactiveSelector`；`TickNode` 里只在“结果变化”时调用 `ConditionalFlowAbort`，避免每帧刷日志；
 - UENUM 在 Python 里是 `unreal.UTBlackboardValueType.INT` 这种（UENUM 名去掉前导 E、成员 UPPER_SNAKE）；
 - `TArray<FString>` / `TArray<float>` 属性可以直接 `set_editor_property(prop, [..])`，生成器已封装。
+
+## v1.7.0 L4 相关的改动（源码在 `ue-project/Source/UETasks/`）
+
+| 类/文件 | 改动 |
+|---|---|
+| `UUTSkillCooldownSubsystem` | 增加按 Owner 隔离的观测统计：`RecordCast`/`RecordHit`/`RecordInterruptedCast`/`RecordCooldownReject` + 读取接口 + `DescribeSkillStats`；`TakeLastInterruptedCast` 供 EnterStun 打 `interrupt_cast=1 skill=...` |
+| `BTTask_EnterStun` | 真正的延迟硬直：停移动 → InProgress `Seconds` 秒 → Succeeded；被高优先级打断打 `EnterStun interrupted`；进入时记录被中断的技能 |
+| `BTTask_Die` | `[BT] Die self=... remaining_ai=...`（统计其他存活 AI）；先 StopTree 再 Destroy |
+| `BTTask_CastSkill` | 日志全带 `cast=N`；冷却拒绝/施放/命中/打断接入统计；打断登记技能 id |
+| `BTTask_CastBestSkill` | 日志全带 `ai=<PawnName>`；施放/命中接入统计 |
+| `ARuntimeTestRunnerL4` | 四模式 runner（`Mode=Die/Stun/Multi/Reuse`）；Multi 支持 4 AI 错开 `StaggerSeconds` 启动；Reuse 支持 destroy + 同位置重建 |
+| `place_tree_runner.py` | 支持 `RuntimeTestRunnerL4`：`DSH_L4_MODE` / `DSH_SECONDARY_TREE` / `DSH_STUN_AT` |
+
+L4 runner 用法（其余用例只改 `DSH_L4_MODE`/`DSH_TREE`/时长）：
+
+```bash
+# 放置（以 Stun 为例）
+DSH_RUNNER_CLASS=RuntimeTestRunnerL4 DSH_L4_MODE=Stun \
+DSH_TREE=/Game/AI/BT_MonsterStun.BT_MonsterStun DSH_RUN_SECONDS=7 DSH_STUN_AT=1.5 \
+DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_l4_stun_report.json" \
+"$UE/Binaries/Mac/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject \
+  -run=pythonscript -script=ue-project/place_tree_runner.py -nullrhi -unattended -nosplash -stdout
+# 跑 + 机器校验
+"$UE/Binaries/Mac/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject /Game/Maps/TestMap \
+  -game -nullrhi -unattended -nosplash -stdout
+cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
+```
 
 运行期 runner（v1.5.0）：
 

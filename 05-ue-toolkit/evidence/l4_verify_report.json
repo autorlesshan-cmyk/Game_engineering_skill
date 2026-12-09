@@ -1,0 +1,482 @@
+{
+  "source": "evidence/ue_runtime_l4.log",
+  "modes": {
+    "Die": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "Die 日志含 self/remaining_ai",
+          "ok": true,
+          "detail": "[BT] Die self=TestAgentPawn_0 remaining_ai=1"
+        },
+        {
+          "name": "Die 时 remaining_ai=1（另一只 AI 还活着）",
+          "ok": true,
+          "detail": "remaining_ai=1"
+        },
+        {
+          "name": "Die 后 Pawn 已销毁（self_valid=0）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "存在 [TEST] die RESULT",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "die RESULT self_destroyed=1",
+          "ok": true,
+          "detail": "self_destroyed=1"
+        },
+        {
+          "name": "die RESULT self_tree_running=0",
+          "ok": true,
+          "detail": "self_tree_running=0"
+        },
+        {
+          "name": "die RESULT other_ai_alive=1",
+          "ok": true,
+          "detail": "other_ai_alive=1"
+        },
+        {
+          "name": "die RESULT other_moved_after_die=1",
+          "ok": true,
+          "detail": "other_moved_after_die=1"
+        },
+        {
+          "name": "die RESULT remaining_ai=1",
+          "ok": true,
+          "detail": "remaining_ai=1"
+        },
+        {
+          "name": "die RESULT other_casts_after_die>0（其他 AI 的树继续跑）",
+          "ok": true,
+          "detail": "other_casts_after_die=2"
+        },
+        {
+          "name": "die RESULT other_hits_after_die>0（其他 AI 的树继续跑）",
+          "ok": true,
+          "detail": "other_hits_after_die=2"
+        },
+        {
+          "name": "找到另一只 AI 的 spawn 日志",
+          "ok": true,
+          "detail": "TestAgentPawn_1"
+        },
+        {
+          "name": "Die 之后其他 AI 仍有 CastBestSkill start/hit 日志",
+          "ok": true,
+          "detail": "4 行"
+        },
+        {
+          "name": "Die 之后其他 AI 仍在选敌",
+          "ok": true,
+          "detail": "2 行"
+        },
+        {
+          "name": "Die 之后其他 AI 仍打出命中",
+          "ok": true,
+          "detail": "2 次"
+        }
+      ]
+    },
+    "Stun": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "技能任务被打断（skill interrupted）",
+          "ok": true,
+          "detail": "[BT] skill interrupted id=melee_01 cast=1 result=2, cooldown starts now (lastEnd=1.50)"
+        },
+        {
+          "name": "打断结果为 Aborted（result=2，EBTNodeResult::Aborted）",
+          "ok": true,
+          "detail": "result=2"
+        },
+        {
+          "name": "EnterStun 执行并记录 interrupt_cast=1",
+          "ok": true,
+          "detail": "[BT] EnterStun self=TestAgentPawn_0 seconds=0.40 interrupt_cast=1 skill=melee_01"
+        },
+        {
+          "name": "EnterStun interrupt_cast=1",
+          "ok": true,
+          "detail": "[BT] EnterStun self=TestAgentPawn_0 seconds=0.40 interrupt_cast=1 skill=melee_01"
+        },
+        {
+          "name": "EnterStun skill=melee_01",
+          "ok": true,
+          "detail": "[BT] EnterStun self=TestAgentPawn_0 seconds=0.40 interrupt_cast=1 skill=melee_01"
+        },
+        {
+          "name": "EnterStun 正常结束（Second 秒后 end）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "硬直分支执行到最后（stun-branch-exit 日志）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "被打断的 cast=1 没有 animEnd defer（收招未提交）",
+          "ok": true,
+          "detail": "defer casts=[2]"
+        },
+        {
+          "name": "被打断的 cast=1 没有 animEnd switch（没有切回 idle）",
+          "ok": true,
+          "detail": "switch casts=[2]"
+        },
+        {
+          "name": "后续成功施放仍有 animEnd defer/switch（收招逻辑本身没被删）",
+          "ok": true,
+          "detail": "defer=[2] switch=[2]"
+        },
+        {
+          "name": "打断后冷却照常开始（下一次施放前出现 skill cooldown reject）",
+          "ok": true,
+          "detail": "7 行"
+        },
+        {
+          "name": "冷却剩余时间递减（从打断时刻起算）",
+          "ok": true,
+          "detail": "remaining=[2.6, 2.19, 1.79, 1.38, 0.98, 0.57, 0.17]"
+        },
+        {
+          "name": "冷却结束后再次施放（打断不阻塞后续施放）",
+          "ok": true,
+          "detail": "next_start_index=91"
+        },
+        {
+          "name": "存在 [TEST] stun RESULT",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "stun RESULT triggered=1",
+          "ok": true,
+          "detail": "[TEST] stun RESULT t=7.00 triggered=1 interrupts=1 casts=2 hits=1 rejects=8 post_interrupt_rejects=8 stun_at=1.50 stun_triggered_t=1.50 pos=(280,400,0)"
+        },
+        {
+          "name": "stun RESULT interrupts=1",
+          "ok": true,
+          "detail": "[TEST] stun RESULT t=7.00 triggered=1 interrupts=1 casts=2 hits=1 rejects=8 post_interrupt_rejects=8 stun_at=1.50 stun_triggered_t=1.50 pos=(280,400,0)"
+        },
+        {
+          "name": "stun RESULT post_interrupt_rejects>0（冷却拒绝可观察）",
+          "ok": true,
+          "detail": "post_interrupt_rejects=8"
+        },
+        {
+          "name": "stun RESULT casts>=2（打断后冷却结束还能再施放）",
+          "ok": true,
+          "detail": "casts=2"
+        }
+      ]
+    },
+    "Multi": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "存在 [TEST] multi ai=N casts= hits= minDist=",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "multi ai=4",
+          "ok": true,
+          "detail": "ai=4"
+        },
+        {
+          "name": "multi casts>0",
+          "ok": true,
+          "detail": "casts=13"
+        },
+        {
+          "name": "multi hits>0",
+          "ok": true,
+          "detail": "hits=13"
+        },
+        {
+          "name": "multi minDist>50（无位置重叠）",
+          "ok": true,
+          "detail": "minDist=169.7"
+        },
+        {
+          "name": "multi overlap_pairs=0（两两距离 < 50 = 0 次）",
+          "ok": true,
+          "detail": "overlap_pairs=0"
+        },
+        {
+          "name": "4 个 AI 全部存活",
+          "ok": true,
+          "detail": "alive=4"
+        },
+        {
+          "name": "4 个 AI 都选中了目标",
+          "ok": true,
+          "detail": "targets_ok=4"
+        },
+        {
+          "name": "hits 账目一致（每 AI hits 之和 = Dummy 受击数）",
+          "ok": true,
+          "detail": "hits=13 dummy_hits=13 consistent=1"
+        },
+        {
+          "name": "4 个 AI 各有逐项统计行",
+          "ok": true,
+          "detail": "4 行"
+        },
+        {
+          "name": "ai0 独立选敌（target=TargetDummy_0）",
+          "ok": true,
+          "detail": "target=TargetDummy_0"
+        },
+        {
+          "name": "ai0 有施放（casts>=1）",
+          "ok": true,
+          "detail": "casts=4"
+        },
+        {
+          "name": "ai0 施放过 skill_a（skill_a>=1）",
+          "ok": true,
+          "detail": "skill_a=2"
+        },
+        {
+          "name": "ai0 有命中（hits>=1）",
+          "ok": true,
+          "detail": "hits=4"
+        },
+        {
+          "name": "ai0 alive=1",
+          "ok": true,
+          "detail": "alive=1"
+        },
+        {
+          "name": "ai1 独立选敌（target=TargetDummy_0）",
+          "ok": true,
+          "detail": "target=TargetDummy_0"
+        },
+        {
+          "name": "ai1 有施放（casts>=1）",
+          "ok": true,
+          "detail": "casts=4"
+        },
+        {
+          "name": "ai1 施放过 skill_a（skill_a>=1）",
+          "ok": true,
+          "detail": "skill_a=2"
+        },
+        {
+          "name": "ai1 有命中（hits>=1）",
+          "ok": true,
+          "detail": "hits=4"
+        },
+        {
+          "name": "ai1 alive=1",
+          "ok": true,
+          "detail": "alive=1"
+        },
+        {
+          "name": "ai2 独立选敌（target=TargetDummy_0）",
+          "ok": true,
+          "detail": "target=TargetDummy_0"
+        },
+        {
+          "name": "ai2 有施放（casts>=1）",
+          "ok": true,
+          "detail": "casts=3"
+        },
+        {
+          "name": "ai2 施放过 skill_a（skill_a>=1）",
+          "ok": true,
+          "detail": "skill_a=2"
+        },
+        {
+          "name": "ai2 有命中（hits>=1）",
+          "ok": true,
+          "detail": "hits=3"
+        },
+        {
+          "name": "ai2 alive=1",
+          "ok": true,
+          "detail": "alive=1"
+        },
+        {
+          "name": "ai3 独立选敌（target=TargetDummy_0）",
+          "ok": true,
+          "detail": "target=TargetDummy_0"
+        },
+        {
+          "name": "ai3 有施放（casts>=1）",
+          "ok": true,
+          "detail": "casts=2"
+        },
+        {
+          "name": "ai3 施放过 skill_a（skill_a>=1）",
+          "ok": true,
+          "detail": "skill_a=1"
+        },
+        {
+          "name": "ai3 有命中（hits>=1）",
+          "ok": true,
+          "detail": "hits=2"
+        },
+        {
+          "name": "ai3 alive=1",
+          "ok": true,
+          "detail": "alive=1"
+        },
+        {
+          "name": "冷却按 AI 隔离（A 冷却 skip 的同时 B 能 start 同一技能）",
+          "ok": true,
+          "detail": "TestAgentPawn_0 开始 skill_a，同时 TestAgentPawn_1 的 skill_a 仍在冷却 remaining=5.80s"
+        },
+        {
+          "name": "4 个 AI 都独立开始过施放",
+          "ok": true,
+          "detail": "started_ai=['TestAgentPawn_0', 'TestAgentPawn_1', 'TestAgentPawn_2', 'TestAgentPawn_3']"
+        },
+        {
+          "name": "skill_a 与 skill_b 都被独立选择过",
+          "ok": true,
+          "detail": "skills=['skill_a', 'skill_b']"
+        },
+        {
+          "name": "没有两两距离 < 50 的重叠记录",
+          "ok": true,
+          "detail": "0 行"
+        }
+      ]
+    },
+    "Reuse": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "ReturnToSpawn 出生点缓存日志出现两次（每次树实例初始化一次）",
+          "ok": true,
+          "detail": "cache 次数=2"
+        },
+        {
+          "name": "存在 reuse destroy 日志（旧 AI 的统计快照）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "旧 AI 被销毁前已有施放（casts>0）",
+          "ok": true,
+          "detail": "casts=2"
+        },
+        {
+          "name": "旧 AI 销毁前处于冷却（cooldown 含 skill_a）",
+          "ok": true,
+          "detail": "cooldown=skill_a:4.86s"
+        },
+        {
+          "name": "旧 Pawn/控制器已销毁（agent_valid=0 controller_valid=0）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "存在 reuse respawn 日志（同位置重新 spawn）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "重建后的 Pawn 位置 = 销毁位置",
+          "ok": true,
+          "detail": "pos=181,400,0 expected=181,400,0"
+        },
+        {
+          "name": "重建后统计从 0 开始（casts=0）",
+          "ok": true,
+          "detail": "casts=0"
+        },
+        {
+          "name": "重建后无冷却（cooldown=None）",
+          "ok": true,
+          "detail": "cooldown=None"
+        },
+        {
+          "name": "旧冷却没有串到新 Pawn（stale_cooling=0）",
+          "ok": true,
+          "detail": "stale_cooling=0"
+        },
+        {
+          "name": "第二次 ReturnToSpawn cache 发生在 destroy 之后",
+          "ok": true,
+          "detail": "cache_index=64 destroy_index=59"
+        },
+        {
+          "name": "第二次 cache 的 spawn = 重新 spawn 的位置（实例缓存重建）",
+          "ok": true,
+          "detail": "cache_spawn=(181,400,0) respawn_pos=(181,400,0)"
+        },
+        {
+          "name": "两次 cache 的值不同（证明不是复用旧实例缓存）",
+          "ok": true,
+          "detail": "first=(0,400,0) second=(181,400,0)"
+        },
+        {
+          "name": "重建后有 CastBestSkill 施放（行为树从初始状态重新跑）",
+          "ok": true,
+          "detail": "2 次"
+        },
+        {
+          "name": "重建后首次施放选 index=0（CastBestSkill 实例状态复位）",
+          "ok": true,
+          "detail": "index=0"
+        },
+        {
+          "name": "重建后首次施放 skipped_cooling=0（冷却/跳过状态不串）",
+          "ok": true,
+          "detail": "skipped_cooling=0"
+        },
+        {
+          "name": "重建后首次施放的 AI 是新 Pawn",
+          "ok": true,
+          "detail": "select_ai=TestAgentPawn_1 respawn_agent=TestAgentPawn_1"
+        },
+        {
+          "name": "存在 [TEST] reuse RESULT",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "reuse RESULT old_destroyed=1",
+          "ok": true,
+          "detail": "old_destroyed=1"
+        },
+        {
+          "name": "reuse RESULT respawned=1",
+          "ok": true,
+          "detail": "respawned=1"
+        },
+        {
+          "name": "reuse RESULT stale_cooldown=0",
+          "ok": true,
+          "detail": "stale_cooldown=0"
+        },
+        {
+          "name": "reuse RESULT tree_restarted=1",
+          "ok": true,
+          "detail": "tree_restarted=1"
+        },
+        {
+          "name": "reuse RESULT fresh_casts>0（重建后树真的在跑）",
+          "ok": true,
+          "detail": "fresh_casts=2"
+        },
+        {
+          "name": "reuse RESULT fresh_hits>0（重建后命中账目重新累计）",
+          "ok": true,
+          "detail": "fresh_hits=2"
+        }
+      ]
+    }
+  },
+  "ok": true,
+  "summary": "91/91 checks passed"
+}

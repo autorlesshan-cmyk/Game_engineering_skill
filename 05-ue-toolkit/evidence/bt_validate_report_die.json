@@ -1,0 +1,48 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_die.json",
+  "asset": "/Game/AI/BT_MonsterDie",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterDie"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterDie"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterDie_BB.BT_MonsterDie_BB' (0x62fa2a33ea0) Class 'BlackboardData'>"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Sequence[BTTask_Log, BTTask_Wait, BTTask_Die] got=BTComposite_Sequence[BTTask_Log, BTTask_Wait, BTTask_Die]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={} got={}"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {},
+    "got": {}
+  },
+  "redirectors": [],
+  "ok": true
+}

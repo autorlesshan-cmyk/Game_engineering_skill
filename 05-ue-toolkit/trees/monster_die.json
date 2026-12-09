@@ -1,0 +1,24 @@
+{
+  "name": "BT_MonsterDie",
+  "blackboard": [],
+  "root": {
+    "type": "Sequence",
+    "children": [
+      {
+        "type": "Log",
+        "args": {
+          "text": "die-ai-ready"
+        }
+      },
+      {
+        "type": "Wait",
+        "args": {
+          "seconds": 0.5
+        }
+      },
+      {
+        "type": "Die"
+      }
+    ]
+  }
+}

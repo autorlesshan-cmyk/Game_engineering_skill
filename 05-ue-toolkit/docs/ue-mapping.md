@@ -37,10 +37,10 @@ v1.6.0 不改节点清单，只给 `CastSkill` 补 `animEnd` 动画覆盖参数�
 | 15 | 战斗 | `SelectTarget` | `BTTask_SelectTarget` | 自定义 | ✅ 运行期 |
 | 16 | 战斗 | `MoveToTarget` | `BTTask_MoveToTarget` | 自定义 | ✅ 运行期（无 NavMesh 直线退化） |
 | 17 | 战斗 | `CastSkill` | `BTTask_CastSkill` | 自定义 | ✅ 运行期（阶段/命中/冷却拒绝 + v1.6.0 animEnd 切回进度） |
-| 18 | 战斗 | `CastBestSkill` | `BTTask_CastBestSkill` | 自定义 | ✅ 运行期（冷却跳过/全冷却失败/命中） |
+| 18 | 战斗 | `CastBestSkill` | `BTTask_CastBestSkill` | 自定义 | ✅ 运行期（冷却跳过/全冷却失败/命中；v1.7.0 多 AI 冷却隔离） |
 | 19 | 战斗 | `HitBox` | `BTTask_HitBox` | 自定义 | ✅ 运行期 |
-| 20 | 战斗 | `EnterStun` | `BTTask_EnterStun` | 自定义 | ✅ 运行期 |
-| 21 | 战斗 | `Die` | `BTTask_Die` | 自定义 | ✅ 编译 + 结构校验（未单独跑运行期） |
+| 20 | 战斗 | `EnterStun` | `BTTask_EnterStun` | 自定义 | ✅ 运行期（v1.7.0：延迟硬直 + 打断施放 interrupt_cast） |
+| 21 | 战斗 | `Die` | `BTTask_Die` | 自定义 | ✅ 运行期（v1.7.0：自毁 + 其他 AI 不受影响，remaining_ai 日志） |
 | 22 | 战斗 | `ReturnToSpawn` | `BTTask_ReturnToSpawn` | 自定义 | ✅ 运行期 |
 | 23 | 移动 | `Patrol` | `BTTask_Patrol` | 自定义 | ✅ 运行期 |
 | — | 额外 | `LockTarget`（UE 侧额外） | `BTTask_LockTarget` | 自定义 | ✅ 运行期 |
@@ -160,12 +160,58 @@ UE 侧没有真实 Animator，用**可测动画时钟**模拟：`animNorm = 施�
   施放结束（或被打断）时登记冷却。
 - 冷却记账：`UUTSkillCooldownSubsystem`（**GameInstance 子系统**），`TMap<Owner, TMap<SkillId, EndTime>>`，
   同一 AI 的多个技能节点/多棵子树共享；从施放结束起算，打断也算一次。
-- 运行期证据（12 秒）：
+- 日志字段（v1.7.0 起全部带 `ai=<PawnName>`，便于把多 AI 的行归属到具体 AI）：
+  `[BT] CastBestSkill select ai=... index=... id=... skipped_cooling=...` /
+  `skip ai=... id=... cooling remaining=...s` / `start ai=... id=...` /
+  `hit ai=... target=...` / `all_cooling ai=...`。
+- 运行期证据（12 秒，单 AI）：
   - 首次 `select index=0 id=skill_a skipped_cooling=0` → 命中 `dummy hit dmg=10 hits=1`；
   - 冷却后 `skip id=skill_a cooling remaining=3.92s` → `select index=1 id=skill_b skipped_cooling=1`；
   - 双冷却 `skip skill_a remaining=1.51s` + `skip skill_b remaining=2.99s` →
     `all_cooling skills=2 skipped=2 result=failed`；
   - 冷却结束 `select index=0 id=skill_a skipped_cooling=0`（再次轮到高优先技能）。
+- **多 AI 冷却隔离（v1.7.0）**：4 个 AI 各自跑同一棵 `BT_MonsterMulti`（`CastBestSkill` cooldowns
+  `skill_a=6s / skill_b=5s`），行为树错开 0.8s 启动。实测 10 秒
+  `[TEST] multi ai=4 casts=13 hits=13 minDist=169.7 overlap_pairs=0 alive=4 targets_ok=4
+  dummy_hits=13 hits_consistent=1`，逐 AI `skill_a=2/2/2/1`、`skill_b=2/2/1/1`。
+  隔离证据：同一 1s 窗口内 `[BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a` 与
+  `[BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s` 并存——
+  若冷却全局共享，AI1 不可能在 AI0 冷却期间开始同一技能。证据 `evidence/ue_runtime_l4.log`。
+
+## v1.7.0 L4 相关的节点语义补充
+
+### `EnterStun`（延迟硬直 + 打断记账）
+
+- 类：`UBTTask_EnterStun`；参数 `Seconds`（默认 0.6s）。
+- 行为（v1.7.0 起）：进入时 `StopMovementImmediately`，任务 `InProgress` 持续 `Seconds` 秒，
+  到点返回 Succeeded；被更高优先级分支打断时打 `[BT] EnterStun interrupted self=... result=...`。
+- 打断记账：进入时向 `UUTSkillCooldownSubsystem::TakeLastInterruptedCast` 取“最近一次被打断的技能”，
+  打 `[BT] EnterStun self=<Pawn> seconds=0.40 interrupt_cast=1 skill=<SkillId>`；
+  “被打断技能”由 `BTTask_CastSkill`/`BTTask_CastBestSkill` 的 `OnTaskFinished(Aborted)` 写入。
+- 与 Unity 的差异（如实）：UE 侧没有 CharacterMovement 的测试 Pawn，硬直只保证“停移动 + 任务占位”，
+  没有 movement mode/输入禁用。
+- 运行期证据（v1.7.0）：`[BT] skill interrupted id=melee_01 cast=1 result=2` →
+  `[BT] EnterStun ... interrupt_cast=1 skill=melee_01` → `EnterStun end` → `stun-branch-exit` →
+  `Guard condition lost key=bStunned(Bool) -> abort branch`。
+
+### `Die`（自毁 + remaining_ai）
+
+- 类：`UBTTask_Die`；无参数。
+- 行为（v1.7.0 起）：先 `OwnerComp.StopTree()`，再销毁自身 Pawn；销毁前打
+  `[BT] Die self=<Pawn> remaining_ai=<N>`（N = 世界里其他“有 Possess Pawn 的 AAIController”数量，
+  用于验证其他 AI 是否还活着），销毁后补 `[BT] Die destroyed self_valid=0 remaining_ai=<N>`。
+- 运行期证据（v1.7.0）：`[BT] Die self=TestAgentPawn_0 remaining_ai=1`；
+  `[TEST] die RESULT ... self_destroyed=1 self_tree_running=0 other_ai_alive=1
+  other_moved_after_die=1 other_casts_after_die=2 other_hits_after_die=2`。
+- 未验：AIController 本身的回收/复用时序（只停了树、销毁了 Pawn）。
+
+### `CastSkill` 的打断语义（v1.7.0 补充）
+
+- 打断时 `OnTaskFinished(Aborted)`：写 `LastEndTime = Now`（冷却从打断时刻起算），登记“被打断技能”，
+  打 `[BT] skill interrupted id=... cast=N result=2, cooldown starts now (lastEnd=...)`；
+- **收招逻辑不执行**：`TickTask` 不再运行，`animEnd switch` 不会出现（被打断的 `cast=1` 只有 start/interrupted）；
+- 冷却判定沿用 `Now - LastEndTime < Cooldown`：实测打断后 `remaining=2.60→…→0.17 reject`，
+  冷却结束再次施放（`cast=2` 有完整 `animEnd defer→switch`）。
 
 ## 生成器 v1.5.0 扩展
 
@@ -272,10 +318,12 @@ runner：`ARuntimeTestRunnerParity`（`ue-project/` 的 `place_tree_runner.py` �
 | `Parallel` 运行期语义 | 仍只验证到生成 + 结构校验（SimpleParallel 中断/背景树清理未单独跑） |
 | `Guard` 的 TargetValid 变体 | 运行期只跑了 `BlackboardKey` 变体；TargetValid 变体在 `BT_MonsterParity` 里做了结构 + 参数回读校验 |
 | `ReactiveSelector` 与 Unity 的语义差异 | “可用”只能由装饰器条件表达（UE 没有“试跑才知道”的每帧 tick）；抢占会复位旧分支（Unity 普通 Selector 不会） |
-| `CastBestSkill` 多 AI 共享冷却 | 子系统按 Owner 分 key，结构上支持多 AI；本次运行期只有 1 个 AI |
-| `Die` 运行期 | 只有编译 + 结构校验，没有单独跑“死亡”用例 |
 | 有 NavMesh 的路径分支 | 本工程未烘焙 NavMesh，移动类节点只验证了直线退化路径 |
 | 打包后运行 | 只在 `-game` 未打包环境跑过 |
+| L4 多 AI 规模 | v1.7.0 只验 4 AI + 1 Dummy；8/16 怪、多目标、不同树混跑未验 |
+| 对象复用 | UE 无对象池；L4 验的是 destroy + 同位置新建（新 Actor/控制器/树实例）的等价语义 |
+| `Die` 的控制器回收 | 只验 Pawn 销毁 + 树停止；AIController 仍留在世界，未验回收/复用时序 |
+| L4 打包回归 | L4 四用例只在编辑器 `-game` 跑过，打包证据仍是 animEnd 树（L5） |
 
 ## 装饰器脚本化（v1.4.0 结论，继续有效）
 

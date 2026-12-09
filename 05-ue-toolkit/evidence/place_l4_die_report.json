@@ -1,0 +1,24 @@
+{
+  "level": "/Game/Maps/TestMap",
+  "tree": "/Game/AI/BT_MonsterDie.BT_MonsterDie",
+  "run_seconds": 5.0,
+  "runner_class": "RuntimeTestRunnerL4",
+  "destroy_target_at": -1.0,
+  "out": "/Users/hanzijian/Documents/ue-cpp/place_l4_Die_report.json",
+  "l4_mode": "Die",
+  "secondary_tree": "/Game/AI/BT_MonsterMulti.BT_MonsterMulti",
+  "stun_at": 1.5,
+  "removed": [
+    "RuntimeTestRunnerL4"
+  ],
+  "spawned": "<Object '/Game/Maps/TestMap.TestMap:PersistentLevel.RuntimeTestRunnerL4_0' (0x93b711eb400) Class 'RuntimeTestRunnerL4'>",
+  "properties": {
+    "tree_path": "/Game/AI/BT_MonsterDie.BT_MonsterDie",
+    "run_seconds": "5.0",
+    "mode": "Die",
+    "secondary_tree_path": "/Game/AI/BT_MonsterMulti.BT_MonsterMulti",
+    "stun_at": "1.5",
+    "destroy_at": "2.5"
+  },
+  "saved": true
+}

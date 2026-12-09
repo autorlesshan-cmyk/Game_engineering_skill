@@ -1,0 +1,283 @@
+{
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_stun.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "EnterStun",
+      "ue": "BTTask_EnterStun"
+    },
+    {
+      "depth": 2,
+      "node": "Log",
+      "ue": "BTTask_Log"
+    },
+    {
+      "depth": 2,
+      "node": "SetBlackboard",
+      "ue": "BTTask_SetBlackboard"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 2,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 2,
+      "node": "IsTargetValid",
+      "ue": "BTTask_IsTargetValid"
+    },
+    {
+      "depth": 2,
+      "node": "LockTarget",
+      "ue": "BTTask_LockTarget"
+    },
+    {
+      "depth": 2,
+      "node": "MoveToTarget",
+      "ue": "BTTask_MoveToTarget"
+    },
+    {
+      "depth": 3,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
+    },
+    {
+      "depth": 3,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 2,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    },
+    {
+      "depth": 2,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 0,
+      "node": "ReactiveSelector",
+      "ue": "BTComposite_ReactiveSelector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterStun_BB.BT_MonsterStun_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "composite_services_readback": [
+    {
+      "node": "ReactiveSelector",
+      "services": [
+        "BTService_ReactiveSelectorDriver"
+      ]
+    }
+  ],
+  "warnings": [],
+  "decorators_applied": [
+    {
+      "node": "Sequence",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Guard",
+          "ue": "BTDecorator_Guard",
+          "props": {
+            "target_class": "None",
+            "key": "bStunned",
+            "target_key": "TargetActor",
+            "expected_int": "0",
+            "expected_bool": "True",
+            "expected_float": "0.0",
+            "tolerance": "0.0010000000474974513",
+            "condition_type": "<UTGuardConditionType.BLACKBOARD_KEY: 0>",
+            "value_type": "<UTBlackboardValueType.BOOL: 2>",
+            "compare_op": "<UTBlackboardCompareOp.EQUAL: 0>"
+          }
+        }
+      ]
+    }
+  ],
+  "props_applied": [
+    {
+      "node": "EnterStun",
+      "values": {
+        "seconds": "0.4000000059604645"
+      }
+    },
+    {
+      "node": "Log",
+      "values": {
+        "text": "stun-branch-exit",
+        "log_warning": "False"
+      }
+    },
+    {
+      "node": "SetBlackboard",
+      "values": {
+        "key": "bStunned",
+        "object_source_key": "TargetActor",
+        "int_value": "1",
+        "bool_value": "False",
+        "float_value": "1.0",
+        "value_type": "<UTBlackboardValueType.BOOL: 2>"
+      }
+    },
+    {
+      "node": "SelectTarget",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xaf45c6da000) Class 'Class'>",
+        "target_key": "TargetActor",
+        "radius": "2000.0"
+      }
+    },
+    {
+      "node": "IsTargetValid",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xaf45c6da000) Class 'Class'>",
+        "target_key": "TargetActor"
+      }
+    },
+    {
+      "node": "LockTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "lock_key": "bTargetLocked"
+      }
+    },
+    {
+      "node": "MoveToTarget",
+      "values": {
+        "target_key": "TargetActor",
+        "stop_distance": "120.0",
+        "move_speed": "300.0"
+      }
+    },
+    {
+      "node": "CastSkill",
+      "values": {
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xaf45c6da000) Class 'Class'>",
+        "skill_id": "melee_01",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "duration": "1.7000000476837158",
+        "cooldown": "3.0",
+        "hit_radius": "200.0",
+        "damage": "10.0",
+        "anim_length": "4.25",
+        "anim_end": "0.4000000059604645",
+        "retract_duration": "0.5"
+      }
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterStun.BT_MonsterStun",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_ReactiveSelector",
+      "name": "BTComposite_ReactiveSelector_0",
+      "decorators": [],
+      "services": [
+        "BTService_ReactiveSelectorDriver"
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0",
+      "decorators": [
+        {
+          "class": "BTDecorator_Guard"
+        }
+      ]
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_EnterStun",
+      "name": "BTTask_EnterStun_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SetBlackboard",
+      "name": "BTTask_SetBlackboard_0",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_IsTargetValid",
+      "name": "BTTask_IsTargetValid_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_LockTarget",
+      "name": "BTTask_LockTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_MoveToTarget",
+      "name": "BTTask_MoveToTarget_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_1",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_0",
+      "decorators": []
+    },
+    {
+      "depth": 3,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0",
+      "decorators": []
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_3",
+      "decorators": []
+    }
+  ],
+  "ok": true
+}

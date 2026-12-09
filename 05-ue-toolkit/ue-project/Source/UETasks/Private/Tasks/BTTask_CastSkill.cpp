@@ -2,6 +2,8 @@
 #include "AIController.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/GameInstance.h"
+#include "Skills/UTSkillCooldownSubsystem.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 
@@ -45,6 +47,13 @@ namespace
     FString ClipNameOrNone(const FName& ClipName)
     {
         return ClipName.IsNone() ? FString(TEXT("None")) : ClipName.ToString();
+    }
+
+    /** 冷却/观测统计子系统：拿不到（无 GameInstance / 无 World）时返回 nullptr，调用方要判空。 */
+    UUTSkillCooldownSubsystem* GetCooldownSubsystem(const APawn* Pawn)
+    {
+        UGameInstance* GameInstance = Pawn ? Pawn->GetGameInstance() : nullptr;
+        return GameInstance ? GameInstance->GetSubsystem<UUTSkillCooldownSubsystem>() : nullptr;
     }
 }
 
@@ -92,6 +101,10 @@ EBTNodeResult::Type UBTTask_CastSkill::ExecuteTask(UBehaviorTreeComponent& Owner
             const float Remaining = Cooldown - SinceEnd;
             UE_LOG(LogTemp, Log, TEXT("[BT] skill cooldown id=%s remaining=%.2fs cooldown=%.2fs reject"),
                 *SkillId.ToString(), Remaining, Cooldown);
+            if (UUTSkillCooldownSubsystem* Cooldowns = GetCooldownSubsystem(Pawn))
+            {
+                Cooldowns->RecordCooldownReject(Pawn, SkillId.ToString());
+            }
             return EBTNodeResult::Failed;
         }
     }
@@ -131,6 +144,11 @@ EBTNodeResult::Type UBTTask_CastSkill::ExecuteTask(UBehaviorTreeComponent& Owner
         TEXT("animClip=%s animLen=%.3fs animEnd=%.3f retract=%.2fs"),
         *SkillId.ToString(), Memory->CastIndex, Duration, Cooldown, HitRadius, Damage,
         *ClipNameOrNone(AnimClipName), Memory->AnimLength, Memory->AnimEnd, RetractDuration);
+
+    if (UUTSkillCooldownSubsystem* Cooldowns = GetCooldownSubsystem(Pawn))
+    {
+        Cooldowns->RecordCast(Pawn, SkillId.ToString());
+    }
 
     return EBTNodeResult::InProgress;
 }
@@ -178,9 +196,10 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
         {
             const float DueSeconds = Memory->AnimEnd * Memory->AnimLength;
             UE_LOG(LogTemp, Log,
-                TEXT("[BT] animEnd defer skill=%s clip=idle elapsed=%.3fs animNorm=%.3f animEnd=%.3f ")
+                TEXT("[BT] animEnd defer skill=%s cast=%d clip=idle elapsed=%.3fs animNorm=%.3f animEnd=%.3f ")
                 TEXT("due=%.3fs bindLen=%.3fs"),
-                *SkillId.ToString(), Elapsed, AnimNorm, Memory->AnimEnd, DueSeconds, Memory->AnimLength);
+                *SkillId.ToString(), Memory->CastIndex, Elapsed, AnimNorm, Memory->AnimEnd, DueSeconds,
+                Memory->AnimLength);
         }
     }
     else if (Memory->bRetractRequested && !Memory->bIdleSwitchDone
@@ -200,8 +219,8 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
         }
         Memory->bCasting = false;
         Memory->LastEndTime = Now;
-        UE_LOG(LogTemp, Log, TEXT("[BT] skill end id=%s elapsed=%.2fs animNorm=%.3f lastSwitchNorm=%.3f"),
-            *SkillId.ToString(), Elapsed, AnimNorm, Memory->LastSwitchNorm);
+        UE_LOG(LogTemp, Log, TEXT("[BT] skill end id=%s cast=%d elapsed=%.2fs animNorm=%.3f lastSwitchNorm=%.3f"),
+            *SkillId.ToString(), Memory->CastIndex, Elapsed, AnimNorm, Memory->LastSwitchNorm);
         FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
     }
 }
@@ -219,9 +238,9 @@ void UBTTask_CastSkill::ExecuteIdleSwitch(UBehaviorTreeComponent& OwnerComp, uin
 
     // 模拟“执行 playAnim idle”：记录切回时刻的真实动画进度（UE 侧没有 Animator，用动画时钟代替）
     UE_LOG(LogTemp, Log,
-        TEXT("[BT] animEnd switch skill=%s clip=idle from=%s elapsed=%.3fs animNorm=%.3f ")
+        TEXT("[BT] animEnd switch skill=%s cast=%d clip=idle from=%s elapsed=%.3fs animNorm=%.3f ")
         TEXT("target=%.3f bindLen=%.3fs reason=%s reached=%d"),
-        *SkillId.ToString(), *ClipNameOrNone(AnimClipName), Elapsed, Memory->AnimNorm,
+        *SkillId.ToString(), Memory->CastIndex, *ClipNameOrNone(AnimClipName), Elapsed, Memory->AnimNorm,
         Memory->AnimEnd, Memory->AnimLength, Reason, bReachedTarget ? 1 : 0);
 }
 
@@ -263,6 +282,16 @@ void UBTTask_CastSkill::PerformHit(UBehaviorTreeComponent& OwnerComp, AAIControl
             UE_LOG(LogTemp, Log, TEXT("[BT] skill hit id=%s target=%s class=%s dmg=%.0f"),
                 *SkillId.ToString(), *Other->GetName(), *Other->GetClass()->GetName(), Damage);
             UGameplayStatics::ApplyDamage(Other, Damage, Controller, Pawn, nullptr);
+            if (Pawn)
+            {
+                if (UGameInstance* GameInstance = Pawn->GetGameInstance())
+                {
+                    if (UUTSkillCooldownSubsystem* Cooldowns = GameInstance->GetSubsystem<UUTSkillCooldownSubsystem>())
+                    {
+                        Cooldowns->RecordHit(Pawn, Other);
+                    }
+                }
+            }
             ++Applied;
         }
     }
@@ -282,8 +311,19 @@ void UBTTask_CastSkill::OnTaskFinished(UBehaviorTreeComponent& OwnerComp, uint8*
         if (World)
         {
             Memory->LastEndTime = World->GetTimeSeconds();
-            UE_LOG(LogTemp, Log, TEXT("[BT] skill interrupted id=%s result=%d, cooldown starts now"),
-                *SkillId.ToString(), static_cast<int32>(TaskResult));
+            UE_LOG(LogTemp, Log,
+                TEXT("[BT] skill interrupted id=%s cast=%d result=%d, cooldown starts now (lastEnd=%.2f)"),
+                *SkillId.ToString(), Memory->CastIndex, static_cast<int32>(TaskResult), Memory->LastEndTime);
+
+            // 记录“被打断的技能”：EnterStun 打断施放后取走它，打 interrupt_cast=1 skill=... 日志。
+            if (AAIController* Controller = OwnerComp.GetAIOwner())
+            {
+                APawn* Pawn = Controller->GetPawn();
+                if (UUTSkillCooldownSubsystem* Cooldowns = GetCooldownSubsystem(Pawn))
+                {
+                    Cooldowns->RecordInterruptedCast(Pawn, SkillId.ToString());
+                }
+            }
         }
     }
     Super::OnTaskFinished(OwnerComp, NodeMemory, TaskResult);

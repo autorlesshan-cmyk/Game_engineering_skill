@@ -1,0 +1,98 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_stun.json",
+  "asset": "/Game/AI/BT_MonsterStun",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterStun"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterStun"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterStun_BB.BT_MonsterStun_BB' (0x950ddad6480) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\"), Name(\"bStunned\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={'root/0': [('BTDecorator_Guard', None)]} got={'root/0': [('BTDecorator_Guard', None)]}"
+    },
+    {
+      "name": "CastSkill animEnd 参数跨进程一致",
+      "ok": true,
+      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25}]"
+    },
+    {
+      "name": "CastSkill animEnd 范围 0~1",
+      "ok": true,
+      "detail": "[0.4]"
+    },
+    {
+      "name": "ReactiveSelector 有驱动服务",
+      "ok": true,
+      "detail": "['BTService_ReactiveSelectorDriver']"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ]
+    },
+    "got": {
+      "root/0": [
+        [
+          "BTDecorator_Guard",
+          null
+        ]
+      ]
+    }
+  },
+  "cast_skill_anim": {
+    "want": [
+      {
+        "animEnd": 0.4,
+        "animClipName": "Combo_Attack_02_All",
+        "animLength": 4.25
+      }
+    ],
+    "got": [
+      {
+        "anim_end": "0.4000000059604645",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "anim_length": "4.25"
+      }
+    ]
+  },
+  "redirectors": [],
+  "ok": true
+}

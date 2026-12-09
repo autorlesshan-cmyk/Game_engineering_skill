@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "Engine/GameInstance.h"
 
 namespace
 {
@@ -91,8 +92,8 @@ EBTNodeResult::Type UBTTask_CastBestSkill::ExecuteTask(UBehaviorTreeComponent& O
         float Remaining = 0.f;
         if (Cooldowns && Cooldowns->IsSkillCoolingDown(Pawn, SkillId, Remaining))
         {
-            UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill skip id=%s cooling remaining=%.2fs"),
-                *SkillId, Remaining);
+            UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill skip ai=%s id=%s cooling remaining=%.2fs"),
+                *Pawn->GetName(), *SkillId, Remaining);
             ++Skipped;
             continue;
         }
@@ -102,8 +103,8 @@ EBTNodeResult::Type UBTTask_CastBestSkill::ExecuteTask(UBehaviorTreeComponent& O
 
     if (ChosenIndex == INDEX_NONE)
     {
-        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill all_cooling skills=%d skipped=%d result=failed"),
-            SkillIds.Num(), Skipped);
+        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill all_cooling ai=%s skills=%d skipped=%d result=failed"),
+            *Pawn->GetName(), SkillIds.Num(), Skipped);
         return EBTNodeResult::Failed;
     }
 
@@ -114,10 +115,15 @@ EBTNodeResult::Type UBTTask_CastBestSkill::ExecuteTask(UBehaviorTreeComponent& O
     Memory->ActiveIndex = ChosenIndex;
 
     UE_LOG(LogTemp, Log,
-        TEXT("[BT] CastBestSkill select index=%d id=%s skipped_cooling=%d duration=%.2fs cooldown=%.2fs"),
-        ChosenIndex, *SkillIds[ChosenIndex], Skipped, Duration, Cooldown);
-    UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill start id=%s hitRadius=%.0f dmg=%.0f"),
-        *SkillIds[ChosenIndex], HitRadius, Damage);
+        TEXT("[BT] CastBestSkill select ai=%s index=%d id=%s skipped_cooling=%d duration=%.2fs cooldown=%.2fs"),
+        *Pawn->GetName(), ChosenIndex, *SkillIds[ChosenIndex], Skipped, Duration, Cooldown);
+    UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill start ai=%s id=%s hitRadius=%.0f dmg=%.0f"),
+        *Pawn->GetName(), *SkillIds[ChosenIndex], HitRadius, Damage);
+
+    if (Cooldowns)
+    {
+        Cooldowns->RecordCast(Pawn, SkillIds[ChosenIndex]);
+    }
 
     return EBTNodeResult::InProgress;
 }
@@ -140,8 +146,8 @@ void UBTTask_CastBestSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* N
     if (!Memory->bHitDone && Elapsed >= Duration * BestSkillHitPhaseRatio)
     {
         Memory->bHitDone = true;
-        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill phase id=%s name=hit elapsed=%.2fs"),
-            *SkillId, Elapsed);
+        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill phase ai=%s id=%s name=hit elapsed=%.2fs"),
+            *Pawn->GetName(), *SkillId, Elapsed);
         PerformHit(OwnerComp, Controller, Pawn);
     }
 
@@ -156,8 +162,8 @@ void UBTTask_CastBestSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* N
                 Cooldowns->StartSkillCooldown(Pawn, SkillId, Cooldown);
             }
         }
-        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill end id=%s elapsed=%.2fs cooldown=%.2fs"),
-            *SkillId, Elapsed, Cooldown);
+        UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill end ai=%s id=%s elapsed=%.2fs cooldown=%.2fs"),
+            *Pawn->GetName(), *SkillId, Elapsed, Cooldown);
         FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
     }
 }
@@ -182,8 +188,20 @@ void UBTTask_CastBestSkill::OnTaskFinished(UBehaviorTreeComponent& OwnerComp, ui
                         SkillId, Cooldown);
                 }
             }
-            UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill interrupted id=%s result=%d cooldown=%.2fs starts now"),
-                *SkillId, static_cast<int32>(TaskResult), Cooldown);
+            APawn* Pawn = OwnerComp.GetAIOwner() ? OwnerComp.GetAIOwner()->GetPawn() : nullptr;
+            UE_LOG(LogTemp, Log,
+                TEXT("[BT] CastBestSkill interrupted ai=%s id=%s result=%d cooldown=%.2fs starts now"),
+                Pawn ? *Pawn->GetName() : TEXT("None"), *SkillId, static_cast<int32>(TaskResult), Cooldown);
+            if (Pawn)
+            {
+                if (UGameInstance* GameInstance = Pawn->GetGameInstance())
+                {
+                    if (UUTSkillCooldownSubsystem* Cooldowns = GameInstance->GetSubsystem<UUTSkillCooldownSubsystem>())
+                    {
+                        Cooldowns->RecordInterruptedCast(Pawn, SkillId);
+                    }
+                }
+            }
         }
     }
     Super::OnTaskFinished(OwnerComp, NodeMemory, TaskResult);
@@ -223,13 +241,23 @@ void UBTTask_CastBestSkill::PerformHit(UBehaviorTreeComponent& OwnerComp, AAICon
                 continue;
             }
             UniqueTargets.Add(Other);
-            UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill hit target=%s class=%s dmg=%.0f"),
-                *Other->GetName(), *Other->GetClass()->GetName(), Damage);
+            UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill hit ai=%s target=%s class=%s dmg=%.0f"),
+                Pawn ? *Pawn->GetName() : TEXT("None"), *Other->GetName(), *Other->GetClass()->GetName(), Damage);
             UGameplayStatics::ApplyDamage(Other, Damage, Controller, Pawn, nullptr);
+            if (Pawn)
+            {
+                if (UGameInstance* GameInstance = Pawn->GetGameInstance())
+                {
+                    if (UUTSkillCooldownSubsystem* Cooldowns = GameInstance->GetSubsystem<UUTSkillCooldownSubsystem>())
+                    {
+                        Cooldowns->RecordHit(Pawn, Other);
+                    }
+                }
+            }
             ++Applied;
         }
     }
 
-    UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill hits=%d dmg=%.0f radius=%.0f"),
-        Applied, Damage, HitRadius);
+    UE_LOG(LogTemp, Log, TEXT("[BT] CastBestSkill hits ai=%s hits=%d dmg=%.0f radius=%.0f"),
+        Pawn ? *Pawn->GetName() : TEXT("None"), Applied, Damage, HitRadius);
 }

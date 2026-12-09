@@ -1,8 +1,8 @@
 {
-  "asset": "/Game/AI/BT_MonsterParityRuntime",
+  "asset": "/Game/AI/BT_MonsterStun",
   "dependencies": [
     {
-      "path": "/Game/AI/BT_MonsterParityRuntime_BB"
+      "path": "/Game/AI/BT_MonsterStun_BB"
     },
     {
       "path": "/Script/AIModule"

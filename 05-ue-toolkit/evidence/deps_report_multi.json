@@ -1,0 +1,17 @@
+{
+  "asset": "/Game/AI/BT_MonsterMulti",
+  "dependencies": [
+    {
+      "path": "/Game/AI/BT_MonsterMulti_BB"
+    },
+    {
+      "path": "/Script/AIModule"
+    },
+    {
+      "path": "/Script/UETasks"
+    }
+  ],
+  "missing": [],
+  "externals": [],
+  "independent": true
+}

@@ -1,5 +1,73 @@
 # 变更记录
 
+## 1.7.0 — L4 生命周期补齐（Die / EnterStun 打断 / 多 AI / 对象复用）
+
+v1.6.0 的 L4 只验了"回出生点 / 冷却 / 重复施放"，本轮补齐四个专项运行期用例，
+并用机器校验脚本把断言固化下来。L4 从 ⚠️ 部分 → **✅（4/4 用例，91/91 断言）**。
+
+- **冷却子系统扩展** `UUTSkillCooldownSubsystem`：除冷却外增加按 Owner（Pawn）隔离的观测统计——
+  施放次数（总/按技能）、命中次数、打断次数、冷却拒绝次数，以及
+  `TakeLastInterruptedCast` / `DescribeSkillStats`。全部以 Owner 为 key：这条既用于
+  "多 AI 冷却隔离"证据，也用于"destroy 重建后统计/冷却从 0 开始"的复用证据。
+- **`BTTask_Die` 运行期**：日志改 `[BT] Die self=<Pawn> remaining_ai=<其他存活 AI>`，
+  先 `OwnerComp.StopTree()` 再 `Destroy()`，销毁后补 `[BT] Die destroyed self_valid=0`。
+  实测：`remaining_ai=1`、自身树停止（`self_tree_running=0`）、另一只 AI 的树继续跑
+  （Die 之后仍有它的选敌/施放/命中；`other_casts_after_die=2 other_hits_after_die=2`）。
+- **`BTTask_EnterStun` 改为真正的延迟硬直**：进入时停移动 → `InProgress` 持续 `Seconds` 秒 →
+  到点 Succeeded；进入时取走"最近被打断的技能"打
+  `[BT] EnterStun ... interrupt_cast=1 skill=...`；被更高优先级打断打 `EnterStun interrupted`。
+  配套 `BTTask_CastSkill` 在 `OnTaskFinished(Aborted)` 时把技能 id 登记进子系统。
+- **打断用例（Stun）**：`ReactiveSelector[ Guard(bStunned)→Sequence[EnterStun, Log, SetBlackboard],
+  战斗分支 ]`；t=1.5s 时把 `bStunned` 置 true，抢占正在施放的 `CastSkill`。实测：
+  - 技能任务返回 **Aborted**：`[BT] skill interrupted id=melee_01 cast=1 result=2, cooldown starts now (lastEnd=1.50)`；
+  - **收招逻辑不执行**：`cast=1` 没有 `animEnd defer/switch`；冷却结束后 `cast=2` 才有
+    `defer 1.200s/animNorm=0.282` → `switch 1.700s/animNorm=0.400`；
+  - **冷却照常开始（判定）**：`OnTaskFinished` 以打断时刻写 `LastEndTime`，下一次 `ExecuteTask`
+    按 `Now-LastEndTime<Cooldown` 拒绝；实测 `remaining=2.60s→2.19→1.79→…→0.17 reject`，
+    冷却结束后 `cast=2` 正常施放。与 Unity `SkillBook` 语义一致，因此不改为"打断不消耗冷却"；
+  - 副作用如实记录：被打断的施放没有命中（打断发生在施放后 0.55s，早于命中帧 1.02s）。
+- **多 AI 同屏（Multi）**：4 个 AI + 1 个 Dummy 跑 10 秒，4 个 AI 的行为树**错开 0.8s 启动**
+  （完全对称的同时启动无法从日志区分"按 AI 隔离"与"全局共享冷却"）。实测：
+  `[TEST] multi ai=4 casts=13 hits=13 minDist=169.7 overlap_pairs=0 samples=40 alive=4 targets_ok=4
+  dummy_hits=13 hits_consistent=1`；逐 AI `skill_a=2/2/2/1`、`skill_b=2/2/1/1`、`hits=4/4/3/2`；
+  **冷却按 AI 隔离**的关键证据：同一 1s 窗口内
+  `[BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a` 与
+  `[BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s` 并存；
+  位置重叠（两两 <50）采样 0 次。
+- **对象复用（Reuse，UE 等价语义）**：`BT_MonsterMulti` 单 AI，t=2.5s 时 destroy 控制器+Pawn，
+  0.3s 后在**同一位置**重新 spawn（新控制器 + 新 Pawn + 新树实例）。实测：
+  - `[TEST] reuse destroy ... agent=TestAgentPawn_0 pos=(181,400,0) casts=2 cooldown=skill_a:4.86s,skill_b:4.47s`
+    → `reuse destroyed ... agent_valid=0 controller_valid=0` →
+    `reuse respawn ... agent=TestAgentPawn_1 pos=(181,400,0) expected_pos=(181,400,0) casts=0 cooldown=None stale_cooling=0`；
+  - `BTTask_ReturnToSpawn` 的实例级出生点缓存**重新初始化**：首次 `cache spawn=(0,400,0)`，
+    重建后第二次 `cache spawn=(181,400,0)`（= 新 spawn 位置，与首次不同）；
+  - `BTTask_CastBestSkill` 实例状态复位：重建后首次 `select index=0 id=skill_a skipped_cooling=0`；
+  - 旧 Pawn 的冷却不串到新 Pawn（`stale_cooling=0`）；`reuse RESULT ... fresh_casts=2 fresh_hits=2
+    tree_restarted=1`。
+- **日志格式补充**：`BTTask_CastSkill` 的 defer/switch/end/interrupted 全部带 `cast=N`；
+  `BTTask_CastBestSkill` 的 skip/all_cooling/select/start/phase/end/interrupted/hit/hits 全部带
+  `ai=<PawnName>`。两条改动让"多 AI / 复用"证据可就地归属到具体 AI，老日志行语义不变。
+- **新增 runner** `ARuntimeTestRunnerL4`（`Mode=Die/Stun/Multi/Reuse`，Multi 支持 `StaggerSeconds`）；
+  `place_tree_runner.py` 支持 `RuntimeTestRunnerL4` 与 `DSH_L4_MODE`/`DSH_SECONDARY_TREE`/`DSH_STUN_AT`。
+- **新增三棵树**：`trees/monster_die.json`（`BT_MonsterDie` 校验 7/7）、
+  `trees/monster_stun.json`（`BT_MonsterStun` 校验 11/11，含 Guard + EnterStun + animEnd CastSkill）、
+  `trees/monster_multi.json`（`BT_MonsterMulti` 校验 8/8，CastBestSkill + ReturnToSpawn）；
+  三棵树生成报告 `ok=true`、依赖 `independent=true`。
+- **新增证据机器校验** `scripts/verify_l4_evidence.py`：解析 `evidence/ue_runtime_l4.log`，
+  对四个用例逐项断言（Die 销毁/其他 AI 继续、Stun Aborted/无收招/冷却递减、Multi 逐 AI 统计/
+  冷却隔离/无重叠/账目一致、Reuse 重建/缓存复位/冷却不串），输出
+  `evidence/l4_verify_report.json` —— **91/91 checks passed**。
+- **运行期证据**：`evidence/ue_runtime_l4.log`（1094 行 `[BT]/[TEST]` 原样摘录，四个用例分段 +
+  每段放置命令与断言说明）、`evidence/place_l4_{die,stun,multi,reuse}_report.json`、
+  `evidence/ue_build_v170.log`（编译 8 动作 0 error）、`evidence/bt_*_{die,stun,multi}.json`。
+- **编译** 0 error（8 个动作，`Result: Succeeded`）。本版修掉/踩到：
+  `SetValueAsBool` 返回值是 `void`（改用写入后 `GetValueAsBool` 校验）；
+  Stun 用例冷却拒绝刷屏（树里加 `Selector[CastSkill, Wait(0.2)]` 节流，7 秒 1064 行 → 8 行）；
+  `stun-branch-exit` 被 Guard 同帧中断（分支顺序改为 `EnterStun→Log→SetBlackboard`）。
+- **文档**：`docs/acceptance-matrix.md` L4 重写（通过标准/逐项证据/冷却判定/未验证项）；
+  `docs/verification.md` 新增 v1.7.0 全链路；`docs/ue-mapping.md`、`docs/ue-cpp.md`、
+  `docs/ue-port-checklist.md`、README 同步；单元测试回归 13/13 + 21/21。
+
 ## 1.6.0 — animEnd 动画覆盖 + L1–L5 验收矩阵 + macOS 打包运行
 
 - `BTTask_CastSkill` 新增 4 个动画参数：`AnimClipName`（FName）、`AnimLength`（float，`<=0` 时按

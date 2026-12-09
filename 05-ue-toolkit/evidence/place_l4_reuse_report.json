@@ -1,0 +1,24 @@
+{
+  "level": "/Game/Maps/TestMap",
+  "tree": "/Game/AI/BT_MonsterMulti.BT_MonsterMulti",
+  "run_seconds": 7.0,
+  "runner_class": "RuntimeTestRunnerL4",
+  "destroy_target_at": 2.5,
+  "out": "/Users/hanzijian/Documents/ue-cpp/place_l4_Reuse_report.json",
+  "l4_mode": "Reuse",
+  "secondary_tree": "",
+  "stun_at": 1.5,
+  "removed": [
+    "RuntimeTestRunnerL4"
+  ],
+  "spawned": "<Object '/Game/Maps/TestMap.TestMap:PersistentLevel.RuntimeTestRunnerL4_1' (0x86a2d95d800) Class 'RuntimeTestRunnerL4'>",
+  "properties": {
+    "tree_path": "/Game/AI/BT_MonsterMulti.BT_MonsterMulti",
+    "run_seconds": "7.0",
+    "mode": "Reuse",
+    "secondary_tree_path": "",
+    "stun_at": "1.5",
+    "destroy_at": "2.5"
+  },
+  "saved": true
+}

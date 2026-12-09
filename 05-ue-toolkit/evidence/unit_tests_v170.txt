@@ -1,0 +1,19 @@
+# v1.7.0 单元测试（纯逻辑，不启动 UE）
+# 
+$ python3 tests/test_bt_from_json.py
+Ran 13 tests in 0.003s
+
+OK
+
+$ python3 tests/test_ue_project.py
+Ran 21 tests in 0.007s
+
+OK
+
+# 另外：L4 证据机器校验（scripts/verify_l4_evidence.py）
+L4 证据校验：91/91 checks passed
+  [PASS] Die
+  [PASS] Stun
+  [PASS] Multi
+  [PASS] Reuse
+报告：evidence/l4_verify_report.json
