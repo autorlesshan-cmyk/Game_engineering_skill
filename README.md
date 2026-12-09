@@ -82,3 +82,4 @@ python3 verify_all.py
 
 - 代码与脚本：MIT（见各目录 `LICENSE`）
 - 文档：CC BY 4.0（见各目录 `LICENSE-docs`）
+
