@@ -1,0 +1,733 @@
+{
+  "source": "evidence/ue_runtime_swarm8.log",
+  "metrics": {
+    "begin": {
+      "ai": 8,
+      "run_seconds": 30.0,
+      "stagger": 0.8,
+      "radius": 600.0,
+      "tree": "BT_MonsterSwarm8",
+      "dummy": "TargetDummy_0",
+      "pos": "2000,2000,0"
+    },
+    "spawns": [
+      {
+        "index": 0,
+        "agent": "TestAgentPawn_0",
+        "pos": "2600,2000,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 0.0
+      },
+      {
+        "index": 1,
+        "agent": "TestAgentPawn_1",
+        "pos": "2424,2424,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 0.8
+      },
+      {
+        "index": 2,
+        "agent": "TestAgentPawn_2",
+        "pos": "2000,2600,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 1.6
+      },
+      {
+        "index": 3,
+        "agent": "TestAgentPawn_3",
+        "pos": "1576,2424,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 2.4
+      },
+      {
+        "index": 4,
+        "agent": "TestAgentPawn_4",
+        "pos": "1400,2000,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 3.2
+      },
+      {
+        "index": 5,
+        "agent": "TestAgentPawn_5",
+        "pos": "1576,1576,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 4.0
+      },
+      {
+        "index": 6,
+        "agent": "TestAgentPawn_6",
+        "pos": "2000,1400,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 4.8
+      },
+      {
+        "index": 7,
+        "agent": "TestAgentPawn_7",
+        "pos": "2424,1576,0",
+        "tree": "BT_MonsterSwarm8",
+        "start_delay": 5.6
+      }
+    ],
+    "per_ai": {
+      "0": {
+        "tag": "multi-ai0",
+        "name": "TestAgentPawn_0",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "2491,2000,0",
+        "target": "TargetDummy_0",
+        "casts": 8,
+        "skill_a": 4,
+        "skill_b": 4,
+        "hits": 8,
+        "rejects": 0,
+        "cooldown": "skill_a:1.89s,skill_b:1.49s"
+      },
+      "1": {
+        "tag": "multi-ai1",
+        "name": "TestAgentPawn_1",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "2182,2182,0",
+        "target": "TargetDummy_0",
+        "casts": 8,
+        "skill_a": 4,
+        "skill_b": 4,
+        "hits": 8,
+        "rejects": 0,
+        "cooldown": "skill_a:2.66s,skill_b:2.27s"
+      },
+      "2": {
+        "tag": "multi-ai2",
+        "name": "TestAgentPawn_2",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "2000,2342,0",
+        "target": "TargetDummy_0",
+        "casts": 8,
+        "skill_a": 4,
+        "skill_b": 4,
+        "hits": 8,
+        "rejects": 0,
+        "cooldown": "skill_a:3.46s,skill_b:3.07s"
+      },
+      "3": {
+        "tag": "multi-ai3",
+        "name": "TestAgentPawn_3",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "1676,2324,0",
+        "target": "TargetDummy_0",
+        "casts": 8,
+        "skill_a": 4,
+        "skill_b": 4,
+        "hits": 8,
+        "rejects": 0,
+        "cooldown": "skill_a:4.26s,skill_b:3.87s"
+      },
+      "4": {
+        "tag": "multi-ai4",
+        "name": "TestAgentPawn_4",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "1781,2000,0",
+        "target": "TargetDummy_0",
+        "casts": 8,
+        "skill_a": 4,
+        "skill_b": 4,
+        "hits": 8,
+        "rejects": 0,
+        "cooldown": "skill_a:5.06s,skill_b:4.67s"
+      },
+      "5": {
+        "tag": "multi-ai5",
+        "name": "TestAgentPawn_5",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "1873,1873,0",
+        "target": "TargetDummy_0",
+        "casts": 7,
+        "skill_a": 4,
+        "skill_b": 3,
+        "hits": 7,
+        "rejects": 0,
+        "cooldown": "skill_a:5.86s,skill_b:0.00s"
+      },
+      "6": {
+        "tag": "multi-ai6",
+        "name": "TestAgentPawn_6",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "2000,1742,0",
+        "target": "TargetDummy_0",
+        "casts": 6,
+        "skill_a": 3,
+        "skill_b": 3,
+        "hits": 6,
+        "rejects": 0,
+        "cooldown": "skill_a:0.00s,skill_b:0.00s"
+      },
+      "7": {
+        "tag": "multi-ai7",
+        "name": "TestAgentPawn_7",
+        "alive": 1,
+        "brain_running": 1,
+        "pos": "2352,1648,0",
+        "target": "TargetDummy_0",
+        "casts": 6,
+        "skill_a": 3,
+        "skill_b": 3,
+        "hits": 6,
+        "rejects": 0,
+        "cooldown": "skill_a:0.00s,skill_b:0.00s"
+      }
+    },
+    "summary": {
+      "ai": 8,
+      "casts": 59,
+      "hits": 59,
+      "minDist": 137.8,
+      "overlap_pairs": 0,
+      "samples": 120,
+      "alive": 8,
+      "brain_running": 8,
+      "targets_ok": 8,
+      "dummy_hits": 59,
+      "hits_consistent": 1,
+      "anomalies": 0,
+      "nan": 0,
+      "invalid_samples": 0,
+      "cooldown_iso_samples": 196,
+      "run_seconds": 30.0
+    },
+    "skill_totals": {
+      "skill_a": 30,
+      "skill_b": 29
+    },
+    "frame": {
+      "duration": 30.0,
+      "frames": 59942,
+      "avg_fps": 1998.0,
+      "avg_ms": 0.5,
+      "p95_ms": 0.5,
+      "max_ms": 24.09,
+      "hitches50": 0,
+      "hitches100": 0,
+      "gc_count": 0,
+      "gc_ms": 0.0
+    },
+    "state_samples": 120,
+    "cooldown_isolation": {
+      "runtime_samples": 196,
+      "example": {
+        "t": 2.25,
+        "skill": "skill_a",
+        "cooling_ai": "TestAgentPawn_0",
+        "remaining": 5.58,
+        "cooling_casts": 1,
+        "free_ai": "TestAgentPawn_1",
+        "free_casts": 1
+      },
+      "window_proof": {
+        "start_ai": "TestAgentPawn_0",
+        "skill": "skill_a",
+        "start_t": 57704.974,
+        "cooling_ai": "TestAgentPawn_1",
+        "cooling_remaining": 5.8,
+        "skip_t": 57705.166
+      },
+      "start_events": 59,
+      "skip_events": 187
+    },
+    "runtime_error_lines": 0
+  },
+  "unity_comparison": {
+    "casts": {
+      "ue": 59,
+      "unity": 56,
+      "delta": 3
+    },
+    "hits": {
+      "ue": 59,
+      "unity": 48,
+      "delta": 11
+    },
+    "min_spacing_m": {
+      "ue": 1.378,
+      "unity": 1.377,
+      "delta": 0.001
+    },
+    "anomalies": {
+      "ue": 0,
+      "unity": 0
+    },
+    "nan": {
+      "ue": 0,
+      "unity": 0
+    },
+    "overlaps": {
+      "ue": 0,
+      "unity": 0
+    },
+    "note": "UE 世界单位 cm；UE 8 AI 停在半径 180 的圆上 → 相邻间距 137.77cm ≈ 1.377m，与 Unity 同几何口径"
+  },
+  "checks": [
+    {
+      "name": "找到 8 AI 用例 begin 行",
+      "ok": true,
+      "detail": "未找到 [TEST] multi begin"
+    },
+    {
+      "name": "begin ais=8",
+      "ok": true,
+      "detail": "ais=8"
+    },
+    {
+      "name": "begin runSeconds=30",
+      "ok": true,
+      "detail": "runSeconds=30.0"
+    },
+    {
+      "name": "begin 树 = BT_MonsterSwarm8",
+      "ok": true,
+      "detail": "tree=BT_MonsterSwarm8"
+    },
+    {
+      "name": "8 条 spawn 行（ai0..ai7 齐全）",
+      "ok": true,
+      "detail": "spawns=8"
+    },
+    {
+      "name": "8 条 tree-start 且 run=1",
+      "ok": true,
+      "detail": "tree_starts=8"
+    },
+    {
+      "name": "8 只 AI 各有逐项统计行",
+      "ok": true,
+      "detail": "per_ai=8"
+    },
+    {
+      "name": "ai0 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai0 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai0 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai0 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=8"
+    },
+    {
+      "name": "ai0 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=8"
+    },
+    {
+      "name": "ai1 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai1 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai1 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai1 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=8"
+    },
+    {
+      "name": "ai1 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=8"
+    },
+    {
+      "name": "ai2 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai2 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai2 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai2 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=8"
+    },
+    {
+      "name": "ai2 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=8"
+    },
+    {
+      "name": "ai3 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai3 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai3 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai3 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=8"
+    },
+    {
+      "name": "ai3 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=8"
+    },
+    {
+      "name": "ai4 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai4 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai4 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai4 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=8"
+    },
+    {
+      "name": "ai4 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=8"
+    },
+    {
+      "name": "ai5 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai5 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai5 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai5 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=7"
+    },
+    {
+      "name": "ai5 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=7"
+    },
+    {
+      "name": "ai6 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai6 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai6 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai6 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=6"
+    },
+    {
+      "name": "ai6 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=6"
+    },
+    {
+      "name": "ai7 有统计行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ai7 alive=1 brain_running=1",
+      "ok": true,
+      "detail": "alive=1 brain_running=1"
+    },
+    {
+      "name": "ai7 target=TargetDummy_0",
+      "ok": true,
+      "detail": "target=TargetDummy_0"
+    },
+    {
+      "name": "ai7 有施放（casts>=1）",
+      "ok": true,
+      "detail": "casts=6"
+    },
+    {
+      "name": "ai7 有命中（hits>=1）",
+      "ok": true,
+      "detail": "hits=6"
+    },
+    {
+      "name": "存在 [TEST] multi ai=N casts=... 汇总行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "汇总 ai=8",
+      "ok": true,
+      "detail": "ai=8"
+    },
+    {
+      "name": "汇总 run_seconds=30",
+      "ok": true,
+      "detail": "run_seconds=30.0"
+    },
+    {
+      "name": "总施放 casts>0",
+      "ok": true,
+      "detail": "casts=59"
+    },
+    {
+      "name": "总命中 hits>0",
+      "ok": true,
+      "detail": "hits=59"
+    },
+    {
+      "name": "命中账目一致 hits == dummy_hits",
+      "ok": true,
+      "detail": "hits=59 dummy_hits=59"
+    },
+    {
+      "name": "hits_consistent=1",
+      "ok": true,
+      "detail": "hits_consistent=1"
+    },
+    {
+      "name": "minDist>50（无重叠）",
+      "ok": true,
+      "detail": "minDist=137.8"
+    },
+    {
+      "name": "overlap_pairs=0（<50 重叠采样次数为 0）",
+      "ok": true,
+      "detail": "overlap_pairs=0"
+    },
+    {
+      "name": "alive=8（30 秒后存活数）",
+      "ok": true,
+      "detail": "alive=8"
+    },
+    {
+      "name": "brain_running=8（行为树都在跑）",
+      "ok": true,
+      "detail": "brain_running=8"
+    },
+    {
+      "name": "targets_ok=8（都锁定同一目标）",
+      "ok": true,
+      "detail": "targets_ok=8"
+    },
+    {
+      "name": "anomalies=0（异常计数）",
+      "ok": true,
+      "detail": "anomalies=0"
+    },
+    {
+      "name": "nan=0（NaN 位置计数）",
+      "ok": true,
+      "detail": "nan=0"
+    },
+    {
+      "name": "invalid_samples=0",
+      "ok": true,
+      "detail": "invalid_samples=0"
+    },
+    {
+      "name": "冷却隔离运行时采样 cooldown_iso_samples>0",
+      "ok": true,
+      "detail": "cooldown_iso_samples=196"
+    },
+    {
+      "name": "逐 AI casts 之和 = 总 casts",
+      "ok": true,
+      "detail": "59 vs 59"
+    },
+    {
+      "name": "逐 AI hits 之和 = 总 hits",
+      "ok": true,
+      "detail": "59 vs 59"
+    },
+    {
+      "name": "skill_a/skill_b 都被使用过（>0）",
+      "ok": true,
+      "detail": "skill_a=30 skill_b=29"
+    },
+    {
+      "name": "存在 30s 帧时间统计 perf 行",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "perf duration≈30s",
+      "ok": true,
+      "detail": "duration=30.00"
+    },
+    {
+      "name": "perf frames>0 且 avgFps>0",
+      "ok": true,
+      "detail": "frames=59942 avgFps=1998.0"
+    },
+    {
+      "name": "frameP95Ms <= frameMaxMs",
+      "ok": true,
+      "detail": "p95=0.50 max=24.09"
+    },
+    {
+      "name": "GC 次数/耗时已记录（>=0）",
+      "ok": true,
+      "detail": "gcCount=0 gcMs=0.00"
+    },
+    {
+      "name": "有 30s 状态采样",
+      "ok": true,
+      "detail": "states=120"
+    },
+    {
+      "name": "30s 覆盖：首采样 t<=1.0",
+      "ok": true,
+      "detail": "first_t=0.25"
+    },
+    {
+      "name": "30s 覆盖：末采样 t>=29.5",
+      "ok": true,
+      "detail": "last_t=30.00"
+    },
+    {
+      "name": "采样数 >= 100（0.25s 间隔）",
+      "ok": true,
+      "detail": "states=120"
+    },
+    {
+      "name": "所有采样 all_valid=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "所有采样 alive=8",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全部 AI 启动后（t>=6.0）所有采样 8 只都有目标 TargetDummy_0",
+      "ok": true,
+      "detail": "settled_samples=97"
+    },
+    {
+      "name": "最后一次采样 8 只 AI 都有目标",
+      "ok": true,
+      "detail": "targets=['TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0', 'TargetDummy_0']"
+    },
+    {
+      "name": "采样期最小两两间距 > 50",
+      "ok": true,
+      "detail": "min=137.8"
+    },
+    {
+      "name": "无 <50 重叠日志行",
+      "ok": true,
+      "detail": "0 行"
+    },
+    {
+      "name": "存在同一时刻冷却隔离采样行（multi cooldown-isolation）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "隔离采样里 cooling_ai != free_ai（不是同一个 AI）",
+      "ok": true,
+      "detail": "TestAgentPawn_0 vs TestAgentPawn_1"
+    },
+    {
+      "name": "隔离采样里 A 仍在冷却（remaining>0）",
+      "ok": true,
+      "detail": "remaining=5.58s"
+    },
+    {
+      "name": "隔离采样里两边都施放过同一技能",
+      "ok": true,
+      "detail": "cooling_casts=1 free_casts=1"
+    },
+    {
+      "name": "窗口证据：1.5s 内 B 能 start 同一技能而 A 仍在冷却 skip（冷却按 AI 隔离）",
+      "ok": true,
+      "detail": "TestAgentPawn_0 在 t=57704.97 开始 skill_a，TestAgentPawn_1 同一时刻剩余冷却 5.80s 被 skip"
+    },
+    {
+      "name": "8 只 AI 都独立开始过施放",
+      "ok": true,
+      "detail": "started_ai=8"
+    },
+    {
+      "name": "行为树 CastBestSkill start 数 = 总 casts",
+      "ok": true,
+      "detail": "starts=59 casts=59"
+    },
+    {
+      "name": "Dummy 受击日志数 = 总 hits",
+      "ok": true,
+      "detail": "dummy_hit_lines=59 hits=59"
+    },
+    {
+      "name": "逐 AI 行为树 start 次数/技能分布 = 统计行（按 AI 隔离记账）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "运行段无 Error/Warning/Ensure/Fatal 行",
+      "ok": true,
+      "detail": "0 行"
+    }
+  ],
+  "ok": true,
+  "summary": "91/91 checks passed"
+}

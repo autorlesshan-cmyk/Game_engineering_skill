@@ -11,6 +11,9 @@
 #include "EngineUtils.h"
 #include "TimerManager.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "HAL/PlatformTime.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace
 {
@@ -39,7 +42,8 @@ namespace
 
 ARuntimeTestRunnerL4::ARuntimeTestRunnerL4()
 {
-    PrimaryActorTick.bCanEverTick = false;
+    // v1.8.0：Multi 性能统计需要逐帧收集 DeltaTime
+    PrimaryActorTick.bCanEverTick = true;
 }
 
 void ARuntimeTestRunnerL4::ConfigureL4Run(const FString& InMode, const FString& InTreePath,
@@ -60,6 +64,19 @@ void ARuntimeTestRunnerL4::BeginPlay()
     {
         return;
     }
+
+    // v1.8.0：命令行覆盖（-ai=8 / -runseconds=30 / -swarmradius=600），
+    // 不重新放置地图也能换规模，方便以后直接扩到 16。
+    FParse::Value(FCommandLine::Get(), TEXT("ai="), AiCount);
+    FParse::Value(FCommandLine::Get(), TEXT("runseconds="), RunSeconds);
+    FParse::Value(FCommandLine::Get(), TEXT("swarmradius="), SwarmRadius);
+    AiCount = FMath::Clamp(AiCount, 2, 32);
+
+    // 帧时间 / GC 观测（只用于日志统计，不参与行为决策）
+    PreGcHandle = FCoreUObjectDelegates::GetPreGarbageCollectDelegate().AddUObject(
+        this, &ARuntimeTestRunnerL4::OnPreGarbageCollect);
+    PostGcHandle = FCoreUObjectDelegates::GetPostGarbageCollect().AddUObject(
+        this, &ARuntimeTestRunnerL4::OnPostGarbageCollect);
 
     ModeUpper = Mode.ToUpper();
     if (ModeUpper == TEXT("DIE"))
@@ -83,8 +100,8 @@ void ARuntimeTestRunnerL4::BeginPlay()
     }
 
     UE_LOG(LogTemp, Log,
-        TEXT("[TEST] l4 runner begin mode=%s tree=%s secondary=%s runSeconds=%.1f stunAt=%.2f destroyAt=%.2f"),
-        *ModeUpper, *TreePath, *SecondaryTreePath, RunSeconds, StunAt, DestroyAt);
+        TEXT("[TEST] l4 runner begin mode=%s tree=%s secondary=%s runSeconds=%.1f aiCount=%d stunAt=%.2f destroyAt=%.2f"),
+        *ModeUpper, *TreePath, *SecondaryTreePath, RunSeconds, AiCount, StunAt, DestroyAt);
 
     if (ModeUpper == TEXT("DIE"))
     {
@@ -194,6 +211,7 @@ void ARuntimeTestRunnerL4::StartMultiMode()
     if (!World || !Tree)
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] multi tree missing: %s"), *TreePath);
+        ++AnomalyCount;
         return;
     }
 
@@ -205,26 +223,29 @@ void ARuntimeTestRunnerL4::StartMultiMode()
     if (!Dummy.IsValid())
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] multi spawn dummy failed"));
+        ++AnomalyCount;
         return;
     }
 
-    UE_LOG(LogTemp, Log, TEXT("[TEST] multi begin ais=4 runSeconds=%.1f stagger=%.2f dummy=%s pos=%s"),
-        RunSeconds, StaggerSeconds, *Dummy->GetName(), *FormatLocation(DummySpawnLocation));
+    UE_LOG(LogTemp, Log,
+        TEXT("[TEST] multi begin ais=%d runSeconds=%.1f stagger=%.2f radius=%.1f tree=%s dummy=%s pos=%s"),
+        AiCount, RunSeconds, StaggerSeconds, SwarmRadius, *Tree->GetName(),
+        *Dummy->GetName(), *FormatLocation(DummySpawnLocation));
 
-    // 四个 AI 围在 Dummy 四周 600 处：各自独立选敌/移动/施放，互不共享冷却
-    const FVector Offsets[] = {
-        FVector(600.f, 0.f, 0.f), FVector(-600.f, 0.f, 0.f),
-        FVector(0.f, 600.f, 0.f), FVector(0.f, -600.f, 0.f)
-    };
-    for (int32 Index = 0; Index < 4; ++Index)
+    // v1.8.0：AiCount 个 AI 均匀围在 Dummy 四周 SwarmRadius 处（8 个默认 → 45° 间隔），
+    // 各自独立选敌/移动/施放，互不共享冷却。
+    for (int32 Index = 0; Index < AiCount; ++Index)
     {
+        const float Angle = 2.f * UE_PI * static_cast<float>(Index) / static_cast<float>(AiCount);
+        const FVector Offset(FMath::Cos(Angle) * SwarmRadius, FMath::Sin(Angle) * SwarmRadius, 0.f);
         const FString Tag = FString::Printf(TEXT("multi-ai%d"), Index);
-        // 错开启动：AI0 立刻跑，AI1/2/3 分别晚 StaggerSeconds 的整数倍。
+        // 错开启动：AI0 立刻跑，AIk 晚 StaggerSeconds * k。
         // 目的：让“A 的技能还在冷却时，B 能独立开始同一技能”成为日志里可观察的事实，
-        // 否则 4 个 AI 完全对称，无法从日志区分“按 AI 隔离”和“全局共享冷却”。
+        // 否则所有 AI 完全对称，无法从日志区分“按 AI 隔离”和“全局共享冷却”。
         const float StartDelay = StaggerSeconds * static_cast<float>(Index);
-        if (!SpawnAgent(DummySpawnLocation + Offsets[Index], Tree, Tag, StartDelay))
+        if (!SpawnAgent(DummySpawnLocation + Offset, Tree, Tag, StartDelay))
         {
+            ++AnomalyCount;
             return;
         }
     }
@@ -276,6 +297,7 @@ AAIController* ARuntimeTestRunnerL4::SpawnAgent(const FVector& Location, UBehavi
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] l4 spawn agent failed tag=%s world=%d tree=%d"),
             *Tag, World ? 1 : 0, Tree ? 1 : 0);
+        ++AnomalyCount;
         return nullptr;
     }
 
@@ -289,6 +311,7 @@ AAIController* ARuntimeTestRunnerL4::SpawnAgent(const FVector& Location, UBehavi
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] l4 spawn agent failed tag=%s controller=%d pawn=%d"),
             *Tag, Controller ? 1 : 0, Pawn ? 1 : 0);
+        ++AnomalyCount;
         if (Controller) Controller->Destroy();
         if (Pawn) Pawn->Destroy();
         return nullptr;
@@ -339,6 +362,7 @@ void ARuntimeTestRunnerL4::StartAgentTree(int32 Index)
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] l4 tree-start failed tag=%s (controller/pawn/tree invalid)"),
             *Entry.Tag);
+        ++AnomalyCount;
         return;
     }
 
@@ -350,6 +374,7 @@ void ARuntimeTestRunnerL4::StartAgentTree(int32 Index)
     if (!bRan)
     {
         UE_LOG(LogTemp, Error, TEXT("[TEST] l4 tree-start failed tag=%s: RunBehaviorTree=0"), *Entry.Tag);
+        ++AnomalyCount;
     }
 }
 
@@ -552,31 +577,52 @@ void ARuntimeTestRunnerL4::LogState()
 
     if (ModeUpper == TEXT("MULTI"))
     {
-        if (Agents.Num() < 4) return;
+        if (Agents.Num() < AiCount) return;
         ++StateSamples;
 
         TArray<FVector> Positions;
         TArray<FString> Targets;
+        TArray<FString> PositionsText;
+        TArray<FString> CastsText;
+        int32 AliveCount = 0;
         bool bAllValid = true;
-        for (int32 Index = 0; Index < 4; ++Index)
+        for (int32 Index = 0; Index < AiCount; ++Index)
         {
-            if (Agents[Index].Pawn.IsValid())
+            ATestAgentPawn* Pawn = Agents[Index].Pawn.Get();
+            const bool bValid = Pawn != nullptr;
+            bAllValid = bAllValid && bValid;
+            AliveCount += bValid ? 1 : 0;
+
+            FVector Position = FVector::ZeroVector;
+            if (bValid)
             {
-                Positions.Add(Agents[Index].Pawn->GetActorLocation());
+                Position = Pawn->GetActorLocation();
+                if (FMath::IsNaN(Position.X) || FMath::IsNaN(Position.Y) || FMath::IsNaN(Position.Z))
+                {
+                    ++NanPositionSamples;
+                    ++AnomalyCount;
+                    UE_LOG(LogTemp, Warning,
+                        TEXT("[TEST] multi nan ai%d pos=(%.2f,%.2f,%.2f) t=%.2f"),
+                        Index, Position.X, Position.Y, Position.Z, Now);
+                }
             }
             else
             {
-                Positions.Add(FVector::ZeroVector);
-                bAllValid = false;
+                ++InvalidStateSamples;
+                ++AnomalyCount;
             }
+            Positions.Add(Position);
+            PositionsText.Add(FString::Printf(TEXT("(%.0f,%.0f,%.0f)"), Position.X, Position.Y, Position.Z));
             Targets.Add(TargetNameOf(Agents[Index]));
+            CastsText.Add(FString::Printf(TEXT("%d"),
+                (Cooldowns && Pawn) ? Cooldowns->GetCastCount(Pawn) : -1));
         }
 
         if (bAllValid)
         {
-            for (int32 A = 0; A < 4; ++A)
+            for (int32 A = 0; A < AiCount; ++A)
             {
-                for (int32 B = A + 1; B < 4; ++B)
+                for (int32 B = A + 1; B < AiCount; ++B)
                 {
                     const float Distance = FVector::Dist(Positions[A], Positions[B]);
                     if (MinPairDistance < 0.f || Distance < MinPairDistance)
@@ -588,30 +634,75 @@ void ARuntimeTestRunnerL4::LogState()
                     {
                         ++OverlapPairSamples;
                         UE_LOG(LogTemp, Warning,
-                            TEXT("[TEST] multi overlap pair=ai%d-ai%d dist=%.1f t=%.2f ai%d=%s ai%d=%s"),
-                            A, B, Distance, Now, A, *FormatLocation(Positions[A]),
-                            B, *FormatLocation(Positions[B]));
+                            TEXT("[TEST] multi overlap pair=ai%d-ai%d dist=%.1f t=%.2f pos_a=%s pos_b=%s"),
+                            A, B, Distance, Now, *FormatLocation(Positions[A]),
+                            *FormatLocation(Positions[B]));
                     }
                 }
             }
         }
 
-        TArray<FString> PositionsText;
-        for (int32 Index = 0; Index < Positions.Num(); ++Index)
+        // v1.8.0：冷却按 AI 隔离的“同一时刻”证据——同一个技能，一个 AI 仍在冷却，
+        // 另一个已经施放过该技能且冷却结束（可再次施放）。若冷却全局共享，同一技能的
+        // 剩余冷却时间对所有 AI 应该一致，不可能一边 cooling 一边 free。
+        if (Cooldowns)
         {
-            PositionsText.Add(FString::Printf(TEXT("ai%d=%s"), Index, *FormatLocation(Positions[Index])));
+            const TCHAR* Skills[] = { TEXT("skill_a"), TEXT("skill_b") };
+            for (const TCHAR* SkillId : Skills)
+            {
+                int32 CoolingIndex = INDEX_NONE;
+                int32 FreeIndex = INDEX_NONE;
+                float CoolingRemaining = 0.f;
+                for (int32 Index = 0; Index < AiCount; ++Index)
+                {
+                    ATestAgentPawn* Pawn = Agents[Index].Pawn.Get();
+                    if (!Pawn || Cooldowns->GetSkillCastCount(Pawn, SkillId) <= 0)
+                    {
+                        continue;
+                    }
+                    float Remaining = 0.f;
+                    if (Cooldowns->IsSkillCoolingDown(Pawn, SkillId, Remaining))
+                    {
+                        if (CoolingIndex == INDEX_NONE)
+                        {
+                            CoolingIndex = Index;
+                            CoolingRemaining = Remaining;
+                        }
+                    }
+                    else if (FreeIndex == INDEX_NONE)
+                    {
+                        FreeIndex = Index;
+                    }
+                }
+                if (CoolingIndex != INDEX_NONE && FreeIndex != INDEX_NONE)
+                {
+                    ++CooldownIsolationSamples;
+                    if (!bLoggedCooldownIsolation)
+                    {
+                        bLoggedCooldownIsolation = true;
+                        ATestAgentPawn* CoolingPawn = Agents[CoolingIndex].Pawn.Get();
+                        ATestAgentPawn* FreePawn = Agents[FreeIndex].Pawn.Get();
+                        UE_LOG(LogTemp, Log,
+                            TEXT("[TEST] multi cooldown-isolation t=%.2f skill=%s cooling_ai=%s "
+                                 "cooling_remaining=%.2fs cooling_casts=%d free_ai=%s free_casts=%d"),
+                            Now, SkillId,
+                            CoolingPawn ? *CoolingPawn->GetName() : TEXT("None"), CoolingRemaining,
+                            Cooldowns->GetSkillCastCount(CoolingPawn, SkillId),
+                            FreePawn ? *FreePawn->GetName() : TEXT("None"),
+                            Cooldowns->GetSkillCastCount(FreePawn, SkillId));
+                    }
+                }
+            }
         }
 
         UE_LOG(LogTemp, Log,
-            TEXT("[TEST] multi state t=%.2f all_valid=%d minDist=%.1f pair=%s ai0=%s ai1=%s ai2=%s ai3=%s "
-                 "t0=%s t1=%s t2=%s t3=%s casts=%d %d %d %d"),
-            Now, bAllValid ? 1 : 0, MinPairDistance, *MinPairTag,
-            *PositionsText[0], *PositionsText[1], *PositionsText[2], *PositionsText[3],
-            *Targets[0], *Targets[1], *Targets[2], *Targets[3],
-            (Cooldowns && Agents[0].Pawn.IsValid()) ? Cooldowns->GetCastCount(Agents[0].Pawn.Get()) : -1,
-            (Cooldowns && Agents[1].Pawn.IsValid()) ? Cooldowns->GetCastCount(Agents[1].Pawn.Get()) : -1,
-            (Cooldowns && Agents[2].Pawn.IsValid()) ? Cooldowns->GetCastCount(Agents[2].Pawn.Get()) : -1,
-            (Cooldowns && Agents[3].Pawn.IsValid()) ? Cooldowns->GetCastCount(Agents[3].Pawn.Get()) : -1);
+            TEXT("[TEST] multi state t=%.2f samples=%d all_valid=%d alive=%d minDist=%.1f pair=%s "
+                 "positions=[%s] targets=[%s] casts=[%s] cooldown_iso_samples=%d"),
+            Now, StateSamples, bAllValid ? 1 : 0, AliveCount, MinPairDistance, *MinPairTag,
+            *FString::Join(PositionsText, TEXT(",")),
+            *FString::Join(Targets, TEXT(",")),
+            *FString::Join(CastsText, TEXT(",")),
+            CooldownIsolationSamples);
         return;
     }
 
@@ -640,6 +731,7 @@ void ARuntimeTestRunnerL4::LogState()
 
 void ARuntimeTestRunnerL4::FinishTest()
 {
+    bFinished = true;
     if (ModeUpper == TEXT("DIE"))
     {
         FinishDieMode();
@@ -735,10 +827,17 @@ void ARuntimeTestRunnerL4::FinishMultiMode()
     const float Now = World ? World->GetTimeSeconds() : -1.f;
     UUTSkillCooldownSubsystem* Cooldowns = GetCooldowns();
 
+    if (Agents.Num() != AiCount)
+    {
+        ++AnomalyCount;
+        UE_LOG(LogTemp, Warning, TEXT("[TEST] multi anomaly agents=%d expected=%d"), Agents.Num(), AiCount);
+    }
+
     int32 TotalCasts = 0;
     int32 TotalHits = 0;
     int32 AliveCount = 0;
     int32 TargetsOk = 0;
+    int32 BrainRunning = 0;
     for (int32 Index = 0; Index < Agents.Num(); ++Index)
     {
         ATestAgentPawn* Pawn = Agents[Index].Pawn.Get();
@@ -756,22 +855,90 @@ void ARuntimeTestRunnerL4::FinishMultiMode()
         {
             ++TargetsOk;
         }
+
+        bool bBrainRunning = false;
+        if (AAIController* Controller = Agents[Index].Controller.Get())
+        {
+            if (UBehaviorTreeComponent* Brain = Cast<UBehaviorTreeComponent>(Controller->BrainComponent))
+            {
+                bBrainRunning = Brain->IsRunning();
+            }
+        }
+        BrainRunning += bBrainRunning ? 1 : 0;
+        if (!bBrainRunning)
+        {
+            ++AnomalyCount;
+            UE_LOG(LogTemp, Warning, TEXT("[TEST] multi anomaly tree_stopped ai%d tag=%s"),
+                Index, *Agents[Index].Tag);
+        }
+        if (Pawn)
+        {
+            const FVector Position = Pawn->GetActorLocation();
+            if (FMath::IsNaN(Position.X) || FMath::IsNaN(Position.Y) || FMath::IsNaN(Position.Z))
+            {
+                ++NanPositionSamples;
+                ++AnomalyCount;
+            }
+        }
+
         UE_LOG(LogTemp, Log,
-            TEXT("[TEST] multi ai%d tag=%s name=%s alive=%d pos=%s target=%s casts=%d skill_a=%d skill_b=%d "
-                 "hits=%d rejects=%d cooldown=%s"),
+            TEXT("[TEST] multi ai%d tag=%s name=%s alive=%d brain_running=%d pos=%s target=%s "
+                 "casts=%d skill_a=%d skill_b=%d hits=%d rejects=%d cooldown=%s"),
             Index, *Agents[Index].Tag, Pawn ? *Pawn->GetName() : TEXT("None"), bAlive ? 1 : 0,
-            *PositionOf(Agents[Index]), *Target, Casts, SkillA, SkillB, Hits, Rejects,
+            bBrainRunning ? 1 : 0, *PositionOf(Agents[Index]), *Target, Casts, SkillA, SkillB, Hits, Rejects,
             (Cooldowns && Pawn) ? *Cooldowns->DescribeCooldowns(Pawn) : TEXT("n/a"));
+    }
+
+    if (AliveCount != AiCount)
+    {
+        ++AnomalyCount;
+    }
+    if (TargetsOk != AiCount)
+    {
+        ++AnomalyCount;
     }
 
     const int32 DummyHits = Dummy.IsValid() ? Dummy->HitsTaken : -1;
     const bool bHitsConsistent = (DummyHits >= 0) && (DummyHits == TotalHits);
+    if (!bHitsConsistent)
+    {
+        ++AnomalyCount;
+    }
+
+    // ---- v1.8.0：30 秒窗口内的帧时间 / GC 统计（有问题才需要解释，没问题也记录）----
+    TArray<float> SortedFrames = FrameDeltas;
+    SortedFrames.Sort();
+    const int32 FrameCount = FrameDeltas.Num();
+    double SumMs = 0.0;
+    int32 Hitches50 = 0;
+    int32 Hitches100 = 0;
+    for (const float Delta : FrameDeltas)
+    {
+        SumMs += static_cast<double>(Delta) * 1000.0;
+        if (Delta > 0.05f) ++Hitches50;
+        if (Delta > 0.1f) ++Hitches100;
+    }
+    const double Duration = FMath::Max(0.001, static_cast<double>(Now));
+    const double AvgMs = (FrameCount > 0) ? (SumMs / FrameCount) : 0.0;
+    const double MaxMs = (FrameCount > 0) ? static_cast<double>(SortedFrames.Last()) * 1000.0 : 0.0;
+    const int32 P95Index = (FrameCount > 0)
+        ? FMath::Clamp(FMath::FloorToInt(0.95f * static_cast<float>(FrameCount - 1)), 0, FrameCount - 1)
+        : 0;
+    const double P95Ms = (FrameCount > 0) ? static_cast<double>(SortedFrames[P95Index]) * 1000.0 : 0.0;
+    const double AvgFps = (FrameCount > 0) ? (static_cast<double>(FrameCount) / Duration) : 0.0;
+
+    UE_LOG(LogTemp, Log,
+        TEXT("[TEST] multi perf duration=%.2f frames=%d avgFps=%.1f frameAvgMs=%.2f frameP95Ms=%.2f "
+             "frameMaxMs=%.2f hitches50=%d hitches100=%d gcCount=%d gcMs=%.2f"),
+        Duration, FrameCount, AvgFps, AvgMs, P95Ms, MaxMs, Hitches50, Hitches100, GcCount, GcTotalMs);
 
     UE_LOG(LogTemp, Log,
         TEXT("[TEST] multi ai=%d casts=%d hits=%d minDist=%.1f overlap_pairs=%d samples=%d "
-             "alive=%d targets_ok=%d dummy_hits=%d hits_consistent=%d"),
-        Agents.Num(), TotalCasts, TotalHits, MinPairDistance, OverlapPairSamples, StateSamples,
-        AliveCount, TargetsOk, DummyHits, bHitsConsistent ? 1 : 0);
+             "alive=%d brain_running=%d targets_ok=%d dummy_hits=%d hits_consistent=%d anomalies=%d nan=%d "
+             "invalid_samples=%d cooldown_iso_samples=%d run_seconds=%.1f"),
+        AiCount, TotalCasts, TotalHits, MinPairDistance, OverlapPairSamples, StateSamples,
+        AliveCount, BrainRunning, TargetsOk, DummyHits, bHitsConsistent ? 1 : 0, AnomalyCount,
+        NanPositionSamples, InvalidStateSamples, CooldownIsolationSamples, RunSeconds);
 }
 
 void ARuntimeTestRunnerL4::FinishReuseMode()
@@ -794,6 +961,53 @@ void ARuntimeTestRunnerL4::FinishReuseMode()
         FreshCasts, FreshHits, FreshRejects, bStaleCooldownAtRespawn ? 1 : 0,
         *PositionOf(Agents.IsValidIndex(Index) ? Agents[Index] : FAgentEntry()),
         (bReuseRespawned && FreshCasts > 0) ? 1 : 0);
+}
+
+// ----------------------------------------------------------------------------
+// 帧时间 / GC 观测 + 退出清理（v1.8.0）
+// ----------------------------------------------------------------------------
+
+void ARuntimeTestRunnerL4::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    // 只统计用例真正运行期间的帧；FinishTest 之后到进程退出之间的帧不计入。
+    if (!bStarted || bFinished || DeltaSeconds <= 0.f)
+    {
+        return;
+    }
+    FrameDeltas.Add(DeltaSeconds);
+}
+
+void ARuntimeTestRunnerL4::OnPreGarbageCollect()
+{
+    GcStartWallSeconds = FPlatformTime::Seconds();
+}
+
+void ARuntimeTestRunnerL4::OnPostGarbageCollect()
+{
+    ++GcCount;
+    const double NowSeconds = FPlatformTime::Seconds();
+    if (GcStartWallSeconds > 0.0 && NowSeconds >= GcStartWallSeconds)
+    {
+        GcTotalMs += (NowSeconds - GcStartWallSeconds) * 1000.0;
+    }
+    GcStartWallSeconds = 0.0;
+}
+
+void ARuntimeTestRunnerL4::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    if (PreGcHandle.IsValid())
+    {
+        FCoreUObjectDelegates::GetPreGarbageCollectDelegate().Remove(PreGcHandle);
+        PreGcHandle.Reset();
+    }
+    if (PostGcHandle.IsValid())
+    {
+        FCoreUObjectDelegates::GetPostGarbageCollect().Remove(PostGcHandle);
+        PostGcHandle.Reset();
+    }
+    Super::EndPlay(EndPlayReason);
 }
 
 // ----------------------------------------------------------------------------

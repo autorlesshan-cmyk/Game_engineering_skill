@@ -1,0 +1,30 @@
+# v1.8.0 单元测试与证据机器校验（纯逻辑 + 日志解析，不启动 UE）
+# 
+$ python3 tests/test_bt_from_json.py
+----------------------------------------------------------------------
+Ran 13 tests in 0.003s
+
+OK
+
+$ python3 tests/test_ue_project.py
+----------------------------------------------------------------------
+Ran 21 tests in 0.009s
+
+OK
+
+# 8 AI / 30s 群体验证（scripts/verify_swarm8.py）
+8 AI / 30s 证据校验：91/91 checks passed
+  规模：ai=8 run_seconds=30.0 samples=120
+  施放/命中：casts=59 hits=59 dummy_hits=59 hits_consistent=1
+  间距：minDist=137.8 cm (1.378 m) overlap_pairs=0
+  异常：anomalies=0 nan=0 invalid_samples=0 alive=8 targets_ok=8
+  冷却隔离：运行时采样=196 次，窗口证据=有
+报告：evidence/swarm8_verify_report.json
+
+# L4 历史证据回归（scripts/verify_l4_evidence.py）
+L4 证据校验：91/91 checks passed
+  [PASS] Die
+  [PASS] Stun
+  [PASS] Multi
+  [PASS] Reuse
+报告：evidence/l4_verify_report.json

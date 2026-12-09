@@ -1,51 +1,36 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_stun.json",
-  "asset": "/Game/AI/BT_MonsterStun",
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_swarm8.json",
+  "asset": "/Game/AI/BT_MonsterSwarm8",
   "checks": [
     {
       "name": "资产存在",
       "ok": true,
-      "detail": "/Game/AI/BT_MonsterStun"
+      "detail": "/Game/AI/BT_MonsterSwarm8"
     },
     {
       "name": "命名前缀 BT_",
       "ok": true,
-      "detail": "BT_MonsterStun"
+      "detail": "BT_MonsterSwarm8"
     },
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterStun_BB.BT_MonsterStun_BB' (0x950ddad6480) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterSwarm8_BB.BT_MonsterSwarm8_BB' (0x60410a90d80) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
       "ok": true,
-      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\"), Name(\"bStunned\")]"
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\")]"
     },
     {
       "name": "树结构一致",
       "ok": true,
-      "detail": "want=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]] got=BTComposite_ReactiveSelector[BTComposite_Sequence{BTDecorator_Guard}[BTTask_EnterStun, BTTask_Log, BTTask_SetBlackboard], BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTComposite_Selector[BTTask_CastSkill, BTTask_Wait], BTTask_Wait]]"
+      "detail": "want=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn] got=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn]"
     },
     {
       "name": "装饰器一致",
       "ok": true,
-      "detail": "want={'root/0': [('BTDecorator_Guard', None)]} got={'root/0': [('BTDecorator_Guard', None)]}"
-    },
-    {
-      "name": "CastSkill animEnd 参数跨进程一致",
-      "ok": true,
-      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25}]"
-    },
-    {
-      "name": "CastSkill animEnd 范围 0~1",
-      "ok": true,
-      "detail": "[0.4]"
-    },
-    {
-      "name": "ReactiveSelector 有驱动服务",
-      "ok": true,
-      "detail": "['BTService_ReactiveSelectorDriver']"
+      "detail": "want={} got={}"
     },
     {
       "name": "黑板资产存在",
@@ -60,38 +45,8 @@
   ],
   "issues": [],
   "decorators": {
-    "want": {
-      "root/0": [
-        [
-          "BTDecorator_Guard",
-          null
-        ]
-      ]
-    },
-    "got": {
-      "root/0": [
-        [
-          "BTDecorator_Guard",
-          null
-        ]
-      ]
-    }
-  },
-  "cast_skill_anim": {
-    "want": [
-      {
-        "animEnd": 0.4,
-        "animClipName": "Combo_Attack_02_All",
-        "animLength": 4.25
-      }
-    ],
-    "got": [
-      {
-        "anim_end": "0.4000000059604645",
-        "anim_clip_name": "Combo_Attack_02_All",
-        "anim_length": "4.25"
-      }
-    ]
+    "want": {},
+    "got": {}
   },
   "redirectors": [],
   "ok": true

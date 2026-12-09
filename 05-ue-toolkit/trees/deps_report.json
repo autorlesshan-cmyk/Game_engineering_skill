@@ -1,8 +1,8 @@
 {
-  "asset": "/Game/AI/BT_MonsterStun",
+  "asset": "/Game/AI/BT_MonsterSwarm8",
   "dependencies": [
     {
-      "path": "/Game/AI/BT_MonsterStun_BB"
+      "path": "/Game/AI/BT_MonsterSwarm8_BB"
     },
     {
       "path": "/Script/AIModule"

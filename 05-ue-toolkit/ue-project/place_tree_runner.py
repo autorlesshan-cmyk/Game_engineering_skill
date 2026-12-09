@@ -11,6 +11,8 @@
   DSH_L4_MODE       v1.7.0：L4 用例模式（Die/Stun/Multi/Reuse），仅 RuntimeTestRunnerL4 用
   DSH_SECONDARY_TREE v1.7.0：第二棵树（仅 Die 用例：另一只 AI 的战斗树）
   DSH_STUN_AT        v1.7.0：Stun 用例置 bStunned 的时刻（默认 1.5）
+  DSH_AI_COUNT      v1.8.0：Multi 用例 AI 数量（默认 8；配合 DSH_TREE=BT_MonsterSwarm8 跑 8 AI）
+  DSH_SWARM_RADIUS  v1.8.0：Multi 用例 AI 围绕 Dummy 的出生半径（默认 600）
   DSH_PLACE_OUT     报告输出路径（默认 <Project>/place_tree_report.json）
 
 用法示例（v1.4.0 巡逻验证）：
@@ -35,6 +37,9 @@ RUNNER_CLASSES = ("RuntimeTestRunner", "RuntimeTestRunnerFull", "RuntimeTestRunn
 L4_MODE = os.environ.get("DSH_L4_MODE", "Multi")
 SECONDARY_TREE = os.environ.get("DSH_SECONDARY_TREE", "")
 STUN_AT = float(os.environ.get("DSH_STUN_AT", "1.5"))
+# v1.8.0：Multi 用例多 AI 规模（默认 8，可配 16；也支持命令行 -ai=N 覆盖）
+AI_COUNT = int(os.environ.get("DSH_AI_COUNT", "8"))
+SWARM_RADIUS = float(os.environ.get("DSH_SWARM_RADIUS", "600"))
 
 try:
     OUT = os.environ.get("DSH_PLACE_OUT") or os.path.join(unreal.Paths.project_dir(), "place_tree_report.json")
@@ -44,7 +49,8 @@ except Exception:
 report = {"level": LEVEL, "tree": TREE, "run_seconds": RUN_SECONDS,
           "runner_class": RUNNER_CLASS, "destroy_target_at": DESTROY_AT, "out": OUT}
 if RUNNER_CLASS == "RuntimeTestRunnerL4":
-    report.update({"l4_mode": L4_MODE, "secondary_tree": SECONDARY_TREE, "stun_at": STUN_AT})
+    report.update({"l4_mode": L4_MODE, "secondary_tree": SECONDARY_TREE, "stun_at": STUN_AT,
+                   "ai_count": AI_COUNT, "swarm_radius": SWARM_RADIUS})
 
 
 def destroy_runner(actor):
@@ -99,6 +105,9 @@ def main():
             set_prop("secondary_tree_path", SECONDARY_TREE)
             set_prop("stun_at", STUN_AT)
             set_prop("destroy_at", DESTROY_AT if DESTROY_AT > 0 else 2.5)
+            # v1.8.0：多 AI 规模参数化（8 默认，可扩 16）
+            set_prop("ai_count", AI_COUNT)
+            set_prop("swarm_radius", SWARM_RADIUS)
         else:
             try:
                 runner.set_editor_property("destroy_target_at", DESTROY_AT)

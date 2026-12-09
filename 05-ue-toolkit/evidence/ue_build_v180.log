@@ -1,0 +1,19 @@
+# v1.8.0 编译日志摘录（Build.sh UETasksEditor Mac Development -NoUBA）
+# 完整命令：
+#   "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh" UETasksEditor Mac Development \
+#     -project="$HOME/Documents/ue-cpp/UETasks.uproject" -NoUBA
+# 变更（v1.8.0）：RuntimeTestRunnerL4 的 Multi 用例 AI 数量参数化（AiCount 默认 8 / -ai=N，
+#   支持扩到 16）、逐帧帧时间与 GC 统计、NaN 位置/异常计数、冷却隔离运行时采样；HUD/资产未改，
+#   UHT 无需重生成，实际只重编 UETasks 模块并重新链接（3 个动作，0 error / 0 warning）。
+# ============================================================================
+===== Toolchain Information =====
+Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+===== End Toolchain Information =====
+[1/3] Compile [Apple] Module.UETasks.cpp [NoUba]
+[2/3] Compile [Apple] RuntimeTestRunnerL4.cpp [NoUba]
+[3/3] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+Result: Succeeded
+Total execution time: 6.93 seconds

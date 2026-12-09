@@ -1,0 +1,53 @@
+{
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_swarm8.json",
+  "asset": "/Game/AI/BT_MonsterSwarm8",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterSwarm8"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterSwarm8"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterSwarm8_BB.BT_MonsterSwarm8_BB' (0x60410a90d80) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"bTargetLocked\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn] got=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn]"
+    },
+    {
+      "name": "装饰器一致",
+      "ok": true,
+      "detail": "want={} got={}"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "decorators": {
+    "want": {},
+    "got": {}
+  },
+  "redirectors": [],
+  "ok": true
+}

@@ -13,6 +13,31 @@ Xcode 装好并接受许可后，UE C++ 才能编译。本目录是验证过的�
 | v1.5.0 新节点 | 5 任务 + `BTComposite_ReactiveSelector`/`BTComposite_Invert` + `BTDecorator_Guard` + `UTSkillCooldownSubsystem` | ✅ 编译 0 error；生成/校验全 true；12 秒运行期验证抢占/回退/冷却（见 `docs/ue-mapping.md`） |
 | v1.6.0 animEnd | `BTTask_CastSkill` 增加 `AnimClipName`/`AnimLength`/`AnimEnd`/`RetractDuration`；`AUTTestGameMode` 打包运行入口 | ✅ 编译 0 error；运行期切回进度 `animNorm=0.400`（4/4，目标 0.400）；macOS Development 打包产物运行通过（见 `docs/acceptance-matrix.md` L5） |
 | v1.7.0 L4 生命周期 | 冷却子系统观测统计、`EnterStun` 延迟硬直 + 打断记账、`Die` 的 `remaining_ai`、新增 `ARuntimeTestRunnerL4`（Die/Stun/Multi/Reuse） | ✅ 编译 0 error（8 动作）；四用例运行期日志 + 机器校验 **91/91**（见 `docs/acceptance-matrix.md` L4） |
+| v1.8.0 多 AI 参数化 | Multi 支持 `AiCount`（默认 8，可扩 16）+ `SwarmRadius`；逐帧帧时间/GC 统计、NaN/异常计数、冷却隔离采样；新增 `BT_MonsterSwarm8` 对位树 | ✅ 编译 0 error（3 动作）；8 AI / 30s：59 施放 / 59 命中 / 0 异常 / 0 NaN / 0 重叠，机器校验 **91/91**（见 `docs/acceptance-matrix.md` L4） |
+
+## v1.8.0 多 AI 参数化（源码在 `ue-project/Source/UETasks/`）
+
+| 类/文件 | 改动 |
+|---|---|
+| `ARuntimeTestRunnerL4` | Multi 新增 `UPROPERTY`：`AiCount`（默认 8，`2..32`）、`SwarmRadius`（默认 600）；AI 按 `2π/N` 均匀围 Dummy 出生，仍按 `StaggerSeconds` 错开启动；命令行支持 `-ai=N` / `-runseconds=N` / `-swarmradius=N` 覆盖；`Tick()` 逐帧记录 `DeltaTime`，用 `FCoreUObjectDelegates` 的 Pre/PostGarbageCollect 统计 GC 次数/耗时；每个 0.25s 采样检查位置 NaN、异常计数，并检查"同一技能 A 冷却 / B 可施放"的冷却隔离采样 |
+| `place_tree_runner.py` | 新增 `DSH_AI_COUNT`（默认 8）/ `DSH_SWARM_RADIUS`（默认 600），写入 `ai_count` / `swarm_radius` 属性 |
+| `trees/monster_swarm8.json`（新增） | `BT_MonsterSwarm8`：结构同 `BT_MonsterMulti`，`MoveToTarget.stopDistance` 120→180；8 AI 停在半径 180 圆上 → 相邻间距 `2*180*sin(22.5°)=137.77cm≈1.377m` |
+
+8 AI / 30s 用法（与 Unity 那次验证同规模）：
+
+```bash
+DSH_RUNNER_CLASS=RuntimeTestRunnerL4 DSH_L4_MODE=Multi \
+DSH_TREE=/Game/AI/BT_MonsterSwarm8.BT_MonsterSwarm8 \
+DSH_RUN_SECONDS=30 DSH_AI_COUNT=8 DSH_SWARM_RADIUS=600 DSH_DESTROY_AT=-1 \
+DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_swarm8_report.json" \
+"$UE/Binaries/Mac/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject \
+  -run=pythonscript -script=ue-project/place_tree_runner.py -nullrhi -unattended -nosplash -stdout
+# 然后 -game 跑 /Game/Maps/TestMap：日志在 ~/Library/Logs/UETasks/UETasks.log
+# 机器校验：cd ~/Desktop/ue-toolkit && python3 scripts/verify_swarm8.py
+```
+
+> 扩到 16：只改 `DSH_AI_COUNT=16`（`AiCount` 上限 32；必要时调 `DSH_SWARM_RADIUS` 拉开出生点）即可，
+> runner / 日志 / 校验都按 N 参数化；本轮实测规模是 8（对齐 Unity 侧）。
 
 ## 两个关键坑
 
@@ -146,7 +171,7 @@ public:
 | `BTTask_Die` | `[BT] Die self=... remaining_ai=...`（统计其他存活 AI）；先 StopTree 再 Destroy |
 | `BTTask_CastSkill` | 日志全带 `cast=N`；冷却拒绝/施放/命中/打断接入统计；打断登记技能 id |
 | `BTTask_CastBestSkill` | 日志全带 `ai=<PawnName>`；施放/命中接入统计 |
-| `ARuntimeTestRunnerL4` | 四模式 runner（`Mode=Die/Stun/Multi/Reuse`）；Multi 支持 4 AI 错开 `StaggerSeconds` 启动；Reuse 支持 destroy + 同位置重建 |
+| `ARuntimeTestRunnerL4` | 四模式 runner（`Mode=Die/Stun/Multi/Reuse`）；Multi 支持 AI 错开 `StaggerSeconds` 启动（v1.7.0 为 4 AI，v1.8.0 起 `AiCount` 参数化、默认 8）；Reuse 支持 destroy + 同位置重建 |
 | `place_tree_runner.py` | 支持 `RuntimeTestRunnerL4`：`DSH_L4_MODE` / `DSH_SECONDARY_TREE` / `DSH_STUN_AT` |
 
 L4 runner 用法（其余用例只改 `DSH_L4_MODE`/`DSH_TREE`/时长）：

@@ -23,7 +23,7 @@
 | **L1 结构** | 节点类/参数/树形/黑板/装饰器/依赖闭合 | `run_ue.py` 生成 + `validate_bt.py`（独立进程回读）+ `deps_report.py` + 单元测试 | 生成报告 `ok=true` 且无 warning/unsupported；校验全 true；依赖 `independent=true` | ✅ | `bt_build_report_animend.json`、`bt_validate_report_animend.json`（**10/10**）、`deps_report_animend.json`、`unit_tests_v160.txt` |
 | **L2 行为** | 选敌/锁定/移动/施放/命中/冷却回退/抢占/黑板 | `-game -nullrhi` 真跑，读 `~/Library/Logs/UETasks/UETasks.log` 的 `[BT]`/`[TEST]` 行 | 每个行为都有对应日志行且与预期一致；命中数/伤害账目一致 | ✅ | `ue_runtime_full.log`、`ue_runtime_parity.log`、`ue_runtime_animend.log`、`ue_runtime_full_v160.log` |
 | **L3 动画** | `animEnd` 收招切回进度 | 可测动画时钟（`Elapsed / AnimLength`）+ 运行期日志 | 切回时 `animNorm ∈ 目标 animEnd ±0.05`；defer/switch 成对；命中判定不受影响 | ✅ | `ue_runtime_animend.log`（4/4 次 `animNorm=0.400`） |
-| **L4 生命周期** | 回出生点/死亡/冷却/打断/复用（4 个专项用例） | `-game` 运行期日志 + `scripts/verify_l4_evidence.py` 机器校验 | 死亡销毁且其他 AI 不受影响；EnterStun 打断施放（Aborted + 收招不执行 + 冷却照常开始）；4 AI 独立施放且冷却按 AI 隔离、无位置重叠；destroy 后同位置重建、树/缓存复位 | ✅（4/4 用例通过，证据 91/91 机器校验） | `ue_runtime_l4.log`、`l4_verify_report.json`、`place_l4_{die,stun,multi,reuse}_report.json`、`bt_{build,validate}_report_{die,stun,multi}.json`、`deps_report_{die,stun,multi}.json` |
+| **L4 生命周期** | 回出生点/死亡/冷却/打断/复用（4 个专项用例）+ 多 AI 规模 | `-game` 运行期日志 + `scripts/verify_l4_evidence.py`（4 用例 91/91）+ `scripts/verify_swarm8.py`（8 AI/30s 91/91） | 死亡销毁且其他 AI 不受影响；EnterStun 打断施放（Aborted + 收招不执行 + 冷却照常开始）；**8 AI / 30s：59 次施放 / 59 次命中、最小间距 137.8cm（1.378m）、0 重叠、0 异常、0 NaN、冷却按 AI 隔离**；destroy 后同位置重建、树/缓存复位 | ✅（4/4 专项用例 + 8 AI/30s 群体验证，机器校验 91/91 + 91/91） | `ue_runtime_l4.log`、`l4_verify_report.json`、**`ue_runtime_swarm8.log`、`swarm8_verify_report.json`**、`place_l4_{die,stun,multi,reuse}_report.json`、`place_swarm8_report.json`、`bt_{build,validate}_report_{die,stun,multi,swarm8}.json`、`deps_report_{die,stun,multi,swarm8}.json` |
 | **L5 打包** | 打包产物能跑同一棵树 | `RunUAT.sh BuildCookRun` → 运行 `.app` | BuildCookRun `BUILD SUCCESSFUL`；打包运行日志与编辑器 `-game` 一致（树 tick/命中/animEnd 切回） | ✅ | `ue_package_v160.log`、`ue_runtime_packaged.log`、`package_artifacts_v160.txt`、`ue_runtime_packaged_attempt1.log` |
 
 
@@ -112,7 +112,8 @@ Dummy 从 `hp=100` 打到 `hp=60`（`hits=4`、每发 `dmg=10`），账目一致
   中断/背景树清理语义未跑；
 - **`Guard` 的 TargetValid 变体**：运行期只跑了 `BlackboardKey` 变体；TargetValid 只有结构/参数回读；
 - **`Die` / 多 AI 同屏 / 技能打断的完整断言**：v1.7.0 已移到 L4 专门用例验证（见下方 L4），
-  L2 不再重复；L4 仍缺 8 怪以上、多目标、不同树混跑；
+  L2 不再重复；多 AI 规模已在 v1.8.0 扩到 **8 AI / 30s**（见 L4 的 v1.8.0 小节），
+  16 怪、多目标、不同树混跑未验；
 - **NavMesh 路径分支**：本工程未烘焙 NavMesh，`MoveToTarget`/`ReturnToSpawn`/`Patrol` 只实测了
   `nav=0 fallback=direct` 直线退化路径（与 L4 一致）。
 
@@ -199,6 +200,10 @@ DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
 > v1.7.0 补齐：v1.6.0 及以前 L4 只验了"回出生点 / 冷却 / 重复施放"，死亡、EnterStun 打断、
 > 多 AI 同屏、对象复用四项都没有运行期用例。本轮新增 4 个专项用例并逐项取证，
 > 机器校验脚本 `scripts/verify_l4_evidence.py` 对日志做 **91 条断言**（`l4_verify_report.json`）。
+>
+> v1.8.0 起 Multi 用例扩到**参数化 N（默认 8，可扩 16）并跑满 30 秒**，对齐 Unity 侧
+> "8 只怪 + 1 目标 / 30 秒"那次验证的规模；新增 8 AI 对位树 `BT_MonsterSwarm8` 与机器校验
+> `scripts/verify_swarm8.py`（**91/91**，`evidence/swarm8_verify_report.json`），详见下方 v1.8.0 小节。
 
 ### 怎么验
 
@@ -235,6 +240,10 @@ cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
 | Stun | `BT_MonsterStun`（`ReactiveSelector[ Guard(bStunned)→Sequence[EnterStun, Log, SetBlackboard], 战斗分支 ]`） | 7s | t=1.5s 置 `bStunned=true`；战斗分支 `CastSkill(Duration=1.7s)` 正在施放 |
 | Multi | `BT_MonsterMulti`（`Selector[Sequence[SelectTarget, MoveToTarget, CastBestSkill, Wait], ReturnToSpawn]`） | 10s | 4 AI 围 Dummy 600 处，行为树错开 `0.8s` 启动 |
 | Reuse | 同 `BT_MonsterMulti`（单 AI） | 7s | t=2.5s destroy 控制器+Pawn，0.3s 后同位置重新 spawn |
+
+> 上表是 **v1.7.0 的历史参数**。v1.8.0 的 Multi 改用新树 `BT_MonsterSwarm8`
+> （`MoveToTarget.stopDistance=180`）、**8 AI**、**30s**，参数化与实测数字见下方
+> 「v1.8.0：多 AI 规模对齐 8 AI / 30s」小节；v1.7.0 的四用例证据仍保留在 `ue_runtime_l4.log`。
 
 ### 通过标准（逐项）
 
@@ -286,11 +295,81 @@ cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
 - 副作用（已如实记录）：打断的那次施放**没有命中**（`hit` 阶段在 `Duration*0.6=1.02s`，而打断在
   施放后 0.55s），也没有收招切回（`animEnd switch`）；这两个"没发生"正是收招/命中的预期行为。
 
+### v1.8.0：多 AI 规模对齐 8 AI / 30s（对齐 Unity 侧那次验证）
+
+v1.7.0 的 Multi 只验 4 AI / 10s（`casts=13 hits=13 minDist=169.7`），规模小于 Unity 侧
+"8 只怪 + 1 目标 / 30 秒"那次验证。v1.8.0 把多 AI 用例扩到**参数化 N（默认 8，支持扩到 16）**
+并跑满 **30 秒**。
+
+**参数化与几何（为什么最小间距能和 Unity 直接比）**
+
+- Runner：`ARuntimeTestRunnerL4` 新增 `AiCount`（默认 8，`2..32`）与 `SwarmRadius`（默认 600），
+  AI 按 `2π/N` 均匀围在 Dummy 四周；也支持命令行覆盖 `-ai=8` / `-runseconds=30` / `-swarmradius=600`；
+  `place_tree_runner.py` 新增 `DSH_AI_COUNT` / `DSH_SWARM_RADIUS`，不重新放地图也能换规模；
+- 树：新增 `BT_MonsterSwarm8`（结构同 `BT_MonsterMulti`，`MoveToTarget.stopDistance` 120→180）。
+  8 只 AI 停在半径 180 的圆上 → 相邻最小间距 `2*180*sin(22.5°)=137.766cm≈1.377m`，
+  与 Unity 侧最小间距 **1.377m** 是同一几何口径，可直接对比；
+- 启动：8 只 AI 仍按 `StaggerSeconds=0.8s` 错开启动（最后一只 5.6s 启动），用于证明冷却按 AI 隔离；
+  30 秒窗口内所有 AI 都跑满多轮施放/回出生点循环。
+- **"30 秒"口径**：引擎世界时间（`[TEST] multi state t=0.25 → t=30.00`，120 次 0.25s 采样）。
+  本机 headless `-game` 世界时间推进比墙钟快（进程墙钟约 11s），核对时长用日志 `t=`/帧号，
+  不要用时间戳差值（现象记录于 `docs/ue-cpp.md`）。
+
+**通过标准（`scripts/verify_swarm8.py`，91 条断言）**
+
+1. **规模**：`[TEST] multi ai=8`（begin / 逐 AI / 汇总三处一致）、`run_seconds=30`、
+   状态采样覆盖 `t=0.25 → t=30.00` 共 120 次、8 条 spawn + 8 条 tree-start（`run=1`）；
+2. **施放/命中**：`casts>0`、`hits>0`；每只 AI `casts>=1 hits>=1`；逐 AI 之和 = 总数；
+   `[BT] CastBestSkill start` 事件数 = 总施放数，`[TEST] dummy hit` 行数 = 总命中数，
+   且 `hits_consistent=1`（逐 AI hits 之和 = Dummy 受击数）；
+3. **间距**：`minDist>50`、`overlap_pairs=0`，日志中无 `multi overlap` 行；
+4. **异常/NaN**：`anomalies=0`、`nan=0`、`invalid_samples=0`、`alive=8`、`brain_running=8`、
+   `targets_ok=8`；运行段日志无 `Error/Warning/Ensure/Fatal` 行；
+5. **冷却按 AI 隔离**：a) 运行时采样 `cooldown_iso_samples>0`，且有
+   `[TEST] multi cooldown-isolation ... cooling_ai=... free_ai=...`（同一时刻同一技能 A 在冷却、B 可施放）；
+   b) 窗口强证据：1.5s 内同时出现 "B start 某技能" 与 "A skip 同一技能 remaining>0"；
+   c) 8 只 AI 都独立 start 过；d) 逐 AI 的 start 次数/技能分布 = 统计行；
+6. **性能**：`[TEST] multi perf` 行记录 30s 窗口的 frames/avgFps/帧时间 p95/max/hitch 数/GC 次数与耗时。
+
+**本轮实际（v1.8.0，证据 `ue_runtime_swarm8.log`，2026-12-10）**
+
+| 项 | 关键日志（原样） | 结果 |
+|---|---|---|
+| 规模/时长 | `[TEST] multi begin ais=8 runSeconds=30.0 stagger=0.80 radius=600.0 tree=BT_MonsterSwarm8 dummy=TargetDummy_0 pos=(2000,2000,0)`；`state t=0.25 samples=1` → `state t=30.00 samples=120` | ✅ |
+| 施放/命中 | `[TEST] multi ai=8 casts=59 hits=59 minDist=137.8 overlap_pairs=0 samples=120 alive=8 brain_running=8 targets_ok=8 dummy_hits=59 hits_consistent=1 anomalies=0 nan=0 invalid_samples=0 cooldown_iso_samples=196 run_seconds=30.0` | ✅ |
+| 逐 AI 统计 | `ai0..ai7`：`casts=8/8/8/8/8/7/6/6`、`hits=8/8/8/8/8/7/6/6`、`skill_a=4/4/4/4/4/4/3/3`、`skill_b=4/4/4/4/4/3/3/3`，全部 `alive=1 brain_running=1 target=TargetDummy_0` | ✅ |
+| 最小间距 / 重叠 | `minDist=137.8`（137.766cm ≈ **1.378m**，与 Unity 1.377m 同几何口径）；`overlap_pairs=0`，无 overlap 行 | ✅ |
+| 异常 / NaN | `anomalies=0 nan=0 invalid_samples=0`；运行段 2886 行中 `Error/Warning/Ensure/Fatal` = 0 | ✅ |
+| 冷却隔离（运行时） | `[TEST] multi cooldown-isolation t=2.25 skill=skill_a cooling_ai=TestAgentPawn_0 cooling_remaining=5.58s cooling_casts=1 free_ai=TestAgentPawn_1 free_casts=1`；30s 内 `cooldown_iso_samples=196` | ✅ |
+| 冷却隔离（窗口） | `[BT] CastBestSkill start ai=TestAgentPawn_0 id=skill_a` 与 `[BT] CastBestSkill skip ai=TestAgentPawn_1 id=skill_a cooling remaining=5.80s` 在 0.2s 内同时存在（若冷却全局共享，AI0 不可能 start） | ✅ |
+| 性能 | `[TEST] multi perf duration=30.00 frames=59942 avgFps=1998.0 frameAvgMs=0.50 frameP95Ms=0.50 frameMaxMs=24.09 hitches50=0 hitches100=0 gcCount=0 gcMs=0.00`（`-nullrhi` headless 无渲染限帧；30s 内 0 GC、0 hitch） | ✅ |
+
+**与 Unity 侧对比（同口径）**
+
+| 项 | UE（v1.8.0） | Unity（已验收） | 差异 |
+|---|---|---|---|
+| 规模 | 8 AI + 1 Dummy | 8 怪 + 1 目标 | 一致 |
+| 时长 | 30s | 30s | 一致 |
+| 总施放 | **59** | 56 | +3 |
+| 总命中 | **59** | 48 | +11（UE 侧每次施放命中 1 次、无丢失） |
+| 最小间距 | **1.378m**（137.8cm） | 1.377m | +0.001m（同一几何口径） |
+| 异常 / NaN / 重叠 | **0 / 0 / 0** | 0 / 0 / 0 | 一致 |
+
+机器校验：`python3 scripts/verify_swarm8.py` → **91/91 checks passed**，
+报告 `evidence/swarm8_verify_report.json`（含逐 AI 账目、帧时间、冷却隔离窗口证据、Unity 对照）。
+
+> 口径说明：UE 的 `casts` 是 `CastBestSkill` **成功开始**的施放次数、`hits` 是 `ApplyDamage`
+> **命中**次数；两者相等是因为 `hitRadius=500`、AI 施放前已移动到距离 180，30s 内没有
+> "施放但落空"。Unity 侧 56/48 的差额来自其命中判定/时机，这里只做同口径对比，不强行对齐数值。
+
 ### 未验证项
 
 - **真实对象池**：UE 没有 Unity 的对象池概念，本用例验证的是**等价语义**（destroy → 同位置新建
   Actor/控制器/树实例 → 节点实例内存/统计/冷却全部重建），不是"从池里取出复用同一 UObject"；
-- **多 AI 规模**：只验了 4 AI + 1 个 Dummy，未做 8/16 怪、多目标、不同树混跑；
+- **多 AI 规模**：v1.8.0 已验证 **8 AI + 1 Dummy / 30s**（`anomalies=0`、`nan=0`、
+  `overlap_pairs=0`、冷却按 AI 隔离）；未做 **16 怪**、多目标、不同树混跑；
+- **性能口径**：30s 的帧时间/GC 是 `-nullrhi` headless 口径（无渲染、无限帧），
+  不能外推到带渲染/打包环境；本次 30s 内 GC=0、hitch=0，没有出现需要解释的性能问题；
 - **Die 的后续清理**：验证了 Pawn 销毁 + 树停止，但 AIController 本身仍留在世界里（未做控制器回收/复用时序）；
 - **打断的其它来源**：只用 `ReactiveSelector + Guard` 抢占制造打断；未验 `StopTree`、Pawn 死亡、外部
   直接 `Abort` 等打断来源；也没有"打断后主动切回 idle"（当前语义就是不做）；
@@ -360,6 +439,17 @@ UE="/Users/Shared/Epic Games/UE_5.8/Engine"
   其它树（战斗全链路/巡逻/parity）没有逐个打包重跑。
 
 ---
+
+## 证据索引（v1.8.0）
+
+| 文件 | 内容 |
+|---|---|
+| `evidence/ue_runtime_swarm8.log` | **8 AI / 30s 完整运行段日志**（从 runner BeginPlay 到进程退出，2886 行逐行原样保留，含引擎启动/退出消息；运行段内 Error/Warning/Ensure/Fatal = 0） |
+| `evidence/swarm8_verify_report.json` | **8 AI / 30s 机器校验报告：91/91 checks passed**（规模/施放·命中/间距/异常·NaN/冷却隔离/性能；含与 Unity 侧对照） |
+| `evidence/ue_build_v180.log` | v1.8.0 编译日志（3 个动作：Module + RuntimeTestRunnerL4 + Link，`Result: Succeeded`，0 error） |
+| `evidence/bt_build_report_swarm8.json` / `bt_validate_report_swarm8.json` / `deps_report_swarm8.json` | `BT_MonsterSwarm8` 生成 + 结构校验 **8/8** + 依赖（independent=true） |
+| `evidence/place_swarm8_report.json` | 8 AI / 30s runner 放置记录（Mode=Multi、ai_count=8、swarm_radius=600、run_seconds=30、树=BT_MonsterSwarm8、保存成功） |
+| `trees/monster_swarm8.json` | 8 AI 对位树规格（`MoveToTarget.stopDistance=180` → 相邻间距 1.377m） |
 
 ## 证据索引（v1.7.0）
 

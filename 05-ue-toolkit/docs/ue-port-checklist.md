@@ -41,5 +41,5 @@
 | 结构 | 树 JSON ↔ 资产一致 | ✅ 已有（23/23 节点，parity 13/13、runtime 11/11；animEnd 树 10/10） |
 | 动作 | 五段采样 | ⚠️ 部分：UE 用可测动画时钟验证判定/收招时序，无真实 FBX 动画资产（见 `docs/acceptance-matrix.md` L3） |
 | 命中 | 播放器日志 hits=1 | ✅ 已有（HitBox / CastSkill / CastBestSkill） |
-| 生命周期 | 对象池复位 | ✅ v1.7.0 已验 4 项：Die / EnterStun 打断 / 多 AI 冷却隔离 / destroy+同位置重建（UE 等价语义），见 `docs/acceptance-matrix.md` L4 |
+| 生命周期 | 对象池复位 | ✅ v1.7.0 已验 4 项：Die / EnterStun 打断 / 多 AI 冷却隔离 / destroy+同位置重建（UE 等价语义）；v1.8.0 多 AI 扩到 **8 AI / 30s**（59 施放 / 59 命中 / 0 异常 / 0 NaN / 0 重叠，机器校验 91/91），见 `docs/acceptance-matrix.md` L4 |
 | 打包 | 未做 | ✅ v1.6.0 已尝试 macOS 打包（结果见 `docs/acceptance-matrix.md` L5） |

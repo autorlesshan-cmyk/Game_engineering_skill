@@ -1,5 +1,54 @@
 # 变更记录
 
+## 1.8.0 — 多 AI 规模对齐 Unity：8 AI / 30s / 59 次施放·59 次命中 / 0 异常
+
+v1.7.0 的 L4 Multi 只验了 4 AI / 10 秒（`casts=13 hits=13 minDist=169.7`）。本版把多 AI 用例
+扩到**参数化 N（默认 8，支持扩到 16）**并跑满 **30 秒**，对齐 Unity 侧"8 只怪 + 1 目标 / 30 秒"
+那次验证的规模；同时新增 8 AI 对位树、30s 帧时间/GC 统计与 `scripts/verify_swarm8.py`
+机器校验（**91/91**）。
+
+- **`ARuntimeTestRunnerL4` Multi 参数化**：新增 `AiCount`（默认 8，`2..32`）、`SwarmRadius`（默认 600）；
+  Multi 的 AI 按 `2π/N` 均匀分布在 Dummy 四周的圆上，行为树仍按 `StaggerSeconds=0.8s` 错开启动；
+  支持命令行 `-ai=8` / `-runseconds=30` / `-swarmradius=600` 覆盖；`place_tree_runner.py` 新增
+  `DSH_AI_COUNT` / `DSH_SWARM_RADIUS` —— **不重新放地图也能换规模**。
+- **新增 8 AI 对位树 `BT_MonsterSwarm8`**（`trees/monster_swarm8.json`）：结构同 `BT_MonsterMulti`，
+  `MoveToTarget.stopDistance` 120 → **180**。8 只 AI 停在半径 180 的圆上，相邻最小间距
+  `2*180*sin(22.5°) = 137.766cm ≈ 1.377m`，与 Unity 侧最小间距 **1.377m** 同一几何口径，可直接对比。
+  生成/校验/依赖：`bt_build_report_swarm8.json`（ok）、结构校验 **8/8**、`independent=true`。
+- **性能观测（30s 窗口）**：runner 逐帧收集 `DeltaTime`（`Tick`），通过
+  `FCoreUObjectDelegates` 的 Pre/PostGarbageCollect 统计 GC 次数与耗时；汇总打印
+  `[TEST] multi perf duration=30.00 frames=... avgFps=... frameAvgMs=... frameP95Ms=... frameMaxMs=... hitches50=... hitches100=... gcCount=... gcMs=...`。
+- **NaN / 异常计数**：每个 0.25s 采样检查 8 只 AI 位置是否 NaN（`FMath::IsNaN`）并计数；
+  异常计数覆盖 spawn/树启动失败、无效采样、目标丢失、行为树停止、命中账目不一致等，汇总进
+  `anomalies=` / `nan=` / `invalid_samples=`。
+- **冷却按 AI 隔离的运行时证据**：每个采样点检查"同一技能 A 仍在冷却、B 已冷却完且施放过"，
+  第一次出现时打印 `[TEST] multi cooldown-isolation t=... skill=... cooling_ai=... cooling_remaining=... free_ai=...`，
+  并累计 `cooldown_iso_samples`；机器校验同时要求日志窗口内存在
+  "B start 同一技能 + A skip 同一技能 remaining>0（±1.5s）"的强证据。
+- **实测（8 AI + 1 Dummy / 30s，2026-12-10）**：
+  `[TEST] multi ai=8 casts=59 hits=59 minDist=137.8 overlap_pairs=0 samples=120 alive=8
+  brain_running=8 targets_ok=8 dummy_hits=59 hits_consistent=1 anomalies=0 nan=0
+  invalid_samples=0 cooldown_iso_samples=196 run_seconds=30.0`；
+  逐 AI：`casts=8/8/8/8/8/7/6/6`、`hits=8/8/8/8/8/7/6/6`、`skill_a=4/4/4/4/4/4/3/3`、
+  `skill_b=4/4/4/4/4/3/3/3`；`[TEST] multi perf duration=30.00 frames=59942 avgFps=1998.0
+  frameAvgMs=0.50 frameP95Ms=0.50 frameMaxMs=24.09 hitches50=0 hitches100=0 gcCount=0 gcMs=0.00`
+  （`-nullrhi` headless 无渲染限帧，帧时间不代表带渲染；30s 内无 GC、无 >50ms hitch）。
+  与 Unity 对比：施放 59 vs 56、命中 59 vs 48、最小间距 1.378m vs 1.377m、异常 0/0、NaN 0/0、堆叠 0/0。
+- **新增机器校验** `scripts/verify_swarm8.py`：解析 `evidence/ue_runtime_swarm8.log` →
+  **91/91 checks passed**，报告 `evidence/swarm8_verify_report.json`
+  （含逐 AI 账目、30s 覆盖、帧时间、冷却隔离窗口证据、Unity 对照）。
+- **证据**：`evidence/ue_runtime_swarm8.log`（2886 行完整运行段日志，从 runner BeginPlay 到进程退出，
+  逐行原样保留；运行段内 Error/Warning/Ensure/Fatal = 0）、`evidence/swarm8_verify_report.json`、
+  `evidence/place_swarm8_report.json`、`evidence/ue_build_v180.log`、
+  `evidence/bt_{build,validate}_report_swarm8.json`、`evidence/deps_report_swarm8.json`。
+- **编译** 0 error（3 动作：`Module.UETasks.cpp` + `RuntimeTestRunnerL4.cpp` + Link，
+  `Result: Succeeded`，6.93 秒）。本版踩到/修掉：4 AI 硬编码（改 `AiCount` + `2π/N` 动态生成）、
+  4 AI 状态行定长格式（改成 `positions=[...] targets=[...] casts=[...]` 列表，机器可解析）、
+  早期采样部分 AI 还是 `no-bb`（错开启动的正常现象，校验改为"全部启动后 t>=6.0 全部有目标"）。
+- **文档**：`docs/acceptance-matrix.md` L4 行与 L4 整节更新为 **8 AI / 30s** 口径（含与 Unity 对照表）；
+  `docs/verification.md` 新增 v1.8.0 8 AI 群体验证；README / `docs/ue-mapping.md` /
+  `docs/ue-cpp.md` / `docs/ue-port-checklist.md` 同步；单元测试与两个 verify 脚本回归全绿。
+
 ## 1.7.0 — L4 生命周期补齐（Die / EnterStun 打断 / 多 AI / 对象复用）
 
 v1.6.0 的 L4 只验了"回出生点 / 冷却 / 重复施放"，本轮补齐四个专项运行期用例，

@@ -177,6 +177,13 @@ UE 侧没有真实 Animator，用**可测动画时钟**模拟：`animNorm = 施�
   隔离证据：同一 1s 窗口内 `[BT] CastBestSkill start ai=TestAgentPawn_1 id=skill_a` 与
   `[BT] CastBestSkill skip ai=TestAgentPawn_0 id=skill_a cooling remaining=5.80s` 并存——
   若冷却全局共享，AI1 不可能在 AI0 冷却期间开始同一技能。证据 `evidence/ue_runtime_l4.log`。
+- **多 AI 规模（v1.8.0，8 AI / 30s）**：8 个 AI 跑同一棵 `BT_MonsterSwarm8`（结构同
+  `BT_MonsterMulti`，`MoveToTarget.stopDistance=180` → 8 等分圆上相邻间距 137.77cm ≈ 1.377m）。
+  实测 30 秒 `[TEST] multi ai=8 casts=59 hits=59 minDist=137.8 overlap_pairs=0 samples=120
+  alive=8 targets_ok=8 anomalies=0 nan=0 cooldown_iso_samples=196`，逐 AI
+  `casts=8/8/8/8/8/7/6/6`、`hits=8/8/8/8/8/7/6/6`；冷却隔离运行时采样 196 次 +
+  `[BT] CastBestSkill start ...` / `skip ... remaining=5.80s` 窗口证据。
+  AI 数量由 `AiCount` 参数化（默认 8，可扩 16），证据 `evidence/ue_runtime_swarm8.log`。
 
 ## v1.7.0 L4 相关的节点语义补充
 
@@ -320,7 +327,7 @@ runner：`ARuntimeTestRunnerParity`（`ue-project/` 的 `place_tree_runner.py` �
 | `ReactiveSelector` 与 Unity 的语义差异 | “可用”只能由装饰器条件表达（UE 没有“试跑才知道”的每帧 tick）；抢占会复位旧分支（Unity 普通 Selector 不会） |
 | 有 NavMesh 的路径分支 | 本工程未烘焙 NavMesh，移动类节点只验证了直线退化路径 |
 | 打包后运行 | 只在 `-game` 未打包环境跑过 |
-| L4 多 AI 规模 | v1.7.0 只验 4 AI + 1 Dummy；8/16 怪、多目标、不同树混跑未验 |
+| L4 多 AI 规模 | v1.8.0 已验证 8 AI + 1 Dummy / 30s（逐 AI 施放/命中、0 异常/0 NaN/0 重叠、冷却按 AI 隔离）；16 怪、多目标、不同树混跑未验 |
 | 对象复用 | UE 无对象池；L4 验的是 destroy + 同位置新建（新 Actor/控制器/树实例）的等价语义 |
 | `Die` 的控制器回收 | 只验 Pawn 销毁 + 树停止；AIController 仍留在世界，未验回收/复用时序 |
 | L4 打包回归 | L4 四用例只在编辑器 `-game` 跑过，打包证据仍是 animEnd 树（L5） |

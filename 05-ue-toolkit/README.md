@@ -1,18 +1,19 @@
 # ue-toolkit
 
-> ## 状态：v1.7.0（2026-12-09）——L4 生命周期补齐：Die / EnterStun 打断 / 多 AI / 对象复用
+> ## 状态：v1.8.0（2026-12-10）——多 AI 规模对齐 Unity：8 AI / 30s / 59 次施放·59 次命中 / 0 异常
 >
-> v1.7.0 起 L4 生命周期有 **4 个专项运行期用例**（不再是"只验回出生点/冷却"）：
-> `Die` 自毁且其他 AI 不受影响、`EnterStun` 打断施放（Aborted + 收招不执行 + 冷却照常）、
-> 4 AI 同屏且 `CastBestSkill` 冷却按 AI 隔离、destroy 后同位置重建（树/缓存/统计复位）。
-> 新增机器校验 `scripts/verify_l4_evidence.py`，对 `evidence/ue_runtime_l4.log` 做 **91 条断言（91/91 PASS）**。
+> v1.8.0 把 L4 多 AI 用例从 4 AI / 10s 扩到**参数化 N（默认 8，可扩 16）**并跑满 **30 秒**（引擎世界时间），
+> 对齐 Unity 侧"8 只怪 + 1 目标 / 30 秒"那次验证：8 AI + 1 Dummy、30s、
+> **59 次施放 / 59 次命中**、**最小两两间距 137.8cm = 1.378m**（Unity 1.377m，同一几何口径）、
+> **0 异常 / 0 NaN / 0 重叠**；30 秒内 59942 帧、0 hitch（>50ms）、0 GC（`-nullrhi` headless 口径）。
+> 新增 `scripts/verify_swarm8.py` 对 `evidence/ue_runtime_swarm8.log` 做 **91 条断言（91/91 PASS）**。
 >
-> v1.6.0 的能力保持：`CastSkill` 的 `animEnd` 动画覆盖、L1–L5 验收矩阵（`docs/acceptance-matrix.md`）、
-> macOS Development 打包运行通过。
+> v1.7.0 的能力保持：L4 四个专项运行期用例（Die 自毁 / EnterStun 打断 / 多 AI 冷却隔离 /
+> 对象复用）与 91/91 机器校验；v1.6.0 的 `animEnd` 动画覆盖、L1–L5 验收矩阵、macOS 打包运行保持。
 >
 > 仍然成立的边界：UE 侧没有真实 FBX/Animator，动画用可测时钟模拟；对象复用验证的是
-> "destroy + 同位置重建"的 UE 等价语义（UE 没有 Unity 对象池）；多 AI 只验 4 AI + 1 目标。
-> 逐条见验收矩阵"未验证项"。
+> "destroy + 同位置重建"的 UE 等价语义（UE 没有 Unity 对象池）；多 AI 已验证 **8**，
+> 16 怪 / 多目标 / 不同树混跑未验。逐条见验收矩阵"未验证项"。
 >
 > 移植待办见 `docs/ue-port-checklist.md`，逐层证据见 `docs/acceptance-matrix.md`。
 
@@ -33,6 +34,7 @@
 | 一键运行 | `run_ue.py`（`.sh` / `.bat` 包装） | 三步串联 + 结果摘要 |
 | 运行期验证 | `ue-project/place_tree_runner.py` + Map 里的 runner | `-game -nullrhi` 真跑，`[BT]/[TEST]` 日志取证 |
 | L4 生命周期验证 | `RuntimeTestRunnerL4`（Die/Stun/Multi/Reuse 四模式）+ `scripts/verify_l4_evidence.py` | 四个专项用例运行期日志 + **91/91** 机器校验报告 |
+| 多 AI 规模验证 | `RuntimeTestRunnerL4` 的 Multi（`AiCount` 参数化，默认 8）+ `scripts/verify_swarm8.py` | **8 AI / 30s** 运行期日志 + **91/91** 机器校验（对齐 Unity 口径） |
 | 打包运行 | `RunUAT.sh BuildCookRun` + `AUTTestGameMode` | macOS Development `.app`（`-btpackagedtest` 入口） |
 
 ## 用法
@@ -109,10 +111,13 @@ C++ 编译:        animEnd 3 动作 + GameMode 3 动作，Result: Succeeded，0 
 运行期 L4:        Die 自毁 + 其他 AI 继续跑（remaining_ai=1、other_casts_after_die=2） ✅
                  EnterStun 打断：result=2/Aborted、interrupt_cast=1、无 animEnd switch、
                  打断后冷却 remaining 2.60→0.17 递减后再次施放                        ✅
-                 多 AI：4 AI casts=13 hits=13 minDist=169.7 overlap_pairs=0，
-                 A 冷却时 B 仍能 start 同一技能（冷却按 AI 隔离）                      ✅
                  复用：destroy→同位置重建，ReturnToSpawn cache 重新初始化（0,400→181,400），
                  新 Pawn casts=0/stale_cooling=0、首次 select index=0 skipped_cooling=0 ✅
+运行期 8AI 30s: 8 AI + 1 Dummy：casts=59 hits=59 minDist=137.8cm overlap_pairs=0
+                 anomalies=0 nan=0 alive=8、冷却隔离采样 196 次 + 窗口 start/skip 证据   ✅
+30s 性能:        frames=59942 p95=0.50ms max=24.09ms hitch(>50ms)=0 GC=0（headless）   ✅
+8 AI 机器校验:   evidence/ue_runtime_swarm8.log → 91/91 checks passed（含逐 AI 账目、
+                 间距、异常/NaN、冷却隔离、帧时间、Unity 对照）                       ✅
 L4 机器校验:     evidence/ue_runtime_l4.log → 91/91 checks passed（四用例全 PASS）    ✅
 打包运行 8s:     macOS Development .app 跑 BT_MonsterAnimEnd，hits=4、4/4 切回 0.400  ✅
 单元测试:        生成器参数 13/13、UE 环境探测 21/21                                ✅
@@ -149,7 +154,10 @@ L4 机器校验:     evidence/ue_runtime_l4.log → 91/91 checks passed（四用
 - **有 NavMesh 的路径分支未实测**：本工程没有烘焙 NavMesh，只验证了 `nav=0 fallback=direct` 直线退化路径；
 - **对象池不存在于 UE**：L4 的"对象复用"验证的是 destroy + 同位置新建（新 Actor/控制器/树实例 +
   节点实例内存重建）的等价语义，不是复用同一 UObject；
-- **多 AI 规模有限**：L4 只验 4 AI + 1 Dummy，未做 8/16 怪、多目标、不同树混跑；
+- **多 AI 规模**：v1.8.0 已验证 **8 AI + 1 Dummy / 30s**（`evidence/ue_runtime_swarm8.log`：
+  0 异常 / 0 NaN / 0 重叠、冷却按 AI 隔离）；**16 怪、多目标、不同树混跑未验**；
+- **多 AI 性能口径**：30s 帧时间/GC 是 `-nullrhi` headless 口径（无渲染、无限帧），
+  不能外推到带渲染/打包环境；
 - **L4 未打包回归**：四个 L4 用例只在编辑器 `-game` 跑过，打包证据仍是 animEnd 树（L5）。
 
 ## C++ 自定义任务（Xcode 装好后已打通）
@@ -170,6 +178,9 @@ v1.5.0 起共 16 个 C++ 任务类：`HitBox` / `SelectTarget` / `EnterStun` / `
 以及运行入口 `AUTTestGameMode`（v1.6.0 打包 `-btpackagedtest`）+ `ARuntimeTestRunnerFull`；
 v1.7.0 新增 **`ARuntimeTestRunnerL4`**（Die/Stun/Multi/Reuse 四模式）与
 `EnterStun` 延迟硬直、`Die` 的 `remaining_ai` 日志、`CastSkill`/`CastBestSkill` 的 `cast=`/`ai=` 归属日志。
+v1.8.0 给 `ARuntimeTestRunnerL4` 的 Multi 加参数化 `AiCount`（默认 8，命令行 `-ai=N`）、
+`SwarmRadius`、30s 帧时间/GC 统计、NaN/异常计数与冷却隔离运行时采样；新增
+`BT_MonsterSwarm8` 对位树（`stopDistance=180` → 8 AI 相邻最小间距 1.377m）。
 `CastSkill` 在 v1.6.0 增加 `AnimClipName`/`AnimLength`/`AnimEnd`/`RetractDuration` 四个动画覆盖参数。
 （加上原生 `Wait`、`Sequence`、`Selector`、`Parallel`、`Repeater` 共 **23/23** 个已移植节点。）
 源码在 `ue-project/`（与 `~/Documents/ue-cpp` 逐文件一致），说明见 `docs/ue-cpp.md`。
@@ -203,13 +214,15 @@ trees/monster_animend.json  animEnd 动画覆盖验证树（CastSkill{Loop:3}，
 trees/monster_die.json    L4 死亡树（Sequence[Log, Wait(0.5), Die]，7/7）
 trees/monster_stun.json   L4 打断树（ReactiveSelector+Guard+EnterStun，11/11）
 trees/monster_multi.json  L4 多 AI/复用树（CastBestSkill + ReturnToSpawn，8/8）
+trees/monster_swarm8.json 8 AI 对位树（stopDistance=180 → 相邻间距 1.377m，30s 群体验证用，8/8）
 scripts/verify_l4_evidence.py  L4 运行期日志机器校验（91 条断言 → l4_verify_report.json）
+scripts/verify_swarm8.py     8 AI / 30s 运行期日志机器校验（91 条断言 → swarm8_verify_report.json）
 trees/probe_inverter_unsupported.json  v1.4.0 的 Inverter 负例（历史证据）
 docs/acceptance-matrix.md  L1–L5 验收矩阵（通过标准 + 证据路径 + 未验证项）
 docs/ue-mapping.md        23/23 节点映射（原生/自定义/等价替代）+ 语义差异 + 坑 + 扩展方法
 docs/windows-engine.md    Windows 指定引擎/工程、注册表反查与排错
 docs/verification.md      验证记录与限制
-evidence/                 构建/校验/依赖报告与运行期日志（parity / patrol / decorator / full / **L4**）
+evidence/                 构建/校验/依赖报告与运行期日志（parity / patrol / decorator / full / L4 / **8 AI 30s swarm8**）
 ue-project/               被测 UE C++ 工程骨架（16 任务 + 2 复合 + 1 装饰器 + 3 个 runner/GameMode + Config）
                           Config/DefaultGame.ini 的 DirectoriesToAlwaysCook 是打包后能加载行为树的关键
 ```
