@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Unity 构建产物
+Library/
+Temp/
+Logs/
+obj/
+Build/
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+
+# 说明：evidence/*.log 是证据文件，必须进仓库，不在此忽略
+!evidence/*.log

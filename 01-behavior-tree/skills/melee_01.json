@@ -1,0 +1,29 @@
+{
+  "id": "melee_01",
+  "name": "近战挥砍",
+  "cancelableFrom": 0.65,
+  "phases": [
+    {
+      "name": "前摇",
+      "duration": 0.4,
+      "events": [
+        { "type": "playAnim", "at": 0.0, "args": { "clip": "attack" } },
+        { "type": "vfx", "at": 0.15, "args": { "id": "windup_glow" } }
+      ]
+    },
+    {
+      "name": "判定",
+      "duration": 0.2,
+      "events": [
+        { "type": "hitbox", "at": 0.0, "args": { "radius": 2.0, "forwardOffset": 0.5, "damage": 25, "maxTargets": 3 } }
+      ]
+    },
+    {
+      "name": "收招",
+      "duration": 0.3,
+      "events": [
+        { "type": "playAnim", "at": 0.0, "args": { "clip": "idle" } }
+      ]
+    }
+  ]
+}

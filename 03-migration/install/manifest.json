@@ -1,0 +1,401 @@
+{
+  "schema_version": 1,
+  "package": "monster-complete-migration-v2 / archer-multiskill 交付包",
+  "monster": {
+    "id": "archer-multiskill",
+    "name": "9CG Archer（技能 A/B 循环 + 命中扣血）",
+    "delivery_scope": "指定目标迁移通过",
+    "agreed_behavior": [
+      "树加载",
+      "选敌",
+      "技能 A/B 循环",
+      "命中扣血",
+      "动画切换",
+      "挂点与回池"
+    ],
+    "baseline_note": "包内 skill_a 伤害=10、阶段 1.05/0.15/0.5s，与 evidence/migration_fixed.log 的历史交付一致；源工程当前磁盘值为 1，本包以交付快照为准，不修改源工程。"
+  },
+  "source": {
+    "project": "/tmp/archer-unity",
+    "captured_at": "2026-12-07T22:46:27+08:00",
+    "note": "payload 为采集时刻快照；采集期间源工程存在并发修改，包内以快照哈希为准。"
+  },
+  "target": {
+    "project": "/tmp/migrate-b",
+    "engine": "Unity 2022.3.62f3c1",
+    "platform": "macOS (StandaloneOSX) / Windows (StandaloneWindows64)；由目标工程的 BuildMultiSkill 决定",
+    "write_access": "有（安装/回滚均在本机完成）"
+  },
+  "dependencies": [
+    {
+      "id": "unity-editor",
+      "layer": "environment",
+      "required": true,
+      "check": {
+        "type": "unity_editor"
+      },
+      "why": "批量构建播放器取证需要 Unity 编辑器；UNITY_BIN / UNITY_EDITOR_PATH 优先，否则用 scripts/unity_env.py 跨平台探测"
+    },
+    {
+      "id": "target-assets-dir",
+      "layer": "target",
+      "required": true,
+      "check": {
+        "type": "dir_exists",
+        "path": "Assets"
+      },
+      "why": "目标必须是 Unity 工程"
+    },
+    {
+      "id": "target-project-version",
+      "layer": "environment",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "ProjectSettings/ProjectVersion.txt"
+      },
+      "why": "引擎版本必须可核对，避免版本漂移导致构建产物不可比"
+    },
+    {
+      "id": "scene-multiskill",
+      "layer": "resource",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Scenes/MultiSkill.unity"
+      },
+      "why": "包内脚本/JSON 的组件由该场景引用，缺场景则安装无落点"
+    },
+    {
+      "id": "model-archer",
+      "layer": "resource",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Archer/9CG_Archer.fbx"
+      },
+      "why": "技能动画与渲染依赖该模型"
+    },
+    {
+      "id": "anim-idle",
+      "layer": "resource",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Archer/Idle.fbx"
+      },
+      "why": "收招阶段切 idle 需要该动画"
+    },
+    {
+      "id": "anim-attack",
+      "layer": "resource",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Archer/Combo_Attack_02_All.fbx"
+      },
+      "why": "前摇/判定阶段切 attack 需要该动画"
+    },
+    {
+      "id": "build-entry",
+      "layer": "deployment",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Editor/BuildMultiSkill.cs"
+      },
+      "why": "播放器取证依赖该批量构建入口"
+    },
+    {
+      "id": "probe-e2e",
+      "layer": "deployment",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "Assets/Scripts/E2EProbe.cs"
+      },
+      "why": "无头运行需要探针自动退出并输出日志"
+    },
+    {
+      "id": "scene-in-build-settings",
+      "layer": "deployment",
+      "required": true,
+      "check": {
+        "type": "text_contains",
+        "path": "ProjectSettings/EditorBuildSettings.asset",
+        "contains": "Assets/Scenes/MultiSkill.unity"
+      },
+      "why": "未登记的场景不会进包，装了也跑不到"
+    }
+  ],
+  "assembly_requires": [
+    "BtUnityAgent",
+    "BtRunnerBehaviour",
+    "BtBlackboard",
+    "BtBuilder",
+    "BtJson",
+    "BtTestDummy",
+    "SkillRuntime",
+    "BtNodeBase"
+  ],
+  "asset_requires": [
+    "Assets/Archer/Monster.controller",
+    "Assets/Archer/9CG_Archer.fbx",
+    "Assets/Archer/Idle.fbx",
+    "Assets/Archer/Combo_Attack_02_All.fbx"
+  ],
+  "deployment": {
+    "install_order": [
+      "preflight",
+      "backup",
+      "payload-write",
+      "invariants"
+    ],
+    "backup": "安装前把每个受管文件的现有内容与 sha256 写入 <backup>/backup.json + files/",
+    "rollback": "rollback 按 backup.json 还原；受管但安装前不存在的文件会被删除",
+    "repeat_install_policy": "内容一致的受管文件跳过写入（written=0），不新建备份、不生成副本；内容不同则以包为准覆盖",
+    "known_limitation": "回滚只覆盖受管文件；场景、控制器等目标侧资产不在回滚范围内"
+  },
+  "files": [
+    {
+      "path": "Assets/Resources/Skills/skill_a.json",
+      "layer": "config",
+      "role": "skill-json",
+      "required": true,
+      "sha256": "cef5ada8d0f157920da9923f9ad7f285d0eb4baeededb1ff43607c99650e2cfc",
+      "size": 667
+    },
+    {
+      "path": "Assets/Resources/Skills/skill_a.json.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "441fc362ec488fa675bd31e4533f8c9d917a431e597e24dcae25b5edc53f4d58",
+      "size": 158
+    },
+    {
+      "path": "Assets/Resources/Skills/skill_b.json",
+      "layer": "config",
+      "role": "skill-json",
+      "required": true,
+      "sha256": "c30418891407405a73b54235d19b891e1ba51d88d6e46de192cf38667d39b209",
+      "size": 635
+    },
+    {
+      "path": "Assets/Resources/Skills/skill_b.json.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "836b1c557d6913f4c16ce05bb8f1d02e7476a5a2a4785041066692704889a0b9",
+      "size": 158
+    },
+    {
+      "path": "Assets/Resources/Trees/multiskill.json",
+      "layer": "behavior",
+      "role": "behavior-tree",
+      "required": true,
+      "sha256": "4d22211cd5e2e49894ad13c402aa4b40cbc06bfc57c570da745770cf7c283d56",
+      "size": 128
+    },
+    {
+      "path": "Assets/Resources/Trees/multiskill.json.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "5292b4c94c8db60b78145b99d67bc77f6b4811e74a2fcca84dff8b7a3fd36a9b",
+      "size": 158
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtBlackboard.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "2da6ba397c6ccd2cf2a4c22a6fe8677e232ddefdbe39e3ca7c9975669c0eceac",
+      "size": 3086
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtBlackboard.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "2d023ca83c882a29dfece2c270b7d7fc25f09808f87d340890cc23858ad22c38",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtBuilder.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "3b6009e41ecf0c4b641614e51968266c24dfe36a77f11aa9e5f81e0b107b9030",
+      "size": 6653
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtBuilder.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "b198b79f529c513d09de857627461f9f8afbc045cf617a6a4e63cfc5a600a0d7",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtJson.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "0c33280ae409060d5067ae31571781b4605230f60f0248803df2ae00758cb01e",
+      "size": 5746
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtJson.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "b483ddcf09f0eef19cc4a90b1e4b5f472d8f145b8a24627db1df5120c7bf3631",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtNodes.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "ea3a8156129c69a4a734f73b88d25fd6de3255fa7199191d799890be75fe0e39",
+      "size": 11979
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtNodes.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "1c383f2811313e1c91d1a2177e33bef4bf47cb0a8ed9353a03aad42b38e1d401",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtReactive.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "e871526f670ff930c2465e2edc42486cce6f946e114c5206bb81728d5fc6b018",
+      "size": 2952
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtReactive.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "01c5a53656b88879810161232a4b0bb8c5cf524f7525f7abafd29b2b89e6223c",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtRunnerBehaviour.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "c7747aba5259fa9814122a7f56c0e832f72e0571f91abf8c5bb76129128ce119",
+      "size": 1623
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtRunnerBehaviour.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "c502cdd8c8c0b907b963b196a7c1b55e33b4b6cf2e80fb1099254af55aba3f78",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtTestDummy.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "c42b6c13c5737489f1eb6c7def6175d0b80252f3375e1fecfbacb5df2e656c38",
+      "size": 646
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtTestDummy.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "1d9f7314247af773560e42119bfb8eef7806d74694d97e1dfc3d62bea311d374",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtTypes.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "d370ac5cff509150fbfa252db2a6a19e0469b35f38de01f57e568c1d3cfe5459",
+      "size": 3315
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtTypes.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "b27b53fc5f2a3e1edaf9a2515b110b853526bfde36d815fcc78f8247667fd40e",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtUnityAgent.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "8cb92b21589f278c2b000bca81ae944b3661b1f9a770765d527ad4a5dae44d89",
+      "size": 14576
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtUnityAgent.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "d484afe15ee903be93c7b743ac7e88ce2076b65151a0774e06181143a664a2c0",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtUnityContracts.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "553f7f30897e4299dc3df4697f94917b70773da69e2255e74c1273508c67267e",
+      "size": 822
+    },
+    {
+      "path": "Assets/Scripts/Runtime/BtUnityContracts.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "e5a20eca227a57b8e172c36c3bbda4472ec1e1a0e153cd34b2727ccf8d084877",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SkillRuntime.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "aad06a2c88c79ff916a732f6fd2e7adf125a624dca3662091423a58f49965518",
+      "size": 12419
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SkillRuntime.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "03b5fbf4c815ed03a78625bb9fec93c3e841a4bae6ee3dc66637626781ecb41e",
+      "size": 243
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SkillTypes.cs",
+      "layer": "behavior",
+      "role": "runtime-script",
+      "required": true,
+      "sha256": "99227a83894533b375ecfc6c580662c651ee8fc1f8158b462d79cec684621ebc",
+      "size": 3305
+    },
+    {
+      "path": "Assets/Scripts/Runtime/SkillTypes.cs.meta",
+      "layer": "resource",
+      "role": "unity-meta",
+      "required": true,
+      "sha256": "4681b0244cbf01f92c37e06e579cb7954b095909a75ed47235ff0a38dd9ff2eb",
+      "size": 243
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+# ue-toolkit
+
+> ## 状态：阶段性冻结（2026-12-02）
+>
+> 这份工具是在**还没有真实资产经验**时做的。Unity 端跑通真实动画后，
+> 节点语义（判定窗口、前摇、打断）大概率要改。
+>
+> **不会变的部分**：UE Python API 事实、编译配置、6 个已踩过的坑——这些是硬知识。
+> **会变的部分**：任务粒度、命中窗口模型、与动画的同步方式——这些要等实测数据。
+>
+> 移植待办见 `docs/ue-port-checklist.md`。
+
+
+用 **UE 5.8 的 Python 编辑器脚本**，把我们的 JSON 行为树变成**真正的 UE 资产**，并验证它建对了。
+
+不需要 Xcode，不需要 C++ ——在 headless 编辑器里跑。
+
+## 能做什么
+
+| 步骤 | 脚本 | 产出 |
+|---|---|---|
+| JSON → 行为树 | `scripts/bt_from_json.py` | `BT_*` 资产 + 黑板资产 + 构建报告 |
+| 结构校验 | `scripts/validate_bt.py` | 命名、黑板引用、树结构 vs JSON |
+| 依赖报告 | `scripts/deps_report.py` | 引用列表、是否可独立交付 |
+| 一键运行 | `run_ue.py`（`.sh` / `.bat` 包装） | 三步串联 + 结果摘要 |
+
+## 用法
+
+```bash
+# 先看引擎探测结果
+python3 scripts/ue_env.py                  # Windows 用 python
+python3 scripts/ue_env.py --editor         # 只输出 UnrealEditor-Cmd
+python3 scripts/ue_env.py --project "D:/项目/我的项目.uproject"   # Windows 推荐
+
+# 一键：生成 → 校验 → 依赖（会从 .uproject 的 EngineAssociation 自动反查引擎）
+python3 run_ue.py /path/to/Project.uproject trees/monster_melee.json /Game/AI
+# macOS / Linux 也可用包装：./run_ue.sh ...
+# Windows：run_ue.bat ... 或 python run_ue.py ...
+```
+
+引擎路径不写死：`scripts/ue_env.py` 按 **`UE_ENGINE_ROOT` / `UE_ROOT`**
+（兼容旧 `UE_BIN`）→ **`UE_PROJECT` 反查注册表** → 平台常见安装目录
+（macOS `/Users/Shared/Epic Games/UE_5.8`，Windows `C:\Program Files\Epic Games\UE_*`）
+→ Windows `where UnrealEditor-Cmd` 探测。找不到时退出码 1，列出扫过的路径并打印两种手动指定方法。
+
+## Windows 上如何指定引擎/工程
+
+Windows 的 UE 安装位置写在注册表里，**不用手抄**。只给 `.uproject`，工具会读
+`EngineAssociation`（如 `5.5`、`4.27` 或 `{GUID}`），再查：
+
+| EngineAssociation | 注册表位置 | 取值 |
+|---|---|---|
+| `5.5` / `4.27` | `HKLM\SOFTWARE\EpicGames\Unreal Engine\<版本>` | `InstalledDirectory` |
+| `{GUID}`（源码构建） | `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds` | GUID 对应的构建根目录 |
+
+> HKCU 实际是 `Epic Games`（带空格）；无空格的 `EpicGames` 写法也兼容。GUID 匹配忽略大小写与花括号。
+
+```bat
+rem 推荐：只给工程路径（路径可含空格、中文，正反斜杠都行）
+set UE_PROJECT=D:\unreal engine\project\我的项目\我的项目.uproject
+python scripts\ue_env.py
+```
+
+也可以直接指定引擎根：
+
+```bat
+set UE_ENGINE_ROOT=C:\Program Files\Epic Games\UE_5.5
+python scripts\ue_env.py
+```
+
+PowerShell 写法：
+
+```powershell
+$env:UE_PROJECT = "D:\unreal engine\project\我的项目\我的项目.uproject"
+$env:UE_ENGINE_ROOT = "C:\Program Files\Epic Games\UE_5.5"
+```
+
+`run_ue.py` 本身接收 `.uproject`，所以只跑一键流程时**不需要**先设 `UE_PROJECT`：
+
+```bat
+python run_ue.py "D:\unreal engine\project\我的项目\我的项目.uproject" trees\monster_melee.json /Game/AI
+```
+
+细节与排错见 `docs/windows-engine.md`。
+
+## 实测结果
+
+```
+build:    ok=True   dump = Selector → [Sequence → [Wait, Wait], Wait]   ✅
+validate: 7/7（含黑板键完整、无重定向器）              ✅
+deps:     依赖 2 项（BB + AIModule），independent = true                ✅
+```
+
+## 限制（如实）
+
+- ~~黑板键不能脚本创建~~ → **已解决**：按路径 `load_class("/Script/AIModule.BlackboardKeyType_Object")` + `post_edit_change()`；
+- **战斗节点要 Blueprint**：选敌/命中/硬直没有原生任务，映射表见 `docs/ue-mapping.md`；
+- **没跑运行期**：headless commandlet 不跑 AI，所以"树能执行"未经 UE 实跑验证。
+
+## C++ 自定义任务（Xcode 装好后已打通）
+
+```
+Build.sh UETasksEditor Mac Development -project=... -NoUBA
+→ Result: Succeeded
+→ unreal.BTTask_HitBox 可被编辑器识别
+→ 生成的树回读为 BTTask_HitBox
+```
+
+源码在 `ue-project/`，说明见 `docs/ue-cpp.md`。
+
+## 为什么主要走 Python 而不是 C++
+
+本机没有 Xcode，C++ 插件编译不了。UE 的 Python 编辑器 API 足以创建资产、组装节点、保存并回读——
+所以这条路既能验证，又不需要动工具链。
+
+## 目录
+
+```
+run_ue.py                 一键：生成 → 校验 → 依赖（跨平台）
+run_ue.sh / run_ue.bat    平台包装
+scripts/ue_env.py         跨平台探测 UE / UnrealEditor-Cmd（支持 UE_PROJECT 反查注册表）
+scripts/bt_from_json.py   JSON → UE 行为树
+scripts/validate_bt.py    结构校验
+scripts/deps_report.py    Asset Registry 依赖报告
+tests/test_ue_project.py  UE_PROJECT 反查 / 中文空格 / 混用斜杠 / {GUID} 单元测试
+trees/monster_melee.json  示例树（含黑板键）
+docs/ue-mapping.md        节点映射 + 三个坑 + 扩展方法
+docs/windows-engine.md    Windows 指定引擎/工程、注册表反查与排错
+docs/verification.md      验证记录与限制
+evidence/                 构建/校验/依赖报告
+```

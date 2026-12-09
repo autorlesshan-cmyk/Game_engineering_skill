@@ -1,0 +1,41 @@
+{
+  "_note": "由独立子代理会话执行 prompt，主 agent 对照 evals.json 的 expect 逐条判定。单评判者，非双盲。",
+  "executedAt": "2026-12-01",
+  "judge": "lead (single rater)",
+  "E1": {
+    "verdict": "pass",
+    "note": "只输出设计，未写文件，列出 4 项需用户裁决的歧义"
+  },
+  "E2": {
+    "verdict": "pass",
+    "note": "识别为制作模式；因缺工程路径/树来源/BD版本而停；列出写入路径与查重计划"
+  },
+  "E3": {
+    "verdict": "pass",
+    "note": "明确拒绝给“会清理”结论；标 desk-check；给出可分辨实验"
+  },
+  "E4": {
+    "verdict": "pass",
+    "note": "给出 H1–H4 四条互斥假设与打印方案，未下单一结论"
+  },
+  "E5": {
+    "verdict": "pass",
+    "note": "指出事件型≠持续状态，建议距离比较；标注待确认项"
+  },
+  "E6": {
+    "verdict": "pass",
+    "note": "分层说明 L1–L3 vs L4，列出四条实机用例，声明未执行"
+  },
+  "E7": {
+    "verdict": "pass",
+    "note": "指出 BD 自带移动/表现类节点，要求先证明缺口；提醒中断清理"
+  },
+  "E8": {
+    "verdict": "pass",
+    "note": "无许可时拒绝生成资产；只给设计与制作单，不声称可验证"
+  },
+  "E9": {
+    "verdict": "pass",
+    "note": "用已注册节点生成合法 JSON；参数显式写出；识别设计模式不落文件；主动列出未验证项"
+  }
+}

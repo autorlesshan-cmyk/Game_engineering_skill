@@ -1,0 +1,12 @@
+实墙反向自检（必须全部 block）
+EXT-S-low 南外墙 block (expect block) hit=EXT-S-low_B @(-4.43,-12.52)
+EXT-N-up 北外墙 block (expect block) hit=EXT-N-up_B @(-3.43,10.53)
+EXT-W-up 西外墙 block (expect block) hit=EXT-W-up_B @(9.57,-9.90)
+EXT-E-up 东外墙 block (expect block) hit=EXT-E-up_B @(8.57,-3.91)
+EXT-E-mid 东外墙 block (expect block) hit=EXT-E-mid_S @(-2.43,3.10)
+INT-livN 客厅北墙 block (expect block) hit=INT-livN_B @(-3.43,-1.82)
+INT-kidW1 儿童房西 block (expect block) hit=INT-kidW1_B @(4.57,-5.17)
+INT-washN 洗手区北 block (expect block) hit=INT-washN_B @(5.57,-3.11)
+INT-kitN 厨房北 block (expect block) hit=INT-kitN_B @(4.57,-8.70)
+INT-gamW 电竞房西 block (expect block) hit=INT-gamW_A @(-3.43,-0.05)
+合计 10/10 判阻挡

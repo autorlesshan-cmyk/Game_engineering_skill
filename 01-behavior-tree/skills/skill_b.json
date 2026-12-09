@@ -1,0 +1,29 @@
+{
+  "id": "skill_b",
+  "name": "重斩 B（Idle 动画）",
+  "cooldown": 0,
+  "animClip": "Idle",
+  "phases": [
+    {
+      "name": "前摇",
+      "duration": 0.5,
+      "events": [
+        { "type": "playAnim", "at": 0.0, "args": { "clip": "idle" } }
+      ]
+    },
+    {
+      "name": "判定",
+      "duration": 0.1,
+      "events": [
+        { "type": "hitbox", "at": 0.0, "args": { "radius": 2.0, "forwardOffset": 1.0, "damage": 1, "maxTargets": 3 } }
+      ]
+    },
+    {
+      "name": "收招",
+      "duration": 0.3,
+      "events": [
+        { "type": "playAnim", "at": 0.0, "args": { "clip": "idle" } }
+      ]
+    }
+  ]
+}

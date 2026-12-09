@@ -1,0 +1,44 @@
+{
+  "spec": "/Users/hanzijian/Documents/deepseek-harness/default-workspace/ue-toolkit/trees/monster_melee.json",
+  "asset": "/Game/AI/BT_MonsterMelee",
+  "checks": [
+    {
+      "name": "资产存在",
+      "ok": true,
+      "detail": "/Game/AI/BT_MonsterMelee"
+    },
+    {
+      "name": "命名前缀 BT_",
+      "ok": true,
+      "detail": "BT_MonsterMelee"
+    },
+    {
+      "name": "黑板已引用",
+      "ok": true,
+      "detail": "<Object '/Game/AI/BT_MonsterMelee_BB.BT_MonsterMelee_BB' (0x4a083d07c20) Class 'BlackboardData'>"
+    },
+    {
+      "name": "黑板键完整",
+      "ok": true,
+      "detail": "[Name(\"SelfActor\"), Name(\"TargetActor\"), Name(\"ThreatValue\")]"
+    },
+    {
+      "name": "树结构一致",
+      "ok": true,
+      "detail": "want=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_Wait', []), ('BTTask_Wait', [])]), ('BTTask_Wait', [])]) got=('BTComposite_Selector', [('BTComposite_Sequence', [('BTTask_Wait', []), ('BTTask_Wait', [])]), ('BTTask_Wait', [])])"
+    },
+    {
+      "name": "黑板资产存在",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "无重定向器残留",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "issues": [],
+  "redirectors": [],
+  "ok": true
+}

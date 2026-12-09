@@ -1,0 +1,7 @@
+5F-W02
+axis=墙沿Z(探测沿X)  墙中心线=14.745m  洞口中心=4.761m  洞口宽=3.300m
+探测: CapsuleCast r=0.300 y=0.900 起止=中心±0.650m
+forward=block  reverse=block  floor=True
+forward hit=EXT-E-mid_S @0.230
+reverse hit=EXT-E-mid_S @0.230
+expect=block

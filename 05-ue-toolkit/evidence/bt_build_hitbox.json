@@ -1,0 +1,71 @@
+{
+  "json": "/Users/hanzijian/Documents/deepseek-harness/default-workspace/ue-toolkit/trees/monster_with_hitbox.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 2,
+      "node": "HitBox",
+      "ue": "BTTask_HitBox"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 0,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [
+    "TargetActor",
+    "ThreatValue"
+  ],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterAttack_BB.BT_MonsterAttack_BB",
+    "state": "created"
+  },
+  "reused": false,
+  "asset": "/Game/AI/BT_MonsterAttack.BT_MonsterAttack",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_0"
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_0"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_0"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_HitBox",
+      "name": "BTTask_HitBox_0"
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1"
+    }
+  ],
+  "ok": true
+}

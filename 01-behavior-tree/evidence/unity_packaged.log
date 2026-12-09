@@ -1,0 +1,251 @@
+# Unity 播放器实测：打包后从 Resources 加载树与技能（2026-12-07）
+# 工程：/tmp/archer-unity（Unity 2022.3.62f3c1，真实 9CG_Archer）
+# 场景：Assets/Scenes/PackagedResources.unity（8 怪 + 1 目标）
+#   - 预制体 Assets/Prefabs/9CG_Archer_Resources.prefab 只序列化路径：
+#       BtRunnerBehaviour.treeResourcePath   = Trees/swarm_ring
+#       BtUnityAgent.skillResourcePaths      = [Skills/skill_a, Skills/skill_b]
+#       treeJson=null, treeJsonText="", skillJson=null, skillJsonList=[]
+#   - Assets/Resources/Trees/swarm_ring.json、Assets/Resources/Skills/skill_{a,b}.json 为 TextAsset；
+#   - 8 只怪围半径 7m 一圈，中心 1 个 Dummy（BtTestDummy hp=100000），SwarmProbe 跑 30s；
+#   - 场景未烘焙 NavMesh：8 条 "Failed to create agent..." 是引擎提示，适配层按设计回退
+#     transform 直线移动；Shader 报错来自 -nographics 的 NullGfxDevice，均非脚本异常。
+#
+# 构建（/tmp/build-packaged.log）：
+#   Unity -batchmode -nographics -projectPath /tmp/archer-unity -executeMethod BuildPackaged.Build -logFile /tmp/build-packaged.log
+# 运行（干净目录，不在工程内）：
+#   mkdir -p /tmp/archer-packaged-run && cp -R /tmp/archer-packaged-build/archer-packaged.app /tmp/archer-packaged-run/
+#   cd /tmp/archer-packaged-run && ./archer-packaged.app/Contents/MacOS/archer-unity -batchmode -nographics -logFile /tmp/archer-packaged-run/player.log
+# 播放器产物：/tmp/archer-packaged-build/archer-packaged.app
+#
+# 结果（原始日志计数）：
+#   [BT] tree loaded from Resources: Trees/swarm_ring   x8（8 只怪各 1 次）
+#   [BT] skills loaded from Resources: 2                x8（8 只怪各 1 次）
+#   8 只怪 casts=7 hits=6（合计 casts=56 hits=48）
+#   [SWARM] SUMMARY exceptions=0 errors=0 nanFrames=0 stackFrames=0
+#   资源缺失日志 0 条；动画不匹配（ANIM MISMATCH）日志 0 条
+#
+# ---- 构建日志（原样摘录）----
+[BUILD] resource present Assets/Resources/Trees/swarm_ring.json chars=524
+[BUILD] resource present Assets/Resources/Skills/skill_a.json chars=870
+[BUILD] resource present Assets/Resources/Skills/skill_b.json chars=611
+[BUILD] resource-only prefab saved Assets/Prefabs/9CG_Archer_Resources.prefab
+[BUILD] packaged scene saved Assets/Scenes/PackagedResources.unity agents=8 treeResource=Trees/swarm_ring skillResources=Skills/skill_a,Skills/skill_b
+[BUILD] result=Succeeded errors=0 size=96689472
+
+# ---- 播放器日志（原样摘录：全部 [BT]/[SWARM] 行 + NavMesh/Shader 提示）----
+ERROR: Shader Sprites/Default shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+ERROR: Shader Sprites/Mask shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+ERROR: Shader Legacy Shaders/VertexLit shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'Standard' - All subshaders removed
+ERROR: Shader Standard shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'Standard' - All subshaders removed
+UnloadTime: 0.452750 ms
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+Failed to create agent because there is no valid NavMesh
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[BT] skills loaded from Resources: 2
+[SWARM] start agents=8 target=Dummy seconds=30.0 seedThreat=True
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[BT] tree loaded from Resources: Trees/swarm_ring
+[SWARM] sec=1 t=1.00 dt=0.00020 frameCount=4686 framesInSec=4686 avgMs=0.21 worstMs=20.00 fps=4685.5 casts=0 hits=0 minPair=2.679 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=2 t=2.00 dt=0.00022 frameCount=9388 framesInSec=4702 avgMs=0.21 worstMs=3.30 fps=4701.5 casts=8 hits=0 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99999
+[BT] dummy took 1, hp=99998
+[BT] dummy took 1, hp=99997
+[BT] dummy took 1, hp=99996
+[BT] dummy took 1, hp=99995
+[BT] dummy took 1, hp=99994
+[BT] dummy took 1, hp=99993
+[BT] dummy took 1, hp=99992
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[SWARM] sec=3 t=3.00 dt=0.00020 frameCount=14050 framesInSec=4662 avgMs=0.21 worstMs=2.71 fps=4662.9 casts=8 hits=8 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=4 t=4.00 dt=0.00020 frameCount=18510 framesInSec=4460 avgMs=0.22 worstMs=3.81 fps=4460.0 casts=8 hits=8 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=5 t=5.00 dt=0.00020 frameCount=23120 framesInSec=4610 avgMs=0.22 worstMs=4.61 fps=4610.0 casts=8 hits=8 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=6 t=6.00 dt=0.00030 frameCount=27916 framesInSec=4796 avgMs=0.21 worstMs=1.04 fps=4794.5 casts=8 hits=8 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=7 t=7.00 dt=0.00019 frameCount=32796 framesInSec=4880 avgMs=0.20 worstMs=0.87 fps=4881.0 casts=16 hits=8 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99991
+[BT] dummy took 1, hp=99990
+[BT] dummy took 1, hp=99989
+[BT] dummy took 1, hp=99988
+[BT] dummy took 1, hp=99987
+[BT] dummy took 1, hp=99986
+[BT] dummy took 1, hp=99985
+[BT] dummy took 1, hp=99984
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=8 t=8.00 dt=0.00021 frameCount=37530 framesInSec=4734 avgMs=0.21 worstMs=0.94 fps=4733.5 casts=16 hits=16 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=9 t=9.00 dt=0.00020 frameCount=42307 framesInSec=4777 avgMs=0.21 worstMs=0.79 fps=4777.5 casts=16 hits=16 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=10 t=10.00 dt=0.00030 frameCount=47109 framesInSec=4802 avgMs=0.21 worstMs=0.88 fps=4801.0 casts=16 hits=16 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=11 t=11.00 dt=0.00020 frameCount=51664 framesInSec=4555 avgMs=0.22 worstMs=1.18 fps=4555.5 casts=24 hits=16 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99983
+[BT] dummy took 1, hp=99982
+[BT] dummy took 1, hp=99981
+[BT] dummy took 1, hp=99980
+[BT] dummy took 1, hp=99979
+[BT] dummy took 1, hp=99978
+[BT] dummy took 1, hp=99977
+[BT] dummy took 1, hp=99976
+[SWARM] sec=12 t=12.00 dt=0.00031 frameCount=56410 framesInSec=4746 avgMs=0.21 worstMs=5.60 fps=4745.0 casts=24 hits=24 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=13 t=13.00 dt=0.00021 frameCount=61248 framesInSec=4838 avgMs=0.21 worstMs=0.83 fps=4839.0 casts=24 hits=24 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=14 t=14.00 dt=0.00031 frameCount=65868 framesInSec=4620 avgMs=0.22 worstMs=3.30 fps=4619.1 casts=24 hits=24 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=15 t=15.00 dt=0.00021 frameCount=70571 framesInSec=4703 avgMs=0.21 worstMs=0.88 fps=4704.0 casts=24 hits=24 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=16 t=16.00 dt=0.00021 frameCount=75302 framesInSec=4731 avgMs=0.21 worstMs=0.98 fps=4731.0 casts=32 hits=24 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99975
+[BT] dummy took 1, hp=99974
+[BT] dummy took 1, hp=99973
+[BT] dummy took 1, hp=99972
+[BT] dummy took 1, hp=99971
+[BT] dummy took 1, hp=99970
+[BT] dummy took 1, hp=99969
+[BT] dummy took 1, hp=99968
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[SWARM] sec=17 t=17.00 dt=0.00029 frameCount=79975 framesInSec=4673 avgMs=0.21 worstMs=0.85 fps=4672.5 casts=32 hits=32 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=18 t=18.00 dt=0.00040 frameCount=84606 framesInSec=4631 avgMs=0.22 worstMs=1.04 fps=4631.4 casts=32 hits=32 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=19 t=19.00 dt=0.00030 frameCount=89378 framesInSec=4772 avgMs=0.21 worstMs=0.95 fps=4771.1 casts=32 hits=32 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=20 t=20.00 dt=0.00031 frameCount=93818 framesInSec=4440 avgMs=0.23 worstMs=1.10 fps=4440.0 casts=32 hits=32 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=21 t=21.00 dt=0.00031 frameCount=98449 framesInSec=4631 avgMs=0.22 worstMs=0.77 fps=4631.0 casts=40 hits=32 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99967
+[BT] dummy took 1, hp=99966
+[BT] dummy took 1, hp=99965
+[BT] dummy took 1, hp=99964
+[BT] dummy took 1, hp=99963
+[BT] dummy took 1, hp=99962
+[BT] dummy took 1, hp=99961
+[BT] dummy took 1, hp=99960
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=22 t=22.00 dt=0.00030 frameCount=102985 framesInSec=4536 avgMs=0.22 worstMs=1.22 fps=4536.0 casts=40 hits=40 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=23 t=23.00 dt=0.00029 frameCount=107764 framesInSec=4779 avgMs=0.21 worstMs=0.79 fps=4779.5 casts=40 hits=40 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=24 t=24.00 dt=0.00031 frameCount=112407 framesInSec=4643 avgMs=0.22 worstMs=0.90 fps=4643.9 casts=40 hits=40 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=25 t=25.00 dt=0.00021 frameCount=117151 framesInSec=4744 avgMs=0.21 worstMs=0.84 fps=4744.0 casts=48 hits=40 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=26 t=26.00 dt=0.00030 frameCount=122041 framesInSec=4890 avgMs=0.20 worstMs=0.74 fps=4889.0 casts=48 hits=40 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[BT] dummy took 1, hp=99959
+[BT] dummy took 1, hp=99958
+[BT] dummy took 1, hp=99957
+[BT] dummy took 1, hp=99956
+[BT] dummy took 1, hp=99955
+[BT] dummy took 1, hp=99954
+[BT] dummy took 1, hp=99953
+[BT] dummy took 1, hp=99952
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[SWARM] sec=27 t=27.00 dt=0.00031 frameCount=126783 framesInSec=4742 avgMs=0.21 worstMs=0.85 fps=4742.0 casts=48 hits=48 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=28 t=28.00 dt=0.00031 frameCount=131543 framesInSec=4760 avgMs=0.21 worstMs=1.10 fps=4760.0 casts=48 hits=48 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=29 t=29.00 dt=0.00020 frameCount=136327 framesInSec=4784 avgMs=0.21 worstMs=0.82 fps=4785.5 casts=48 hits=48 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] sec=30 t=30.00 dt=0.00020 frameCount=140987 framesInSec=4660 avgMs=0.21 worstMs=3.00 fps=4659.6 casts=56 hits=48 minPair=1.377 stackPairs=0 nanFrames=0 errors=0 exceptions=0
+[SWARM] SUMMARY seconds=30.00 frames=140987 avgMs=0.21 worstMs=20.00 fps=4699.5 casts=56 hits=48 agents=8 exceptions=0 errors=0 nanFrames=0 stackFrames=0 minPairFrames=0 minPair=1.377 navmeshWarnings=0
+[SWARM] agent=Monster_1 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(1.799,0.000,0.000) nan=False
+[SWARM] agent=Monster_2 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(1.272,0.000,1.272) nan=False
+[SWARM] agent=Monster_3 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(0.000,0.000,1.799) nan=False
+[SWARM] agent=Monster_4 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(-1.272,0.000,1.272) nan=False
+[SWARM] agent=Monster_5 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(-1.799,0.000,0.000) nan=False
+[SWARM] agent=Monster_6 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(-1.272,0.000,-1.272) nan=False
+[SWARM] agent=Monster_7 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(0.000,0.000,-1.799) nan=False
+[SWARM] agent=Monster_8 casts=7 hits=6 animDefers=6 animSwitches=6 lastSwitchNorm=0.400 pos=(1.272,0.000,-1.272) nan=False
+[SWARM] quit

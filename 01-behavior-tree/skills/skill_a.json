@@ -1,0 +1,51 @@
+{
+  "id": "skill_a",
+  "name": "快斩 A（Combo 实测触达帧）",
+  "cooldown": 3.0,
+  "animClip": "Combo_Attack_02_All",
+  "animEnd": 0.4,
+  "phases": [
+    {
+      "name": "前摇",
+      "duration": 1.05,
+      "events": [
+        {
+          "type": "playAnim",
+          "at": 0.0,
+          "args": {
+            "clip": "attack"
+          }
+        }
+      ]
+    },
+    {
+      "name": "判定",
+      "duration": 0.15,
+      "events": [
+        {
+          "type": "hitbox",
+          "at": 0.0,
+          "args": {
+            "radius": 2.0,
+            "forwardOffset": 1.0,
+            "damage": 1,
+            "maxTargets": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "收招",
+      "duration": 0.5,
+      "events": [
+        {
+          "type": "playAnim",
+          "at": 0.0,
+          "args": {
+            "clip": "idle"
+          }
+        }
+      ]
+    }
+  ]
+}

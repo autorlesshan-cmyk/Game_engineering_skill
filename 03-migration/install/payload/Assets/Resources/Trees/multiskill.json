@@ -1,0 +1,7 @@
+{
+  "name": "multiskill_e2e",
+  "root": {
+    "type": "CastBestSkill",
+    "args": { "skills": [ "skill_a", "skill_b" ] }
+  }
+}

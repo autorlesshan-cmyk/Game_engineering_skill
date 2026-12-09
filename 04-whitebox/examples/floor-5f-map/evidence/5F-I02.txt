@@ -1,0 +1,1 @@
+I02 forward=pass reverse=pass floor=True 门洞=1.20m 中心=(6.000,0.120)

@@ -1,0 +1,16 @@
+{
+  "_template": "分发校验清单模板。把 files 换成你自己目录的真实条目：python3 scripts/gen_manifest.py <目录> --verify 会生成同样结构。下面的哈希是占位值，不对应任何真实文件。",
+  "schema": 1,
+  "generator": "gen_manifest.py",
+  "note": "相对路径 → SHA-256（小写十六进制）。路径统一用 / 分隔，区分大小写；中文用 NFC 规范化。",
+  "count": 3,
+  "ignore": [
+    "窗口运行-*",
+    "*.log"
+  ],
+  "files": {
+    "打开同步工具.bat": "e1053144597b9e862996b2c6a50d7ef9b0f408d00db4903d98bf31dfbe9ee7e8",
+    "隔离模板/Assets/Editor/README.md": "468d4b7878128da7b7c43378f1b6d8c4635ab2b734ceb093cf1a1e5f38aab572",
+    "隔离模板/清单.json": "f7cf58764edcb970149b42adc6e6adb5afc3b0a74aa7d7683a2e30526ef70ee2"
+  }
+}

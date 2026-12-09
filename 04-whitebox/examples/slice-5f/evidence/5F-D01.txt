@@ -1,0 +1,1 @@
+forward=True reverse=True floor=True 洞口 900 高 2100 顶梁已建

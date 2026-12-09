@@ -1,0 +1,16 @@
+Documentation license: CC BY 4.0
+================================
+
+All Markdown documents in this repository (SKILL.md, references/, docs/,
+assets/*.md) are licensed under the Creative Commons Attribution 4.0
+International License.
+
+You are free to share and adapt the material for any purpose, provided you
+give appropriate credit.
+
+Full text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Code and node implementations remain under the MIT license (see LICENSE).
+
+Note: Behavior Designer is a commercial Unity asset by Opsive and is not
+included in this repository. Its license is separate and unaffected.

@@ -1,0 +1,8 @@
+[ART] PASS 真实 prefab 渲染器数 renderers=4
+[ART] PASS 就绪前零可见帧 visible=0
+[ART] PASS 只显现一次 
+[ART] PASS 找到手骨 hand_r 
+[ART] PASS 动画中挂点跟随 maxErr=0.0000
+[ART] PASS 回池隐藏 
+[ART] PASS 材质复位 
+[ART] RESULT ALL PASS

@@ -1,0 +1,5 @@
+ue-project/Content/
+ue-project/DerivedDataCache/
+ue-project/Intermediate/
+ue-project/Saved/
+*.log

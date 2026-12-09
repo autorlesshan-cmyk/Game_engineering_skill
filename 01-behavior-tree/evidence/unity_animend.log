@@ -1,0 +1,35 @@
+# Unity 播放器实测：animEnd 动画覆盖（2026-12-07）
+# 工程：/tmp/archer-unity（真实 9CG_Archer；Idle 10.000s、Combo_Attack_02_All 4.250s）
+# 场景：Assets/Scenes/AnimEnd.unity；单个 Archer + 木桩；树 CastSkill(skill_a)
+# 技能：skill_a 总时长 1.70s（前摇1.05+判定0.15+收招0.50），animEnd=0.4，animClip=Combo_Attack_02_All
+# 修复前行为：收招事件在 1.20s 立刻 Play(idle)，Combo 只播到 1.20/4.25=0.282，动画硬切。
+# 修复后行为：1.20s 的 idle 请求被挂起，到 animEnd×bindLen=0.4×4.250=1.700s 才切回，
+#             切回前记录 Animator 的真实 normalizedTime。
+#
+# 构建命令：
+#   Unity -batchmode -nographics -projectPath /tmp/archer-unity -executeMethod BuildAnimEnd.Build
+# 构建期日志（原样摘录）：
+#   [BUILD] prefab saved Assets/Prefabs/9CG_Archer.prefab
+#   [BUILD] animEnd scene saved Assets/Scenes/AnimEnd.unity skill=Assets/Resources/Skills/skill_a.json
+#   [BUILD] result=Succeeded errors=0 size=96546780
+#
+# 运行命令：
+#   /tmp/archer-animend.app/Contents/MacOS/archer-unity -batchmode -nographics -logFile <log>
+#
+# 以下为播放器日志中 [BT]/[ANIMEND] 行的原样摘录（仅过滤引擎启动、Shader、内存行，未改写）。
+# ============================================================================
+[BT] tree loaded
+[ANIMEND] t=1.00 anim=Combo_Attack_02_All norm=0.231 skillRunning=True casts=1 defers=0 switches=0 lastSwitchNorm=-1.000
+[BT] dummy took 1, hp=99999
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.395 target=0.400 bindLen=4.250s reason=skill-end
+[ANIMEND] probe switch#1 norm=0.395 from=Combo_Attack_02_All
+[ANIMEND] t=2.00 anim=Idle norm=0.030 skillRunning=False casts=1 defers=1 switches=1 lastSwitchNorm=0.395
+[ANIMEND] t=3.00 anim=Idle norm=0.130 skillRunning=False casts=1 defers=1 switches=1 lastSwitchNorm=0.395
+[ANIMEND] t=4.00 anim=Idle norm=0.230 skillRunning=False casts=1 defers=1 switches=1 lastSwitchNorm=0.395
+[ANIMEND] t=5.00 anim=Combo_Attack_02_All norm=0.071 skillRunning=True casts=2 defers=1 switches=1 lastSwitchNorm=0.395
+[BT] dummy took 1, hp=99998
+[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
+[ANIMEND] t=6.00 anim=Combo_Attack_02_All norm=0.306 skillRunning=True casts=2 defers=2 switches=1 lastSwitchNorm=0.395
+[ANIMEND] SUMMARY seconds=6.00 casts=2 defers=2 switches=1 lastSwitchNorm=0.395
+[ANIMEND] quit

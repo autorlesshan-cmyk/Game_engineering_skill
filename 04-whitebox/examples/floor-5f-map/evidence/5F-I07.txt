@@ -1,0 +1,1 @@
+I07 forward=pass reverse=pass floor=True 门洞=0.90m 中心=(6.000,3.193)

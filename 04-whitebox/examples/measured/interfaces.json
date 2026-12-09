@@ -1,0 +1,5 @@
+[
+  { "level": "1F", "id": "D07", "forward": "pass", "reverse": "pass", "floor": true, "evidence": "../evidence/1F-D07.txt" },
+  { "level": "1F", "id": "W03", "forward": "block", "reverse": "block", "floor": false, "evidence": "../evidence/1F-W03.txt" },
+  { "level": "2F", "id": "D01", "forward": "pass", "reverse": "pass", "floor": true, "evidence": "../evidence/2F-D01.txt" }
+]

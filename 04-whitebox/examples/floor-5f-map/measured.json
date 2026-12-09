@@ -1,0 +1,12 @@
+[
+{"level":"5F","id":"I01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I01.txt"},
+{"level":"5F","id":"I02","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I02.txt"},
+{"level":"5F","id":"I03","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I03.txt"},
+{"level":"5F","id":"I04","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I04.txt"},
+{"level":"5F","id":"I05","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I05.txt"},
+{"level":"5F","id":"I06","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I06.txt"},
+{"level":"5F","id":"I07","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I07.txt"},
+{"level":"5F","id":"I08","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I08.txt"},
+{"level":"5F","id":"I09","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I09.txt"},
+{"level":"5F","id":"I10","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-I10.txt"}
+]

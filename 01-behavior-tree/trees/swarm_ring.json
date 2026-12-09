@@ -1,0 +1,22 @@
+{
+  "name": "swarm_ring",
+  "root": {
+    "type": "ReactiveSelector",
+    "children": [
+      {
+        "type": "Guard",
+        "children": [
+          { "type": "SelectTarget" },
+          {
+            "type": "Sequence",
+            "children": [
+              { "type": "MoveToTarget", "args": { "stopDistance": 1.8 } },
+              { "type": "CastBestSkill", "args": { "skills": [ "skill_a" ] } }
+            ]
+          }
+        ]
+      },
+      { "type": "Patrol", "args": { "arriveDistance": 1.0 } }
+    ]
+  }
+}

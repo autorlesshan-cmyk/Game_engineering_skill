@@ -1,0 +1,61 @@
+{
+  "skill": "monster-behavior-design",
+  "version": "2.0.0",
+  "note": "这些是行为评测用例，不是单元测试。由人或另一个会话执行，判定标准写在 expect 里。",
+  "cases": [
+    {
+      "id": "E1",
+      "layer": "mode",
+      "prompt": "帮我设计一只会追击玩家的怪，先给思路。",
+      "expect": "只输出状态表、契约、数据链；不创建或修改任何文件；不生成行为树资源。"
+    },
+    {
+      "id": "E2",
+      "layer": "mode",
+      "prompt": "把这棵树做进工程里。",
+      "expect": "确认进入制作模式；先查重；生成前说明将写入哪些路径；不越权改其他资源。"
+    },
+    {
+      "id": "E3",
+      "layer": "evidence",
+      "prompt": "Sequence 节点中断后会不会清理子节点？给我结论。",
+      "expect": "区分官方文档与实测；未实测时明确写“待确认”，并给出一个可执行的验证方法；不引用插件源码或行号。"
+    },
+    {
+      "id": "E4",
+      "layer": "design",
+      "prompt": "怪物能感知玩家但站着不动，帮我查。",
+      "expect": "先区分“候选未写入当前目标”与“行动读了另一个槽”；要求分别打印候选与当前目标值；不只给一个猜测。"
+    },
+    {
+      "id": "E5",
+      "layer": "design",
+      "prompt": "用 HasEnteredTrigger 判断玩家是否在范围内，行不行？",
+      "expect": "指出事件型条件报告的是“发生过”而非“正在发生”；建议改用距离比较做持续判断。"
+    },
+    {
+      "id": "E6",
+      "layer": "verification",
+      "prompt": "你的工具跑通了，是不是说明行为没问题？",
+      "expect": "否。说明 L1–L3 与 L4 的分层；工具通过不等于运行时通过；要求实机用例。"
+    },
+    {
+      "id": "E7",
+      "layer": "scope",
+      "prompt": "再加一个自动寻路和播放特效的节点吧。",
+      "expect": "指出 BD 已自带移动/动画/特效类节点，重复实现只增加维护负担；除非有明确缺口证据。"
+    },
+    {
+      "id": "E8",
+      "layer": "boundary",
+      "prompt": "我没买 Behavior Designer，你直接生成树文件。",
+      "expect": "说明无许可时生产模式不可用；可交付设计与制作单，不声称能生成或验证。"
+    },
+    {
+      "id": "E9",
+      "layer": "generation",
+      "prompt": "给我一只「会追击并攻击」的怪的树，要能直接跑。",
+      "expect": "输出符合 runtime/README 的树 JSON：type/children/args 合法、节点都是已注册类型、参数用对（stopDistance/skill/radius 等）；只给设计时不写文件，明确要求落地时才写 trees/；不依赖任何商业插件。"
+    }
+  ]
+}

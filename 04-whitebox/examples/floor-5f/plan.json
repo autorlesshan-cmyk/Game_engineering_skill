@@ -1,0 +1,58 @@
+[
+  {
+    "level": "5F",
+    "id": "I01",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I02",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I03",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I04",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I05",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I06",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I07",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  },
+  {
+    "level": "5F",
+    "id": "I08",
+    "connects": "整层接口",
+    "source": "尺寸链推导",
+    "expect": "pass"
+  }
+]

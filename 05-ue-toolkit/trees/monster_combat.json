@@ -1,0 +1,58 @@
+{
+  "name": "BT_MonsterCombat",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "ThreatValue",
+      "type": "Float"
+    }
+  ],
+  "root": {
+    "type": "Selector",
+    "children": [
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "SelectTarget",
+            "args": {
+              "radius": 1500,
+              "targetKey": "TargetActor",
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 0.3
+            }
+          },
+          {
+            "type": "HitBox",
+            "args": {
+              "radius": 180,
+              "forwardOffset": 120,
+              "damage": 25,
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          },
+          {
+            "type": "EnterStun",
+            "args": {
+              "seconds": 0.2
+            }
+          }
+        ]
+      },
+      {
+        "type": "Wait",
+        "args": {
+          "seconds": 1.0
+        }
+      }
+    ]
+  }
+}

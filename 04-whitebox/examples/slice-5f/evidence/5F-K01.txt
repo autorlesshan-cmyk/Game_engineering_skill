@@ -1,0 +1,1 @@
+forward_blocked=True reverse_blocked=True 窗台 900 保留阻挡

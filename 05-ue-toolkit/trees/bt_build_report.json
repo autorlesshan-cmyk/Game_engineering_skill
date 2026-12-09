@@ -1,0 +1,88 @@
+{
+  "json": "/Users/hanzijian/Documents/deepseek-harness/default-workspace/ue-toolkit/trees/monster_attack_runtime.json",
+  "asset_dir": "/Game/AI",
+  "created": [
+    {
+      "depth": 2,
+      "node": "SelectTarget",
+      "ue": "BTTask_SelectTarget"
+    },
+    {
+      "depth": 2,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 2,
+      "node": "HitBox",
+      "ue": "BTTask_HitBox"
+    },
+    {
+      "depth": 2,
+      "node": "EnterStun",
+      "ue": "BTTask_EnterStun"
+    },
+    {
+      "depth": 1,
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
+    },
+    {
+      "depth": 1,
+      "node": "Wait",
+      "ue": "BTTask_Wait"
+    },
+    {
+      "depth": 0,
+      "node": "Selector",
+      "ue": "BTComposite_Selector"
+    }
+  ],
+  "unsupported": [],
+  "errors": [],
+  "blackboard_keys_added": [],
+  "blackboard": {
+    "path": "/Game/AI/BT_MonsterAttack_BB.BT_MonsterAttack_BB",
+    "state": "created"
+  },
+  "reused": true,
+  "asset": "/Game/AI/BT_MonsterAttack.BT_MonsterAttack",
+  "dump": [
+    {
+      "depth": 0,
+      "class": "BTComposite_Selector",
+      "name": "BTComposite_Selector_1"
+    },
+    {
+      "depth": 1,
+      "class": "BTComposite_Sequence",
+      "name": "BTComposite_Sequence_1"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_SelectTarget",
+      "name": "BTTask_SelectTarget_1"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_2"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_HitBox",
+      "name": "BTTask_HitBox_1"
+    },
+    {
+      "depth": 2,
+      "class": "BTTask_EnterStun",
+      "name": "BTTask_EnterStun_1"
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_3"
+    }
+  ],
+  "ok": true
+}

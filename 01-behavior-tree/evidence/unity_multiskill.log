@@ -1,0 +1,105 @@
+# Unity 播放器实测：多技能 + 冷却（2026-12-07）
+# 工程：/tmp/archer-unity（真实 archer FBX：9CG_Archer / Idle / Combo_Attack_02_All）
+# 场景：Assets/Scenes/MultiSkill.unity；树：CastBestSkill(skills=[skill_a, skill_b])
+# skill_a：0.5s，cooldown 3.0s；skill_b：1.0s，cooldown 0
+# 运行：/tmp/archer-player.app/Contents/MacOS/archer-unity -batchmode -nographics -logFile /tmp/archer_e2e.log
+# 以下为播放器日志中 [BT]/[E2E] 行（原样摘录，未改写）
+
+[BT] skill registered skill_a cooldown=3.00s
+[BT] skill registered skill_b cooldown=0.00s
+[BT] skills loaded 2
+[BT] tree loaded
+[E2E] t=0.02 anim=Take 001 norm=0.000 playing=True
+[BT] skill start skill_a
+[BT] phase enter 前摇 (0.2s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99999
+[BT] hit 1 animNorm=0.042 state=1203776827
+[BT] phase enter 收招 (0.2s)
+[BT] anim idle
+[BT] skill end done at 0.50s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99998
+[BT] hit 1 animNorm=0.094 state=1203776827
+[E2E] t=1.00 anim=Take 001 norm=0.117 playing=True
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[BT] skill end done at 1.00s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99997
+[BT] hit 1 animNorm=0.094 state=1203776827
+[E2E] t=2.00 anim=Take 001 norm=0.117 playing=True
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[BT] skill end done at 1.00s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99996
+[BT] hit 1 animNorm=0.094 state=1203776827
+[E2E] t=3.00 anim=Take 001 norm=0.117 playing=True
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[BT] skill end done at 1.00s cooldown=0.00s
+[BT] skill start skill_a
+[BT] phase enter 前摇 (0.2s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99995
+[BT] hit 1 animNorm=0.047 state=1203776827
+[BT] phase enter 收招 (0.2s)
+[BT] anim idle
+[E2E] t=4.00 anim=Take 001 norm=0.020 playing=True
+[BT] skill end done at 0.50s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99994
+[BT] hit 1 animNorm=0.094 state=1203776827
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[E2E] t=5.00 anim=Take 001 norm=0.040 playing=True
+[BT] skill end done at 1.00s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99993
+[BT] hit 1 animNorm=0.094 state=1203776827
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[E2E] t=6.00 anim=Take 001 norm=0.040 playing=True
+[BT] skill end done at 1.00s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.00s），跳过
+[BT] skill start skill_b
+[BT] phase enter 前摇 (0.4s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.2s)
+[BT] dummy took 1, hp=99992
+[BT] hit 1 animNorm=0.094 state=1203776827
+[BT] phase enter 收招 (0.4s)
+[BT] anim idle
+[E2E] t=7.00 anim=Take 001 norm=0.040 playing=True
+[E2E] quit

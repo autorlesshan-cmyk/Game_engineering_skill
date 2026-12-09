@@ -1,0 +1,16 @@
+{
+  "suite": "experiment-env-isolation",
+  "suite_version": "1.0.0",
+  "status": "not_run",
+  "executed_at": null,
+  "executor": null,
+  "note": "评测尚未执行。本文件只登记结果，不预先声称通过；运行 evals.json 中任一条后，把该项结果补进 results 数组并更新 summary 与 status。",
+  "summary": {
+    "total": 6,
+    "pass": 0,
+    "partial": 0,
+    "fail": 0,
+    "not_run": 6
+  },
+  "results": []
+}

@@ -1,0 +1,5 @@
+[
+  { "level": "5F", "id": "D01", "connects": "室内↔外", "source": "方案 5-2002 主卧门洞 900 宽 / 2100 高", "expect": "pass" },
+  { "level": "5F", "id": "W01", "connects": "南墙", "source": "实墙（无洞）", "expect": "block" },
+  { "level": "5F", "id": "K01", "connects": "东窗", "source": "窗台 900，保留阻挡", "expect": "block" }
+]

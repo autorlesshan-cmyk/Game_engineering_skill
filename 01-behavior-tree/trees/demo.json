@@ -1,0 +1,27 @@
+{
+  "name": "demo_melee_monster",
+  "root": {
+    "type": "Selector",
+    "children": [
+      {
+        "type": "Sequence",
+        "name": "战斗",
+        "children": [
+          { "type": "IsTargetValid" },
+          { "type": "MoveToTarget", "args": { "stopDistance": 2.0 } },
+          { "type": "CastSkill", "args": { "skill": "melee_01" } },
+          { "type": "HitBox", "args": { "radius": 1.5, "forwardOffset": 1.0, "damage": 10, "maxTargets": 4 } }
+        ]
+      },
+      {
+        "type": "Sequence",
+        "name": "选定目标",
+        "children": [
+          { "type": "SelectTarget" },
+          { "type": "MoveToTarget", "args": { "stopDistance": 2.0 } }
+        ]
+      },
+      { "type": "Wait", "args": { "seconds": 0.5 } }
+    ]
+  }
+}

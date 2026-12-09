@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "monster": {
+    "id": "待填写",
+    "name": "待填写",
+    "delivery_scope": "资源子包 | 完整迁移候选 | 指定目标迁移通过",
+    "agreed_behavior": ["生成", "选敌", "移动", "技能", "受击", "死亡"]
+  },
+  "source": {
+    "project": "待确认",
+    "revision": "未知",
+    "package_hash": "未知",
+    "captured_at": "未知"
+  },
+  "target": {
+    "project": "待确认",
+    "revision": "未知",
+    "engine": "未知",
+    "render_pipeline": "未知",
+    "platform": "未知",
+    "write_access": "未确认"
+  },
+  "dependencies": [
+    {
+      "id": "example-resource",
+      "layer": "resource",
+      "required": true,
+      "identity": "待填写：类型或资源标识",
+      "why_needed": "待填写：不提供会导致什么行为缺失",
+      "source_evidence": [],
+      "target_status": "未确认",
+      "target_evidence": [],
+      "resolution": "待确定",
+      "transitive_dependencies": []
+    }
+  ],
+  "deployment": {
+    "client_loaded_version": "未验证",
+    "server_loaded_version": "不适用或未验证",
+    "install_order": [],
+    "backup": [],
+    "rollback": [],
+    "repeat_install_policy": "未验证"
+  },
+  "acceptance": {
+    "source_closure": { "status": "未执行", "evidence": [] },
+    "package_check": { "status": "未执行", "evidence": [] },
+    "target_compatibility": { "status": "未执行", "evidence": [] },
+    "target_load": { "status": "未执行", "evidence": [] },
+    "behavior": { "status": "未执行", "evidence": [] },
+    "lifecycle": { "status": "未执行", "evidence": [] },
+    "independent_delivery": { "status": "未执行", "evidence": [] }
+  },
+  "blockers": [],
+  "known_limitations": [],
+  "overall_status": "未验收"
+}

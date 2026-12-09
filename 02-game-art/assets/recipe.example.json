@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "name": "示例：鲸鱼女仆",
+    "purpose": "场景 NPC / 可用角色候选",
+    "must_keep": ["蓝发双马尾", "鲸鱼尾", "女仆围裙"]
+  },
+  "parts": [
+    { "name": "body", "independent": false },
+    { "name": "tail", "independent": true, "note": "需要单独骨骼驱动" },
+    { "name": "apron", "independent": true, "note": "可摆动，避免与腿部穿插" }
+  ],
+  "attachments": [
+    { "name": "hand_r", "parent": "hand.R", "offset": [0, 0, 0], "rotation": [0, 0, 0], "scale": 1.0 },
+    { "name": "back", "parent": "spine.003", "offset": [0, 0.1, -0.05], "rotation": [0, 0, 0], "scale": 1.0 }
+  ],
+  "support": { "type": "feet", "point": [0, 0, 0], "note": "脚底平面；注意尾巴不可作为落地基准" },
+  "actions": [
+    { "name": "idle", "duration": 2.0, "loop": true, "hit_frame": null },
+    { "name": "walk", "duration": 1.0, "loop": true, "hit_frame": null },
+    { "name": "attack", "duration": 0.9, "loop": false, "hit_frame": 0.45 },
+    { "name": "hit", "duration": 0.4, "loop": false, "hit_frame": null },
+    { "name": "die", "duration": 1.2, "loop": false, "hit_frame": null }
+  ],
+  "budget": {
+    "triangles": 30000,
+    "materials": 4,
+    "texture_max": 2048,
+    "bones": 80
+  },
+  "quality": {
+    "silhouette": "三米外可辨认角色轮廓",
+    "detail": "面部与围裙细节在近景可读",
+    "grounding": "双脚与承托面贴合，无浮空"
+  }
+}

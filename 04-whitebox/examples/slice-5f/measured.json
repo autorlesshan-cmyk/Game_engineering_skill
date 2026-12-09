@@ -1,0 +1,5 @@
+[
+{"level":"5F","id":"D01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/5F-D01.txt"},
+{"level":"5F","id":"W01","forward":"block","reverse":"block","floor":false,"evidence":"evidence/5F-W01.txt"},
+{"level":"5F","id":"K01","forward":"block","reverse":"block","floor":false,"evidence":"evidence/5F-K01.txt"}
+]

@@ -1,0 +1,5 @@
+[
+  { "level": "1F", "id": "D07", "connects": "客厅↔走廊", "source": "图A x120~150 y340", "expect": "pass" },
+  { "level": "1F", "id": "W03", "connects": "书房↔室外", "source": "图A x420~470 y200", "expect": "block" },
+  { "level": "2F", "id": "D01", "connects": "主卧↔楼梯平台", "source": "图B x80~110 y120", "expect": "pass" }
+]

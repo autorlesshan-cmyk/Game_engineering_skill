@@ -1,0 +1,303 @@
+
+================================================================
+[0. 环境与基线]
+================================================================
+数据源：真实工程（MIGRATE_SOURCE / MIGRATE_TARGET）
+时间:      2026-12-09 00:37:08
+平台:      macOS-27.2.1-arm64-arm-64bit
+迁移包:    /Users/hanzijian/Desktop/monster-complete-migration-v2
+Unity:     /Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MacOS/Unity
+本次目录:  /tmp/mig-verify/run-20261209-003708
+包清单:    01e317ecef228a7b…（30 个受管文件）
+包版本:    029b8e1 feat: verify_install 跨平台 Python 重写（保留 88 条断言）
+源工程:    /tmp/migrate-b
+目标工程:  /tmp/migrate-b
+目标版本:  m_EditorVersion: 2022.3.62f3c1
+$ install_monster.py preflight  (rc=0)
+    PREFLIGHT OK dependencies=10 assemblies=8 assets=4 files=30
+ASSERT PASS  预检通过（包完整 + 10 项依赖齐全） = 0
+ASSERT PASS  基线：skill_a 伤害 = 10
+    基线快照: 92009e6d90da1dc2e6d8af284cd13b6b3cf6a59700ce9795ac15b8ae42be5c9c
+
+================================================================
+[EXP-1 重复安装（覆盖同名文件 + 幂等）]
+================================================================
+
+--- 1.1 先让目标漂移：skill_a 伤害 10 → 7（模拟同名文件被改过） ---
+ASSERT PASS  漂移后 skill_a 伤害 = 7
+    差异文件: Assets/Resources/Skills/skill_a.json
+ASSERT PASS  漂移后哈希与基线不同（确认是真的覆盖测试，不是空转）
+
+--- 1.2 安装 #1：覆盖同名文件 ---
+$ install_monster.py install  (rc=0)
+    BACKUP /tmp/mig-verify/run-20261209-003708/backup_install1 entries=30 existing=30
+    INSTALL written=1 unchanged=29 total=30
+    INVARIANTS OK hashes=30/30 duplicates=0
+    RESULT ok command=install written=1 unchanged=29
+ASSERT PASS  安装 #1 退出码 = 0
+ASSERT PASS  安装 #1 实际写入文件数 = 1
+ASSERT PASS  安装 #1 未变文件数 = 29
+ASSERT PASS  安装 #1 后 30 个受管文件哈希全部回到基线
+ASSERT PASS  覆盖后 skill_a 伤害 = 10
+
+--- 1.3 安装 #2：同一份包再装一次（重复安装） ---
+$ install_monster.py install  (rc=0)
+    BACKUP /tmp/mig-verify/run-20261209-003708/backup_install2 entries=30 existing=30
+    INSTALL written=0 unchanged=30 total=30
+    INVARIANTS OK hashes=30/30 duplicates=0
+    RESULT ok command=install written=0 unchanged=30
+ASSERT PASS  安装 #2 退出码 = 0
+ASSERT PASS  安装 #2 写入文件数（应为 0） = 0
+ASSERT PASS  安装 #2 跳过文件数 = 30
+ASSERT PASS  安装 #2 未改写安装 #1 的备份 = 1625979e275bd6338dfc0314aba5e0a00b081715add5622e158aba71aa83d0ba
+ASSERT PASS  安装 #2 后 30 个受管文件哈希与基线一致（无副本、无漂移）
+
+--- 1.4 同备份目录再装一次：必须拒绝覆盖备份 ---
+$ install_monster.py install  (rc=2)
+    备份目录已存在且非空，拒绝覆盖：/tmp/mig-verify/run-20261209-003708/backup_install1
+ASSERT PASS  备份目录已存在时退出码 = 2
+ASSERT PASS  被拒绝的安装没有改动目标文件
+
+--- 1.5 静态检查：重复资产 / 重复组件 ---
+ASSERT PASS  受管资产在 Assets 下无第二份副本（重复数） = 0
+ASSERT PASS  场景中 E2EProbe 组件数量 = 1
+ASSERT PASS  场景中 BtTestDummy 组件数量 = 1
+ASSERT PASS  场景中 BtRunnerBehaviour 组件数量 = 1
+ASSERT PASS  场景中 BtUnityAgent 组件数量 = 1
+
+--- 1.6 重复安装后的行为取证（构建 + 运行播放器） ---
+$ Unity -executeMethod BuildMultiSkill.Build  (rc=0, 7s, log=/tmp/mig-verify/logs/build_exp1_install2.log)
+ASSERT PASS  构建 exp1_install2 成功（7s）
+$ 播放器 exp1_install2  (rc=0, log=/tmp/mig-verify/logs/run_exp1_install2.log)
+    | [BT] skill registered skill_a cooldown=3.00s
+    | [BT] skill registered skill_b cooldown=0.00s
+    | [BT] skills loaded 2
+    | [BT] tree loaded
+    | [BT] skill start skill_a
+    | [BT] dummy took 10, hp=90
+    | [BT] skill end done at 1.70s cooldown=3.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=89
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=88
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=87
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=86
+ASSERT PASS  播放器 skill_a 伤害（重复安装后） = 10
+ASSERT PASS  日志中 skills loaded 次数（重复组件会 >1） = 1
+ASSERT PASS  日志中 tree loaded 次数 = 1
+ASSERT PASS  日志中 skill_a 注册次数（重复资产会 >1） = 1
+ASSERT PASS  日志中 skill_b 注册次数 = 1
+ASSERT PASS  日志出现命中扣血
+
+================================================================
+[EXP-2 回滚（安装前备份 → 改 99 → 回滚）]
+================================================================
+
+--- 2.1 安装 #3，并保留安装前备份 ---
+$ install_monster.py install  (rc=0)
+    BACKUP /tmp/mig-verify/run-20261209-003708/backup_rollback entries=30 existing=30
+    INSTALL written=0 unchanged=30 total=30
+    INVARIANTS OK hashes=30/30 duplicates=0
+    RESULT ok command=install written=0 unchanged=30
+ASSERT PASS  安装 #3 退出码 = 0
+ASSERT PASS  安装 #3 备份条目数 = 30
+ASSERT PASS  安装 #3 备份中安装前已存在文件数 = 30
+ASSERT PASS  安装 #3 后哈希==基线（这是回滚目标）
+
+--- 2.2 安装后修改一处：skill_a 伤害 10 → 99 ---
+ASSERT PASS  修改后 skill_a 伤害 = 99
+    差异文件: Assets/Resources/Skills/skill_a.json
+ASSERT PASS  修改已落到磁盘（哈希与安装前不同）
+
+--- 2.3 修改后的行为取证（应为 99） ---
+$ Unity -executeMethod BuildMultiSkill.Build  (rc=0, 8s, log=/tmp/mig-verify/logs/build_exp2_modified.log)
+ASSERT PASS  构建 exp2_modified 成功（8s）
+$ 播放器 exp2_modified  (rc=0, log=/tmp/mig-verify/logs/run_exp2_modified.log)
+    | [BT] skill registered skill_a cooldown=3.00s
+    | [BT] skill registered skill_b cooldown=0.00s
+    | [BT] skills loaded 2
+    | [BT] tree loaded
+    | [BT] skill start skill_a
+    | [BT] dummy took 99, hp=1
+    | [BT] skill end done at 1.70s cooldown=3.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=0
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_a
+    | [BT] skill end done at 1.70s cooldown=3.00s
+ASSERT PASS  播放器 skill_a 伤害（改 99 后） = 99
+ASSERT PASS  改 99 后日志不再出现 took 10
+
+--- 2.4 用安装前备份回滚 ---
+$ install_monster.py rollback  (rc=0)
+    ROLLBACK RESTORED restored=30 removed=0
+    ROLLBACK VERIFY OK hashes=30/30
+ASSERT PASS  回滚退出码 = 0
+ASSERT PASS  回滚还原文件数 = 30
+ASSERT PASS  回滚删除文件数（安装前都存在） = 0
+
+--- 2.5 回滚后校验：文件哈希必须回到安装前 ---
+ASSERT PASS  回滚后 30 个受管文件哈希与安装前完全一致
+ASSERT PASS  回滚后 skill_a 伤害 = 10
+ASSERT PASS  回滚后 skill_a 文件哈希 = cef5ada8d0f157920da9923f9ad7f285d0eb4baeededb1ff43607c99650e2cfc
+
+--- 2.6 回滚后的行为取证（应为 10） ---
+$ Unity -executeMethod BuildMultiSkill.Build  (rc=0, 10s, log=/tmp/mig-verify/logs/build_exp2_rollback.log)
+ASSERT PASS  构建 exp2_rollback 成功（10s）
+$ 播放器 exp2_rollback  (rc=0, log=/tmp/mig-verify/logs/run_exp2_rollback.log)
+    | [BT] skill registered skill_a cooldown=3.00s
+    | [BT] skill registered skill_b cooldown=0.00s
+    | [BT] skills loaded 2
+    | [BT] tree loaded
+    | [BT] skill start skill_a
+    | [BT] dummy took 10, hp=90
+    | [BT] skill end done at 1.70s cooldown=3.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=89
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=88
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=87
+    | [BT] skill end done at 0.90s cooldown=0.00s
+    | [BT] skill start skill_b
+    | [BT] dummy took 1, hp=86
+ASSERT PASS  播放器 skill_a 伤害（回滚后） = 10
+ASSERT PASS  回滚后日志不再出现 took 99
+
+================================================================
+[EXP-3 失败场景（缺依赖必须拒绝）]
+================================================================
+
+--- 3.1 包内缺一个依赖文件（skill_b.json）→ 必须拒绝 ---
+    已构造残缺包: /tmp/mig-verify/run-20261209-003708/pkg_missing（删掉 skill_b.json）
+$ install_monster.py install  (rc=3)
+    REFUSE[payload] Assets/Resources/Skills/skill_b.json: 包内缺少文件 install/payload/Assets/Resources/Skills/skill_b.json
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  包内缺文件时安装退出码 = 3
+ASSERT PASS  拒绝原因指出包内缺文件
+ASSERT PASS  拒绝原因点名 skill_b.json
+ASSERT PASS  输出明确声明目标未被修改
+ASSERT PASS  被拒绝的安装未创建备份（未进入写入阶段）
+ASSERT PASS  包内缺文件：目标 30 个受管文件零改动
+
+--- 3.2 目标缺一个必需依赖（场景文件）→ 必须拒绝 ---
+    已临时移走 /tmp/migrate-b/Assets/Scenes/MultiSkill.unity
+$ install_monster.py install  (rc=3)
+    REFUSE[dependency] scene-multiskill: 缺少必需依赖 /tmp/migrate-b/Assets/Scenes/MultiSkill.unity（包内脚本/JSON 的组件由该场景引用，缺场景则安装无落点）
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  目标缺依赖时安装退出码 = 3
+ASSERT PASS  拒绝原因指出目标缺依赖
+ASSERT PASS  拒绝原因点名 scene-multiskill
+ASSERT PASS  被拒绝的安装未创建备份（未进入写入阶段）
+ASSERT PASS  场景文件已恢复且哈希不变 = 9e5c202b26b6b8c5899b5b1e68fc7c5e25dba518c42a8b223d79b6096561ba1f
+ASSERT PASS  目标缺依赖：目标 30 个受管文件零改动
+
+--- 3.3 目标已有同名副本（skill_a 1.json）→ 必须拒绝 ---
+    已构造同名副本: Assets/Resources/Skills/skill_a 1.json
+$ install_monster.py install  (rc=3)
+    REFUSE[duplicate] Assets/Resources/Skills/skill_a.json: 目标已有同名副本 Assets/Resources/Skills/skill_a 1.json，拒绝覆盖（先人工确认哪一份在被引用）
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  目标有同名副本时安装退出码 = 3
+ASSERT PASS  拒绝原因指出重复资产
+ASSERT PASS  目标有同名副本：目标 30 个受管文件零改动
+
+================================================================
+[EXP-4 脚本程序集依赖（目标缺类型定义 → 预检拒绝）]
+================================================================
+
+--- 4.1 移走 BtUnityAgent.cs（目标源码不再定义 BtUnityAgent）→ 必须拒绝 ---
+    已临时移走 Assets/Scripts/Runtime/BtUnityAgent.cs；包内 payload 仍有同名源码，但预检只看目标当前状态
+$ install_monster.py install  (rc=3)
+    REFUSE[assembly] BtUnityAgent: 目标 Assets/**/*.cs 里找不到类型 BtUnityAgent 的定义（脚本程序集依赖缺失，装完会在运行时报类型/脚本解析失败）
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  目标缺 BtUnityAgent 类型时安装退出码 = 3
+ASSERT PASS  拒绝类别为 assembly
+ASSERT PASS  拒绝点名缺失类型 BtUnityAgent
+ASSERT PASS  拒绝时声明目标未被修改
+ASSERT PASS  缺脚本类型被拒绝：未创建备份（未进入写入阶段）
+ASSERT PASS  缺脚本类型：目标 30 个受管文件零改动
+ASSERT PASS  BtUnityAgent.cs 恢复后哈希不变 = 8cb92b21589f278c2b000bca81ae944b3661b1f9a770765d527ad4a5dae44d89
+$ install_monster.py preflight  (rc=0)
+    PREFLIGHT OK dependencies=10 assemblies=8 assets=4 files=30
+ASSERT PASS  恢复 BtUnityAgent.cs 后预检通过（拒绝确由该类型缺失引起） = 0
+
+--- 4.2 移走 BtRunnerBehaviour.cs → 必须拒绝 ---
+    已临时移走 Assets/Scripts/Runtime/BtRunnerBehaviour.cs
+$ install_monster.py install  (rc=3)
+    REFUSE[assembly] BtRunnerBehaviour: 目标 Assets/**/*.cs 里找不到类型 BtRunnerBehaviour 的定义（脚本程序集依赖缺失，装完会在运行时报类型/脚本解析失败）
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  目标缺 BtRunnerBehaviour 类型时安装退出码 = 3
+ASSERT PASS  拒绝点名缺失类型 BtRunnerBehaviour
+ASSERT PASS  缺 BtRunnerBehaviour 被拒绝：未创建备份
+ASSERT PASS  缺 BtRunnerBehaviour：目标 30 个受管文件零改动
+ASSERT PASS  BtRunnerBehaviour.cs 恢复后哈希不变 = c7747aba5259fa9814122a7f56c0e832f72e0571f91abf8c5bb76129128ce119
+
+================================================================
+[EXP-5 资源引用依赖（目标缺场景引用的控制器/模型 → 预检拒绝）]
+================================================================
+
+--- 5.1 移走 Monster.controller（场景 m_Controller 引用）→ 必须拒绝 ---
+    已临时移走 Assets/Archer/Monster.controller（不存在独立 .mat/.png：材质/贴图内嵌在 9CG_Archer.fbx，
+      控制器是本节资源引用链上的真实资产；检测方式同样是逐个 os.path.exists）
+$ install_monster.py install  (rc=3)
+    REFUSE[asset] Assets/Archer/Monster.controller: 目标缺少资源 Assets/Archer/Monster.controller（场景/控制器引用的材质、贴图或控制器，装完会丢引用）
+    PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改
+ASSERT PASS  目标缺控制器资源时安装退出码 = 3
+ASSERT PASS  拒绝类别为 asset
+ASSERT PASS  拒绝点名缺失资源路径
+ASSERT PASS  拒绝时声明目标未被修改
+ASSERT PASS  缺资源被拒绝：未创建备份（未进入写入阶段）
+ASSERT PASS  缺控制器：目标 30 个受管文件零改动
+ASSERT PASS  Monster.controller 恢复后哈希不变 = acc5d4e358b8f1bd107d61fd2ed4c3e054b921c3922208ae573a7d7a64b89c24
+
+--- 5.2 移走 9CG_Archer.fbx（模型 + 内嵌材质/贴图载体）→ 必须拒绝 ---
+    已临时移走 Assets/Archer/9CG_Archer.fbx
+$ install_monster.py install  (rc=3)
+    REFUSE[asset] Assets/Archer/9CG_Archer.fbx: 目标缺少资源 Assets/Archer/9CG_Archer.fbx（场景/控制器引用的材质、贴图或控制器，装完会丢引用）
+    REFUSE[dependency] model-archer: 缺少必需依赖 /tmp/migrate-b/Assets/Archer/9CG_Archer.fbx（技能动画与渲染依赖该模型）
+    PREFLIGHT FAILED problems=2；拒绝安装，目标未被修改
+ASSERT PASS  目标缺模型/材质载体时安装退出码 = 3
+ASSERT PASS  拒绝点名缺失模型路径
+ASSERT PASS  缺模型/材质载体：目标 30 个受管文件零改动
+ASSERT PASS  9CG_Archer.fbx 恢复后哈希不变 = d413461d939fe51a1aa2e76609df8c3cde53af9df1844ad00c6c9dcfb48c783f
+
+--- 5.3 资源恢复后：预检必须重新通过 ---
+$ install_monster.py preflight  (rc=0)
+    PREFLIGHT OK dependencies=10 assemblies=8 assets=4 files=30
+ASSERT PASS  恢复资源后预检通过（拒绝确由资源缺失引起） = 0
+
+================================================================
+[汇总]
+================================================================
+ASSERT PASS  收尾：目标回到基线状态（30 个受管文件哈希==基线，伤害 10）
+ASSERT PASS  收尾：skill_a 伤害 = 10
+
+实验                      通过  失败  结论
+--------------------------------------------------------
+EXP-1 repeat-install      26     0    PASS
+EXP-2 rollback            18     0    PASS
+EXP-3 refuse-missing      15     0    PASS
+EXP-4 assembly-missing    13     0    PASS
+EXP-5 asset-missing       14     0    PASS
+--------------------------------------------------------
+（基线 2 条在实验之外；收尾 2 条计入最后一个实验）
+总断言: PASS=88 FAIL=0
+
+OVERALL PASS（重复安装、回滚、payload/assembly/asset 三类依赖拒绝均通过）
+数据源: 真实工程（/tmp/migrate-b）
+证据日志: /Users/hanzijian/Desktop/monster-complete-migration-v2/evidence/install_rollback.log
+原始日志: /tmp/mig-verify/logs
+总断言数: 88

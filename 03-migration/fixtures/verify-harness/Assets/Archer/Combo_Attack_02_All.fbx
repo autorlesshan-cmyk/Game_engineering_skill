@@ -1,0 +1,43 @@
+; FBX 7.4.0 project file
+; Synthetic placeholder for the migration acceptance harness (not real art).
+; ----------------------------------------------------
+
+FBXHeaderExtension:  {
+    FBXHeaderVersion: 1003
+    FBXVersion: 7400
+    CreationTimeStamp:  {
+        Version: 1000
+        Year: 2024
+        Month: 1
+        Day: 1
+        Hour: 0
+        Minute: 0
+        Second: 0
+        Millisecond: 0
+    }
+    Creator: "FBX SDK/FBX Plugins build 2014.1"
+}
+GlobalSettings:  {
+    Version: 1000
+    Properties70:  {
+        P: "UpAxis", "int", "Integer", "",1
+        P: "UpAxisSign", "int", "Integer", "",1
+        P: "FrontAxis", "int", "Integer", "",2
+        P: "FrontAxisSign", "int", "Integer", "",1
+        P: "CoordAxis", "int", "Integer", "",0
+        P: "CoordAxisSign", "int", "Integer", "",1
+        P: "UnitScaleFactor", "double", "Number", "",1
+    }
+}
+Objects:  {
+    Model: 1000000, "Model::Combo_Attack_02_All", "Null" {
+        Version: 232
+        Properties70:  {
+            P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+        }
+        Shading: T
+        Culling: "CullingOff"
+    }
+}
+Connections:  {
+}

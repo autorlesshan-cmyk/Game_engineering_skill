@@ -1,0 +1,8 @@
+{
+  "nodeWidth": 240,
+  "siblingGap": 80,
+  "levelGap": 160,
+  "rootX": 0,
+  "rootY": 0,
+  "note": "画布布局的唯一真源。references/canvas-layout.md 只写原则，不重复这些数值。"
+}

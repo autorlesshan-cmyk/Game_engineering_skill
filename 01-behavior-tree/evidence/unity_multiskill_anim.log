@@ -1,0 +1,341 @@
+# Unity 播放器实测：多技能 × 冷却 × 真实动画长度对齐（2026-12-07）
+# 工程：/tmp/archer-unity（真实 archer FBX：9CG_Archer / Idle / Combo_Attack_02_All）
+# 场景：Assets/Scenes/MultiSkill.unity；树：CastBestSkill(skills=[skill_a, skill_b])
+#
+# 技能（定义见 skills/skill_a.json、skills/skill_b.json；Unity Resources 内为同一份）：
+#   skill_a：前摇 1.05s + 判定 0.15s + 收招 0.5s = 1.70s；cooldown 3.0s；animClip=Combo_Attack_02_All
+#   skill_b：前摇 0.50s + 判定 0.10s + 收招 0.3s = 0.90s；cooldown 0；  animClip=Idle
+#
+# 动画事实（构建期日志打印）：
+#   Assets/Archer/Idle.fbx              Take 001  10.000s
+#   Assets/Archer/Combo_Attack_02_All.fbx Take 001  4.250s
+#   两个 FBX 的 take 内部同名 "Take 001"，按名字无法区分；
+#   构建时复制为 Assets/Anims/Idle.anim（10.000s）与
+#   Assets/Anims/Combo_Attack_02_All.anim（4.250s），控制器状态 idle/attack 分别绑定这两个剪辑。
+#
+# 构建命令：
+#   Unity -batchmode -nographics -projectPath /tmp/archer-unity -executeMethod BuildMultiSkill.Build
+# 构建期日志（原样摘录）：
+#   [BUILD] source idle=Take 001 (10.00s) attack=Take 001 (4.25s)
+#   [BUILD] clip copy Take 001 (10.000s) -> Idle (10.000s) legacy=False curves=637
+#   [BUILD] clip copy Take 001 (4.250s) -> Combo_Attack_02_All (4.250s) legacy=False curves=637
+#   [BUILD] controller state idle -> Idle len=10.000s
+#   [BUILD] controller state attack -> Combo_Attack_02_All len=4.250s
+#   [BUILD] result=Succeeded errors=0
+#
+# 运行命令：
+#   /tmp/archer-player.app/Contents/MacOS/archer-unity -batchmode -nographics -logFile <log>
+#
+# 以下两段均为播放器日志中 [BT]/[E2E] 行的原样摘录（仅过滤引擎启动、Shader、内存统计行），未改写。
+#
+# ============================================================================
+# 第 1 轮：未改播放方式（anim.Play(clip)）——暴露 B 的动画相位漂移
+# ============================================================================
+[BT] skill registered skill_a cooldown=3.00s
+[BT] skill registered skill_b cooldown=0.00s
+[BT] skills loaded 2
+[BT] tree loaded
+[E2E] t=0.02 anim=Idle norm=0.000 playing=True
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=1.00 anim=Combo_Attack_02_All norm=0.231 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99999
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.242 skillElapsed=1.050 expectNorm=0.247 normErr=-0.005 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[BT] skill end done at 1.70s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=2.00 anim=Idle norm=0.080 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99998
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.100 skillElapsed=0.500 expectNorm=0.050 normErr=0.050 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.10s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=3.00 anim=Idle norm=0.180 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99997
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.190 skillElapsed=0.500 expectNorm=0.050 normErr=0.140 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.20s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=4.00 anim=Idle norm=0.280 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99996
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.280 skillElapsed=0.500 expectNorm=0.050 normErr=0.230 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 0.30s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99995
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.370 skillElapsed=0.500 expectNorm=0.050 normErr=0.320 lenMatch=True clipMatch=True
+[E2E] t=5.00 anim=Idle norm=0.380 playing=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=6.00 anim=Combo_Attack_02_All norm=0.164 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99994
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[E2E] t=7.00 anim=Idle norm=0.050 playing=True
+[BT] skill end done at 1.70s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99993
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.100 skillElapsed=0.500 expectNorm=0.050 normErr=0.050 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.10s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=8.00 anim=Idle norm=0.150 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99992
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.190 skillElapsed=0.500 expectNorm=0.050 normErr=0.140 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.20s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=9.00 anim=Idle norm=0.250 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99991
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.280 skillElapsed=0.500 expectNorm=0.050 normErr=0.230 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 0.30s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=10.00 anim=Idle norm=0.350 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99990
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.370 skillElapsed=0.500 expectNorm=0.050 normErr=0.320 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=11.00 anim=Combo_Attack_02_All norm=0.094 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99989
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[E2E] t=12.00 anim=Idle norm=0.020 playing=True
+[E2E] quit
+
+# ============================================================================
+# 第 2 轮：改为 anim.Play(clip, 0, 0f)，每次施放从动画 0 相位起播
+# （未改任何技能时长、冷却、动画资产）
+# ============================================================================
+[BT] skill registered skill_a cooldown=3.00s
+[BT] skill registered skill_b cooldown=0.00s
+[BT] skills loaded 2
+[BT] tree loaded
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=0.02 anim=Idle norm=0.000 playing=True
+[E2E] t=1.00 anim=Combo_Attack_02_All norm=0.231 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99999
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.242 skillElapsed=1.050 expectNorm=0.247 normErr=-0.005 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[BT] skill end done at 1.70s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=2.00 anim=Idle norm=0.030 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99998
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.10s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=3.00 anim=Idle norm=0.040 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99997
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.20s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=4.00 anim=Idle norm=0.050 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99996
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 0.30s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99995
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[E2E] t=5.00 anim=Idle norm=0.060 playing=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=6.00 anim=Combo_Attack_02_All norm=0.164 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99994
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[E2E] t=7.00 anim=Idle norm=0.050 playing=True
+[BT] skill end done at 1.70s cooldown=3.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99993
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 2.10s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=8.00 anim=Idle norm=0.010 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99992
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 1.20s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=9.00 anim=Idle norm=0.020 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99991
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] [CastBestSkill] skill_a 冷却中（剩 0.30s），跳过
+[BT] skill start skill_b animClip=Idle bindLen=10.000s total=0.900s
+[BT] phase enter 前摇 (0.5s)
+[BT] anim idle
+[BT] [CastBestSkill] 选 skill_b
+[E2E] t=10.00 anim=Idle norm=0.030 playing=True
+[BT] phase enter 判定 (0.1s)
+[BT] dummy took 1, hp=99990
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.3s)
+[BT] anim idle
+[BT] skill end done at 0.90s cooldown=0.00s
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s
+[BT] phase enter 前摇 (1.05s)
+[BT] anim attack
+[BT] [CastBestSkill] 选 skill_a
+[E2E] t=11.00 anim=Combo_Attack_02_All norm=0.094 playing=True
+[BT] phase enter 判定 (0.15s)
+[BT] dummy took 1, hp=99989
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
+[BT] phase enter 收招 (0.5s)
+[BT] anim idle
+[E2E] t=12.00 anim=Idle norm=0.020 playing=True
+[E2E] quit
+
+# ============================================================================
+# 日志读数对比（摘自上面两轮，不是额外推断）
+# ============================================================================
+#
+# 命中时长度校验（两轮全部命中）：
+#   A: clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 → lenMatch=True clipMatch=True
+#   B: clip=Idle              stateLen=10.000 clipLen=10.000 bindLen=10.000 → lenMatch=True clipMatch=True
+#   即：A 的命中从未用 Idle 的 10s 计算，B 的命中从未用 Combo 的 4.25s 计算。
+#
+# A 命中归一化（期望 1.05 / 4.25 = 0.247）：
+#   第 1 轮：0.242 / 0.247 / 0.247  （误差 -0.005 / 0 / 0）
+#   第 2 轮：0.242 / 0.247 / 0.247  （误差 -0.005 / 0 / 0）
+#   -0.005 归一化 ≈ 21ms，60fps 下约 1.3 帧；其余为 0。
+#
+# B 命中归一化（期望 0.50 / 10.0 = 0.050）：
+#   第 1 轮（anim.Play(clip)）：0.100 → 0.190 → 0.280 → 0.370（误差 +0.050 / +0.140 / +0.230 / +0.320）
+#     Idle 状态没有随技能重启，而是带着上一条 B 的相位继续播放；
+#     每轮多跑 0.90s 技能，Idle 相位就多 0.09；到第 4 次命中时已偏离 3.2s（10s Idle 的 32%）。
+#   第 2 轮（anim.Play(clip, 0, 0f)）：0.050 ×8
+#     8 次 B 命中全部落在 0.050，误差 0。
+#
+# 多技能切换（两轮一致）：
+#   A 结束 → [CastBestSkill] skill_a 冷却中（剩 3.00s），跳过 → 选 skill_b → 命中 clip=Idle
+#   A 冷却结束（第 2 轮 t≈5.3，上一发 B 收招后）→ skill start skill_a → 命中 clip=Combo_Attack_02_All
+#   A 冷却期间始终回退 B，B 的命中状态长度始终是 Idle 的 10.000s。
+#
+# 未对齐项（如实记录，未调参）：
+#   A 总时长 1.70s，动画 4.25s；收招在 1.20s 处切回 Idle，
+#   Combo 实际只播到 1.20 / 4.25 = 0.282（28.2%），剩余 3.05s 动画未播。
+#   这是"收招覆盖不足"，不是命中错位：命中发生在 1.05s，归一化 0.247，与实测触达帧一致。
+#   B 总时长 0.90s，Idle 10.0s，技能只覆盖 Idle 的 9.0%；命中点在 0.50s（归一化 0.050）成立，
+#   但 Idle 后半段 91% 不属于该技能。若要求收招覆盖整段动画，A 收招至少需 3.05s，B 需 9.1s。

@@ -1,0 +1,167 @@
+---
+name: monster-behavior-design
+description: Design, review, generate and verify monster AI behavior trees. Trees are plain JSON and run on a bundled zero-dependency runtime, so no commercial plugin is required. Use when the user describes monster AI, aggro, target selection, patrol, chase, skills, buffs, wants a runnable tree, or says "the tree is built but the behavior is wrong". Also use for node contracts and acceptance matrices. Do NOT use for: art assets (use natural-language-game-art), packaging a monster for another project (use monster-complete-migration), or tuning unrelated gameplay numbers.
+compatibility: 无外部依赖。运行时只依赖 .NET/Mono 标准库，Unity 2022.3 或任何 .NET 环境均可；不需要 Behavior Designer。Behavior Designer 的映射见 docs/bd-mapping.md（附录，非地基）。
+metadata:
+  version: "2.10.0"
+  status: "runtime self-tests green (113/113); Unity multi-skill + 8-monster 30s + animEnd e2e verified"
+---
+
+# 怪物行为与行为树设计
+
+把自然语言需求变成可检查的行为设计、节点契约和验收矩阵；在获得明确授权时，再落实为可运行的行为树资源。
+
+本 skill 不绑定任何一家公司的节点库，也不绑定任何商业插件。它教的是**方法**：如何建立节点契约、如何审查生产者到消费者的数据链、如何用可重复的用例验收。
+
+树本身是可执行资产：JSON 文本 + 自带最小运行时（`runtime/`）。因此"需求 → 树 → 跑起来"可以全自动，并且每一步都能自测。
+
+---
+
+## 0. 模式门禁（先读这一节）
+
+本 skill 有两种模式，**默认是设计模式**。
+
+| 模式 | 触发 | 允许 | 禁止 |
+|---|---|---|---|
+| **设计模式**（默认） | 讨论、要方案、要审查、说"先给思路"、"看看这个设计行不行" | 输出状态表、契约、数据链、验收矩阵、缺口说明 | 写任何文件、生成资源、修改工程、安装工具 |
+| **制作模式** | 用户明确说"做出来 / 生成 / 绑定 / 落地 / 改工程" | 生成行为树资源、绑定、运行验收 | 越权写入、跨工程同步、强制结束进程、改动未授权目录 |
+
+规则：
+
+1. **没有本次对话中的显式制作指令，一律按设计模式执行。**
+2. 模式只能由用户升级，AI 不得自行从设计切到制作。
+3. 制作模式下也只写最小范围：目标资源目录、`Assets/Editor/` 下的生成器、以及输出报告。其余路径只读。
+4. 不确定是否越权时，停下来问，不要先做再解释。
+
+---
+
+## 1. 澄清需求（两种模式都做）
+
+从用户描述中分离三类信息：
+
+- **明确要求**：用户说了的（触发距离、目标规则、阶段数量）。
+- **可采用默认值**：行业惯例，使用时标注"默认"。
+- **会改变玩法的歧义**：只问这一类。
+
+典型歧义（必须问清，不能替用户决定）：
+
+- "每 5 秒攻击"是每 5 秒**尝试**，还是从上次**命中**后计时？
+- "锁定目标"是锁定后不再切换，还是仅降低切换概率？
+- "满值"是多少？谁触发？多人同时满值怎么裁决？
+- 目标死亡 / 不可选 / 断线时，锁定是否解除？
+
+**只读设计**可以直接在回复中给出；**制作任务**才落文件。
+
+---
+
+## 2. 查证节点（建立本次契约）
+
+节点能力来自目标工程，不来自记忆。Behavior Designer 1.6.6 自带约 540 个 Task，其中绝大多数是 Unity API 封装，语义直观；真正需要契约的是**控制流节点 + 条件节点 + 战斗相关动作**。
+
+对本次要用的每个关键节点，记录五字段：
+
+| 节点类型/用途 | 输入与前置 | 写入/副作用 | 返回与更新 | 退出/中断清理 | 证据 |
+|---|---|---|---|---|---|
+| 真实类型名 | 字段、依赖组件 | 写了哪个目标槽/黑板键 | Success/Failure/Running 的含义与时机 | 完成、中断、重入、死亡时的清理 | 文档链接 / 实测用例 |
+
+规则：
+
+- **证据只认两类**：官方文档 + 可重复的实测用例。Behavior Designer 是商业资产，**不得摘录其源码或引用行号**。
+- 同名不等于同义。两个工程都叫 `Sequence`，但中断策略可能不同；同名不等于可以直接照搬。
+- 读不到源码不阻碍设计，但不能虚构语义；未知项写成"待确认"，并给出验证方法。
+- **契约表填齐不等于语义已验证**。没跑过的，写"未执行"。
+
+---
+
+## 3. 设计行为闭环（核心步骤）
+
+先用状态表描述主链，再谈节点组合：
+
+```
+起始状态 → 条件 → 目标从哪来 → 动作与判定 → 成功/失败/中断后去哪
+```
+
+必须逐段核对**生产者 → 消费者**：
+
+```
+感知事件 → 目标数据 → 候选选择 → 当前目标槽 → 距离判断 → 移动/技能请求 → 命中与退出
+```
+
+每一环都要回答：**下一个消费者读的，是不是上一个生产者写的那份数据？**
+
+高频断链（不一定出现在每个项目，但都要查）：
+
+- 候选列表有人写，当前目标槽没人写（"能感知，但永远站着"）。
+- 当前目标槽有两个（例如 `Target` 与 `HatredTarget`），首次选择和切换走不同写入路径（"首次正常，换目标后行为不对"）。
+- 长期 Running 的节点阻塞了后续条件重评估（"CD 好了也不出招"）。
+- 技能冷却写了两份账（黑板一份、技能系统一份），两边对不上。多技能用 `CastBestSkill` + `SkillBook`，只留一份。
+- 中断后旧状态没清理（"第二次生成才出问题"）。
+
+设计输出必须包含：
+
+1. 状态表（含首次进入、持续、失效、退出）；
+2. 目标槽的写入/切换/清理三条路径；
+3. 多人场景下的裁决规则（同值、反超、锁定后变化）；
+4. 明确列出的未知项与验证方法。
+
+---
+
+## 4. 制作与绑定（仅制作模式）
+
+前置：已获得明确授权。（不再需要 Behavior Designer——树是 JSON，运行时在 `runtime/`。）
+
+1. **查重**：目标树文件是否已存在；冲突时按 `create / update / skip` 处理，**默认 skip**。
+2. **生成**：把需求写成树 JSON（格式见 `runtime/README.md`）；涉及技能的，同时写 `skills/<id>.json`（阶段 + 事件 + 可取消点 + 可选 `cooldown` 秒数；绑定长动画时用可选 `animEnd`（0~1）声明只使用剪辑的哪一段）。多技能优先用 `CastBestSkill`：`skills` 按优先级排序，节点自动跳过冷却中的技能；冷却由 `SkillBook` 记账（从施放结束起算，打断也计一次），不要用黑板手搓计时。先写临时文件 → 校验（`BtBuilder.Build` / `SkillParser.Parse` 能解析）→ 原子替换。
+3. **跑通**：用 `tests/BtSelfTest.cs` 的方式跑一遍最小断言；节点行为不对就改树，不要改运行时来迁就树。
+4. **打断**：需要"条件一变就切"的地方用 `Guard` / `ReactiveSelector`，不要靠普通 `Selector` 等子节点自己结束。
+5. **黑板**：节点间要传状态（阶段、计数）用 `SetBlackboard` / `CheckBlackboard` / `$key` 引用，不要靠全局变量；冷却不要自己记，交给 `SkillBook`。
+6. **不猜**：未知节点类型必须报错（`BtBuilder` 已强制）；不要新增"看起来能用"的节点类型而不写测试。
+
+---
+
+## 5. 验收（按层，逐条给证据）
+
+验收矩阵见 `references/acceptance-matrix.md`。核心原则：
+
+- **分层记录**：结构/类型 → 资源加载 → 画布 → 运行时行为 → 玩家可感知结果。上层通过不能代替下层。
+- **只认实际执行**：没跑过的写"未执行"；没有对象的写"不适用"并说明理由。
+- **聚合报告不等于逐条证据**：工具的 `passed` 只代表工具检查通过，不代表游戏里行为正确。
+- 每条用例必须可重复：起始条件、操作、预期可观察结果、实际结果。
+
+---
+
+## 6. 交付格式
+
+统一使用 `assets/verification-report.md` 模板，四段：结论 / 变更清单 / 逐层证据表 / 待验证项与回滚方式。
+
+事实、推演、历史案例、待验证项**分开写**，不要混在一段里。
+
+---
+
+## 7. 边界与已知限制
+
+- 本 skill 不含任何公司内部节点研究，也不含第三方资产源码。
+- 未安装 Behavior Designer 时，只能做设计与审查，不能生成资源。
+- 官方文档没写的运行时细节，需要实测；本 skill 不会替你下结论。
+- 跨工程迁移、美术资源制作不在本 skill 范围，见 `docs/skill-routing.md`。
+
+---
+
+## 参考入口
+
+- `references/node-contract.md`：契约字段、证据规则、常见反例。
+- `references/producer-consumer.md`：数据链审查方法。
+- `references/acceptance-matrix.md`：按需求生成验收项。
+- `references/recon.md`：在陌生工程里建立节点知识的方法。
+- `runtime/README.md`：树 JSON 格式与节点清单。
+- `docs/animation-alignment.md`：判定帧如何从动画数据算出来（真实资产验证过）。
+- `docs/silent-failures.md`：三个不报错的坑（动画状态名、NavMesh、假 null）。
+- `docs/bd-mapping.md`：若目标项目用 Behavior Designer，怎么把方法映射过去。
+- `references/canvas-layout.md`：布局原则（数值见工具常量）。
+- `evidence/unity_animend.log`：animEnd 实测（切回时 Combo 归一化 0.395/0.400）。
+- `evidence/unity_swarm.log`：8 怪同屏 × 30s（帧时间、施放/命中、NaN/堆叠检查）。
+- `verification/README.md`：上述两组 E2E 的 Unity 脚手架与复现命令（可选，不属于运行时）。
+- `assets/verification-report.md`：交付模板。
+- `assets/recipe.example.json`：制作单示例。
+- `docs/skill-routing.md`：与本套件其他 skill 的分工。
+- `docs/verification-checklist.md`：本包哪些结论已验证、哪些待人工验证。

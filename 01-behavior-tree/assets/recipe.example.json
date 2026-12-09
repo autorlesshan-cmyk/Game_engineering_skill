@@ -1,0 +1,100 @@
+{
+  "$schema": "./recipe.schema.json (未提供时按本文件字段解释)",
+  "version": "1",
+  "monster": {
+    "id": "monster_demo_001",
+    "name": "示例怪物",
+    "note": "仅用于演示制作单结构，不代表推荐玩法"
+  },
+  "tree": {
+    "name": "demo_behavior",
+    "root": {
+      "type": "Selector",
+      "children": [
+        {
+          "type": "Sequence",
+          "name": "追击并攻击",
+          "children": [
+            {
+              "type": "HasTarget",
+              "note": "条件：当前目标槽非空"
+            },
+            {
+              "type": "MoveToTarget",
+              "params": {
+                "stopDistance": 2
+              }
+            },
+            {
+              "type": "SkillCast",
+              "params": {
+                "skillId": "skill_demo_01"
+              }
+            }
+          ]
+        },
+        {
+          "type": "Patrol",
+          "params": {
+            "radius": 15
+          }
+        }
+      ]
+    }
+  },
+  "skills": [
+    {
+      "id": "skill_demo_01",
+      "name": "示例技能",
+      "phases": [
+        {
+          "name": "起手",
+          "duration": 0.4,
+          "events": [
+            {
+              "type": "PlayAnim",
+              "clip": "attack_01"
+            }
+          ]
+        },
+        {
+          "name": "判定",
+          "duration": 0.2,
+          "events": [
+            {
+              "type": "HitBox",
+              "radius": 2
+            }
+          ]
+        },
+        {
+          "name": "收招",
+          "duration": 0.3,
+          "events": []
+        }
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "id": "E1",
+      "given": "玩家站在 3 米内静止不动",
+      "when": "怪物进入追击",
+      "then": "怪物在 2 秒内进入攻击判定并命中",
+      "layer": "L4"
+    },
+    {
+      "id": "E2",
+      "given": "玩家在判定前侧移出半径",
+      "when": "怪物攻击",
+      "then": "不产生命中",
+      "layer": "L4"
+    }
+  ],
+  "meta": {
+    "skillVersion": "2.7.0",
+    "author": "",
+    "createdAt": "",
+    "validationStatus": "未执行"
+  }
+}

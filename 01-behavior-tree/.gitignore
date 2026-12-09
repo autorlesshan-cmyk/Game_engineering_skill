@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+Library/
+Temp/
+Logs/
+obj/
+Build/
+.DS_Store
+.DS_Store?
+._*
+!evidence/*.log

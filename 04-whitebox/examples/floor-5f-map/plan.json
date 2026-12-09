@@ -1,0 +1,12 @@
+[
+  {"level":"5F","id":"I01","connects":"N外墙 / 室外","source":"X 链 240|2185|300|7460|235|3390|240|810、Z 链 240|2900|105|1480|110|1490|215|3390|235|2590|240","expect":"pass"},
+  {"level":"5F","id":"I02","connects":"S外墙 / 室外","source":"X 链 240|2185|300|7460|235|3390|240|810、Z 链 240|2900|105|1480|110|1490|215|3390|235|2590|240","expect":"pass"},
+  {"level":"5F","id":"I03","connects":"E外墙 / 东侧 810 平台","source":"X 链末端 240 墙（13.81~14.05）+ 810 外挂平台","expect":"pass"},
+  {"level":"5F","id":"I04","connects":"W外墙 / 室外","source":"X 链首段 240 墙（0~0.24）","expect":"pass"},
+  {"level":"5F","id":"I05","connects":"V1 隔墙两侧","source":"X 链 300 墙（2.425~2.725）","expect":"pass"},
+  {"level":"5F","id":"I06","connects":"V2 隔墙两侧","source":"X 链 235 墙（10.185~10.42）","expect":"pass"},
+  {"level":"5F","id":"I07","connects":"H1 隔墙两侧","source":"Z 链 105 墙（3.14~3.245）","expect":"pass"},
+  {"level":"5F","id":"I08","connects":"H2 隔墙两侧","source":"Z 链 110 墙（4.725~4.835）","expect":"pass"},
+  {"level":"5F","id":"I09","connects":"H3 隔墙两侧","source":"Z 链 215 墙（6.325~6.54）","expect":"pass"},
+  {"level":"5F","id":"I10","connects":"H4 隔墙两侧","source":"Z 链 235 墙（9.93~10.165）","expect":"pass"}
+]

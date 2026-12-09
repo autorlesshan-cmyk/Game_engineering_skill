@@ -1,0 +1,44 @@
+{
+  "name": "BT_MonsterAttack",
+  "blackboard": [
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "ThreatValue",
+      "type": "Float"
+    }
+  ],
+  "root": {
+    "type": "Selector",
+    "children": [
+      {
+        "type": "Sequence",
+        "children": [
+          {
+            "type": "Wait",
+            "args": {
+              "seconds": 0.3
+            }
+          },
+          {
+            "type": "HitBox",
+            "args": {
+              "radius": 180,
+              "forwardOffset": 120,
+              "damage": 25,
+              "targetClass": "/Script/UETasks.TargetDummy"
+            }
+          }
+        ]
+      },
+      {
+        "type": "Wait",
+        "args": {
+          "seconds": 1.0
+        }
+      }
+    ]
+  }
+}

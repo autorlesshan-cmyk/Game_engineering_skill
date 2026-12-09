@@ -1,0 +1,45 @@
+# UE 移植清单（待周六 Unity 实测后填写）
+
+> 原则：**先在一个引擎里把真问题撞出来，再去另一个引擎复现解法。**
+> 这份清单在周六 Unity 端跑通真实资产后逐条填，不提前猜。
+
+## 一、周六要拿到的数据
+
+| 数据 | 来源 | 用来填哪一条 |
+|---|---|---|
+| 判定帧在第几帧/第几秒 | Unity 动画事件日志 | UE 的 `HitBox` 触发时机 |
+| 命中窗口长度 | 同上 | UE `BTTask_HitBox` 的持续时间/是否拆成"开启-关闭" |
+| 前摇/收招时长 | 技能 JSON + 实测 | UE 是否需要"蓄力"任务 |
+| 受击/死亡切换点 | 播放器日志 | `BTTask_EnterStun` / `BTTask_Die` 的触发条件 |
+| 可见性首帧是否闪现 | 首帧截图 | UE 的 spawn 延迟与 `SetActorHiddenInGame` |
+
+## 二、需要据此调整的 UE 实现
+
+| 编号 | 项目 | 当前状态 | 待定 |
+|---|---|---|---|
+| U1 | `HitBox` 是"瞬时"还是"持续窗口" | 瞬时（一次 Overlap） | 若判定有多帧，需要改成开始/结束两个任务或带时长 |
+| U2 | 判定帧与动画同步 | 无动画 | 用 AnimNotify 还是任务内部计时 |
+| U3 | 前摇 | 用 `Wait` 近似 | 是否需要独立 `BTTask_Windup` |
+| U4 | 受击打断技能 | 无 | 需要"打断当前任务"的机制（UE 的 `StopTree` 粒度太粗） |
+| U5 | 死亡 | `BTTask_Die` 销毁 | 是否应改为播放死亡动画后销毁 |
+| U6 | 追击 | 未实现 | 用 `BTTask_MoveTo` + 黑板目标 |
+| U7 | 回脱 | 未实现 | 用 `BTTask_MoveTo` 回出生点 + 仇恨清零 |
+
+## 三、UE 侧已知的坑（已踩过，移植时注意）
+
+1. `wait_time` 是 `ValueOrBBKey_Float` 结构体，必须 `import_text("(DefaultValue=1.5)")`；
+2. 黑板键类型要 `load_class("/Script/AIModule.BlackboardKeyType_*")`，改完必须 `modify()` + `post_edit_change()`；
+3. 球形判定会重复返回同一 Actor（多碰撞组件）→ 必须按 Actor 去重；
+4. 判定会打到玩家自己的 Pawn → 必须加目标类过滤；
+5. 日志在 `~/Library/Logs/<Project>/<Project>.log`，不在 stdout；
+6. 工程不要放 `/tmp`，UBA 会把 PCH 写失败。
+
+## 四、验收标准（和 Unity 侧对齐）
+
+| 层 | Unity 已验证 | UE 待验证 |
+|---|---|---|
+| 结构 | 树 JSON ↔ 资产一致 | ✅ 已有（7/7） |
+| 动作 | 五段采样 | ❌ 等真动画 |
+| 命中 | 播放器日志 hits=1 | ✅ 已有 |
+| 生命周期 | 对象池复位 | ❌ 未做 |
+| 打包 | 未做 | ❌ 未做 |

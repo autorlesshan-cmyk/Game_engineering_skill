@@ -1,0 +1,10 @@
+<!--
+  行为树与自定义节点依赖“按类型名反射实例化”。
+  打包时若开启托管代码剥离，这些类型会被裁掉，表现为“编辑器能跑、播放器里树不动”。
+  保留整个 BehaviorDesigner 命名空间与 DSH 程序集。
+-->
+<linker>
+  <assembly fullname="BehaviorDesigner.Runtime" preserve="all" />
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+  <assembly fullname="DSH.AI" preserve="all" />
+</linker>

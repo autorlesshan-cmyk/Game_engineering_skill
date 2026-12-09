@@ -1,0 +1,442 @@
+[
+ {
+  "level": "5F",
+  "id": "5F-D01",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "入户",
+   "室外公共走廊"
+  ],
+  "source": "入户北墙 z=12746~12995 上 1459 宽洞口（x=8248~9707），图面门扇 + 室外『室外活动鞋柜』位于洞口北侧",
+  "probe": {
+   "axis": "x",
+   "line": 12870,
+   "at": 8977,
+   "width": 1459,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D02",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "厨房",
+   "餐厅"
+  ],
+  "source": "厨房西墙 x=10305~10423 上 z=300~1100 推拉门（3 扇平行短线 @x=10423~10543,z=241~1145）",
+  "probe": {
+   "axis": "z",
+   "line": 10364,
+   "at": 700,
+   "width": 800,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D03",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "电竞房",
+   "过道"
+  ],
+  "source": "电竞房西墙 x=11529~11649 上 z=5374~6277 推拉门图符（3 条 @x=11524/11565/11604）",
+  "probe": {
+   "axis": "z",
+   "line": 11589,
+   "at": 5825,
+   "width": 903,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D04",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "电竞房",
+   "公卫"
+  ],
+  "source": "电梯房北墙 z=6456~6672 上 x=12200~13000 门洞，门弧圆心(12687,6755) r=750 向公卫内开",
+  "probe": {
+   "axis": "x",
+   "line": 6564,
+   "at": 12600,
+   "width": 800,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D05",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "长辈房",
+   "洗手区"
+  ],
+  "source": "长辈房南墙 z=8471~8590 上 x=10543~11443 门洞，门弧圆心(10543,8517) r=900 向长辈房内开",
+  "probe": {
+   "axis": "x",
+   "line": 8530,
+   "at": 10993,
+   "width": 900,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D06",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "次卫",
+   "儿童房"
+  ],
+  "source": "次卫北墙 z=11440~11536 上 x=3334~4084 门洞，门弧圆心(4084,11334) r=750 向次卫内开",
+  "probe": {
+   "axis": "x",
+   "line": 11415,
+   "at": 3709,
+   "width": 750,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D07",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "儿童房",
+   "过道"
+  ],
+  "source": "儿童房东墙 x=6412~6537 在 z=13426~14338 断开 912，门弧在洞口西侧向儿童房内开",
+  "probe": {
+   "axis": "z",
+   "line": 6474,
+   "at": 13882,
+   "width": 912,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D08",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "主卧",
+   "过道"
+  ],
+  "source": "主卧南墙 z=14937~15155 止于 x=6412，x=6412~7612 为 1200 宽洞口，门弧圆心(7612,15155) r=1200 向主卧内开",
+  "probe": {
+   "axis": "x",
+   "line": 15046,
+   "at": 7012,
+   "width": 1200,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D09",
+  "expect": "unknown",
+  "kind": "door",
+  "spaces": [
+   "主卫",
+   "衣帽间"
+  ],
+  "source": "主卫东隔断 x=5102~5220 上 z=19400~20250 推拉门图符（x=5637~5668 竖排 3 短线）【待核：若判 unknown】",
+  "probe": {
+   "axis": "z",
+   "line": 5161,
+   "at": 19825,
+   "width": 850,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-D10",
+  "expect": "pass",
+  "kind": "door",
+  "spaces": [
+   "储物间",
+   "餐厅"
+  ],
+  "source": "储物间西侧 x=7975~8014 折叠门（图符 x=7975~8014,z=6856~8645，含折线符号）",
+  "probe": {
+   "axis": "z",
+   "line": 7994,
+   "at": 7750,
+   "width": 1700,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W01",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "儿童房",
+   "室外"
+  ],
+  "source": "儿童房西墙 x=1626~1866 上窗带 z=11536~14937（窗线 x=1776/1825 双线）",
+  "probe": {
+   "axis": "z",
+   "line": 1746,
+   "at": 13236,
+   "width": 3300,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W02",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "电竞房",
+   "室外"
+  ],
+  "source": "电竞房东墙 x=14625~14865 上窗带 z=3066~6456（窗线 x=14714/14774）",
+  "probe": {
+   "axis": "z",
+   "line": 14745,
+   "at": 4761,
+   "width": 3300,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W03",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "公卫",
+   "室外"
+  ],
+  "source": "公卫东墙窗带 z=7066~7752（窗线 x=14714/14774）",
+  "probe": {
+   "axis": "z",
+   "line": 14745,
+   "at": 7409,
+   "width": 686,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W04",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "长辈房",
+   "室外"
+  ],
+  "source": "长辈房东墙窗带 z=8671~9345（窗线 x=14714/14774）",
+  "probe": {
+   "axis": "z",
+   "line": 14745,
+   "at": 9008,
+   "width": 674,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W05",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "长辈房",
+   "室外"
+  ],
+  "source": "长辈房东墙（东北角）窗带 z=9961~13071（窗线 x=14709/14759）",
+  "probe": {
+   "axis": "z",
+   "line": 14745,
+   "at": 11456,
+   "width": 2900,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-W06",
+  "expect": "block",
+  "kind": "win",
+  "spaces": [
+   "厨房",
+   "室外"
+  ],
+  "source": "厨房东墙 x=13814~14050 上窗带 z=859~2326（窗线 x=13904/13964）",
+  "probe": {
+   "axis": "z",
+   "line": 13932,
+   "at": 1592,
+   "width": 1467,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K01",
+  "expect": "pass",
+  "kind": "open",
+  "spaces": [
+   "客厅",
+   "生活阳台"
+  ],
+  "source": "z=875~1134 隔墙仅 x=2721~4398 段，x=240~2721 无墙——客厅与生活阳台开放相通",
+  "probe": {
+   "axis": "x",
+   "line": 1005,
+   "at": 1480,
+   "width": 2400,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K02",
+  "expect": "unknown",
+  "kind": "open",
+  "spaces": [
+   "餐厅",
+   "厨房"
+  ],
+  "source": "厨房西侧 x≈10305 在 z=1145~2830 段无墙（土建层、柱填充、0 层均无），图上为开放厨房【待核：若判 unknown】",
+  "probe": {
+   "axis": "z",
+   "line": 10364,
+   "at": 2000,
+   "width": 1600,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K03",
+  "expect": "unknown",
+  "kind": "open",
+  "spaces": [
+   "洗手区",
+   "公卫"
+  ],
+  "source": "洗手区与公卫之间无隔墙，仅以台盆(x=11555~12555)与坐便(x≈13900)洁具位置区分【待核：若判 unknown】",
+  "probe": {
+   "axis": "z",
+   "line": 12400,
+   "at": 7570,
+   "width": 1700,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K04",
+  "expect": "pass",
+  "kind": "open",
+  "spaces": [
+   "客厅",
+   "餐厅"
+  ],
+  "source": "x≈7855 在 z=-755~6441 无隔墙，客餐厅为同一连续空间",
+  "probe": {
+   "axis": "z",
+   "line": 7855,
+   "at": 2000,
+   "width": 7000,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K05",
+  "expect": "pass",
+  "kind": "open",
+  "spaces": [
+   "主卧",
+   "衣帽间"
+  ],
+  "source": "z=19137 隔墙仅 x=1626~3116（厚 240）与 x=3116~5102（厚 115 台面），x=5102~7612 无墙——主卧直通衣帽间",
+  "probe": {
+   "axis": "x",
+   "line": 19137,
+   "at": 6400,
+   "width": 2400,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ },
+ {
+  "level": "5F",
+  "id": "5F-K06",
+  "expect": "pass",
+  "kind": "open",
+  "spaces": [
+   "餐厅",
+   "入户"
+  ],
+  "source": "z=9717~9927 隔墙仅 x=2726~6537 与 x=8134~10213 两段，x=6537~8134 为 1597 宽开放口，餐厅与入户相通",
+  "probe": {
+   "axis": "x",
+   "line": 9822,
+   "at": 7335,
+   "width": 1597,
+   "height": 900,
+   "radius": 300,
+   "clearance": 650
+  }
+ }
+]

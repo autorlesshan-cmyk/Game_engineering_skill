@@ -1,0 +1,25 @@
+# MultiSkill 回归（2026-12-07，v2.9 代码 + skill_a.animEnd=0.4）
+# 目的：animEnd 改动后，原有多技能/冷却/命中动画对齐不回退。
+# 场景：Assets/Scenes/MultiSkill.unity；树 CastBestSkill([skill_a, skill_b])；播放器跑 12s。
+# 构建：Unity -batchmode -nographics -projectPath /tmp/archer-unity -executeMethod BuildMultiSkill.Build
+# 运行：/tmp/archer-player.app/Contents/MacOS/archer-unity -batchmode -nographics -logFile <log>
+#
+# 结果：以下为 [BT] 关键行原样摘录；全部 hit 的 lenMatch/clipMatch 均为 True，ANIM MISMATCH 0 条。
+# A 的收招在 1.200s 挂起（0.282），1.700s 切回（0.395/0.400），命中仍在 1.05s / 0.247。
+# ============================================================================
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s animEnd=0.400 animWindow=1.700s
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.242 skillElapsed=1.050 expectNorm=0.247 normErr=-0.005 lenMatch=True clipMatch=True
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.395 target=0.400 bindLen=4.250s reason=skill-end
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s animEnd=0.400 animWindow=1.700s
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
+[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=skill-end
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] hit 1 skill=skill_b clip=Idle stateLen=10.000 clipLen=10.000 bindLen=10.000 animNorm=0.050 skillElapsed=0.500 expectNorm=0.050 normErr=0.000 lenMatch=True clipMatch=True
+[BT] skill start skill_a animClip=Combo_Attack_02_All bindLen=4.250s total=1.700s animEnd=0.400 animWindow=1.700s
+[BT] hit 1 skill=skill_a clip=Combo_Attack_02_All stateLen=4.250 clipLen=4.250 bindLen=4.250 animNorm=0.247 skillElapsed=1.050 expectNorm=0.247 normErr=0.000 lenMatch=True clipMatch=True
