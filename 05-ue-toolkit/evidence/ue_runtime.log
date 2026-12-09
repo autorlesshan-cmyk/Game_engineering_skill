@@ -1,0 +1,29 @@
+[2026.12.02-14.55.23:063][  0]LogTemp: [TEST] runner begin
+[2026.12.02-14.55.23:064][  0]LogTemp: [TEST] RunBehaviorTree=1
+[2026.12.02-14.55.24:729][599]LogTemp: [TEST] dummy hit dmg=25.0 hp=75.0 hits=1
+[2026.12.02-14.55.24:729][599]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.24:806][203]LogTemp: [TEST] dummy hit dmg=25.0 hp=50.0 hits=2
+[2026.12.02-14.55.24:806][203]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.24:887][806]LogTemp: [TEST] dummy hit dmg=25.0 hp=25.0 hits=3
+[2026.12.02-14.55.24:887][806]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:039][401]LogTemp: [TEST] dummy hit dmg=25.0 hp=0.0 hits=4
+[2026.12.02-14.55.25:039][401]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:183][994]LogTemp: [TEST] dummy hit dmg=25.0 hp=-25.0 hits=5
+[2026.12.02-14.55.25:183][994]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:267][596]LogTemp: [TEST] dummy hit dmg=25.0 hp=-50.0 hits=6
+[2026.12.02-14.55.25:267][596]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:359][198]LogTemp: [TEST] dummy hit dmg=25.0 hp=-75.0 hits=7
+[2026.12.02-14.55.25:359][198]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:448][800]LogTemp: [TEST] dummy hit dmg=25.0 hp=-100.0 hits=8
+[2026.12.02-14.55.25:448][800]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:544][403]LogTemp: [TEST] dummy hit dmg=25.0 hp=-125.0 hits=9
+[2026.12.02-14.55.25:544][403]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:642][  5]LogTemp: [TEST] dummy hit dmg=25.0 hp=-150.0 hits=10
+[2026.12.02-14.55.25:642][  5]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:734][608]LogTemp: [TEST] dummy hit dmg=25.0 hp=-175.0 hits=11
+[2026.12.02-14.55.25:734][608]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:832][211]LogTemp: [TEST] dummy hit dmg=25.0 hp=-200.0 hits=12
+[2026.12.02-14.55.25:832][211]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:973][798]LogTemp: [TEST] dummy hit dmg=25.0 hp=-225.0 hits=13
+[2026.12.02-14.55.25:973][798]LogTemp: [BT] HitBox hits=3 dmg=25.0
+[2026.12.02-14.55.25:985][854]LogTemp: [TEST] RESULT hits=13 hp=-225.0

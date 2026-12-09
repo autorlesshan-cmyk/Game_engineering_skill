@@ -1,0 +1,72 @@
+[2026.12.09-14.41.58:380][  0]LogTemp: [TEST] runner begin tree=/Game/AI/BT_MonsterPatrol.BT_MonsterPatrol runSeconds=8.0 destroyTargetAt=2.0
+[2026.12.09-14.41.58:380][  0]LogTemp: [TEST] spawn agent=TestAgentPawn_0 pos=(0,400,0) dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.09-14.41.58:380][  0]LogTemp: [TEST] agent root=Sphere class=SphereComponent loc=(0,400,0)
+[2026.12.09-14.41.58:380][  0]LogTemp: [BT] Patrol cache spawn=(0,400,0) points=4 radius=300
+[2026.12.09-14.41.58:380][  0]LogTemp: [TEST] RunBehaviorTree=1 tree=BT_MonsterPatrol runSeconds=8.0
+[2026.12.09-14.41.59:302][  1]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=400
+[2026.12.09-14.41.59:302][  2]LogTemp: [BT] MoveToTarget begin target=TargetDummy_0 dist=400 stop=120 speed=300
+[2026.12.09-14.41.59:302][  2]LogTemp: [BT] MoveToTarget nav=0 fallback=direct target=TargetDummy_0 dist=400
+[2026.12.09-14.41.59:302][  2]LogTemp: [BT] MoveToTarget direct pos=(0,400,0) dist=400 step=0.2
+[2026.12.09-14.41.59:333][402]LogTemp: [BT] MoveToTarget direct pos=(60,400,0) dist=340 step=0.2
+[2026.12.09-14.41.59:362][802]LogTemp: [BT] MoveToTarget direct pos=(120,400,0) dist=280 step=0.2
+[2026.12.09-14.41.59:372][944]LogTemp: [TEST] state t=0.50 agent=(141,400,0) distToSpawn=141 distToDummy=259 target=TargetDummy_0 locked=0 hits=0
+[2026.12.09-14.41.59:391][203]LogTemp: [BT] MoveToTarget direct pos=(180,400,0) dist=220 step=0.2
+[2026.12.09-14.41.59:420][604]LogTemp: [BT] MoveToTarget direct pos=(240,400,0) dist=160 step=0.2
+[2026.12.09-14.41.59:439][869]LogTemp: [BT] MoveToTarget direct arrived dist=120 pos=(280,400,0)
+[2026.12.09-14.41.59:439][870]LogTemp: [BT] skill start id=melee_01 duration=1.20s cooldown=3.00s hitRadius=200 dmg=25
+[2026.12.09-14.41.59:444][944]LogTemp: [TEST] state t=1.00 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=0 hits=0
+[2026.12.09-14.41.59:515][944]LogTemp: [TEST] state t=1.50 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=0 hits=0
+[2026.12.09-14.41.59:541][311]LogTemp: [BT] skill phase id=melee_01 name=hit elapsed=0.72s (60%)
+[2026.12.09-14.41.59:541][311]LogTemp: [BT] skill hit id=melee_01 target=TargetDummy_0 class=TargetDummy dmg=25
+[2026.12.09-14.41.59:541][311]LogTemp: [TEST] dummy hit dmg=25.0 hp=75.0 hits=1
+[2026.12.09-14.41.59:541][311]LogTemp: [BT] skill hits id=melee_01 hits=1 dmg=25 radius=200
+[2026.12.09-14.41.59:586][944]LogTemp: [TEST] state t=2.00 agent=(280,400,0) distToSpawn=280 distToDummy=120 target=TargetDummy_0 locked=0 hits=1
+[2026.12.09-14.41.59:586][944]LogTemp: [TEST] target cleared t=2.00 dummy=TargetDummy_0 pos=(400,400,0) (simulate target lost)
+[2026.12.09-14.41.59:609][270]LogTemp: [BT] skill end id=melee_01 elapsed=1.20s
+[2026.12.09-14.41.59:609][272]LogTemp: [BT] SelectTarget=None dist=1500
+[2026.12.09-14.41.59:609][273]LogTemp: [BT] Patrol begin spawn=(0,400,0) points=4 radius=300 arrive=60 wait=0.40 speed=600
+[2026.12.09-14.41.59:609][273]LogTemp: [BT] Patrol nav=0 fallback=direct point=1/4 target=(300,400,0) dist=20
+[2026.12.09-14.41.59:609][273]LogTemp: [BT] Patrol point=1/4 pos=(280,400,0) arrived=1
+[2026.12.09-14.41.59:658][944]LogTemp: [TEST] state t=2.50 agent=(280,400,0) distToSpawn=280 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.41.59:668][ 73]LogTemp: [BT] Patrol direct next point=2/4 target=(-0,700,0) dist=410
+[2026.12.09-14.41.59:668][ 74]LogTemp: [BT] Patrol direct pos=(280,400,0) point=2/4 dist=410 step=0.3
+[2026.12.09-14.41.59:697][475]LogTemp: [BT] Patrol direct pos=(198,488,0) point=2/4 dist=290 step=0.3
+[2026.12.09-14.41.59:726][876]LogTemp: [BT] Patrol direct pos=(116,576,0) point=2/4 dist=170 step=0.3
+[2026.12.09-14.41.59:732][944]LogTemp: [TEST] state t=3.00 agent=(102,591,0) distToSpawn=216 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.41.59:753][242]LogTemp: [BT] Patrol point=2/4 pos=(41,656,0) arrived=1
+[2026.12.09-14.41.59:804][944]LogTemp: [TEST] state t=3.50 agent=(41,656,0) distToSpawn=259 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.41.59:811][ 43]LogTemp: [BT] Patrol direct next point=3/4 target=(-300,400,0) dist=426
+[2026.12.09-14.41.59:811][ 44]LogTemp: [BT] Patrol direct pos=(41,656,0) point=3/4 dist=426 step=0.3
+[2026.12.09-14.41.59:840][444]LogTemp: [BT] Patrol direct pos=(-55,584,0) point=3/4 dist=306 step=0.3
+[2026.12.09-14.41.59:870][844]LogTemp: [BT] Patrol direct pos=(-151,512,0) point=3/4 dist=186 step=0.3
+[2026.12.09-14.41.59:877][944]LogTemp: [TEST] state t=4.00 agent=(-175,494,0) distToSpawn=199 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.41.59:899][245]LogTemp: [BT] Patrol direct pos=(-247,440,0) point=3/4 dist=66 step=0.3
+[2026.12.09-14.41.59:901][266]LogTemp: [BT] Patrol point=3/4 pos=(-252,436,0) arrived=1
+[2026.12.09-14.41.59:949][944]LogTemp: [TEST] state t=4.50 agent=(-252,436,0) distToSpawn=255 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.41.59:957][ 67]LogTemp: [BT] Patrol direct next point=4/4 target=(0,100,0) dist=420
+[2026.12.09-14.41.59:957][ 68]LogTemp: [BT] Patrol direct pos=(-252,436,0) point=4/4 dist=420 step=0.3
+[2026.12.09-14.41.59:987][469]LogTemp: [BT] Patrol direct pos=(-180,340,0) point=4/4 dist=300 step=0.3
+[2026.12.09-14.42.00:016][870]LogTemp: [BT] Patrol direct pos=(-107,243,0) point=4/4 dist=179 step=0.3
+[2026.12.09-14.42.00:022][944]LogTemp: [TEST] state t=5.00 agent=(-94,226,0) distToSpawn=198 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:046][269]LogTemp: [BT] Patrol point=4/4 pos=(-36,148,0) arrived=1
+[2026.12.09-14.42.00:093][944]LogTemp: [TEST] state t=5.50 agent=(-36,148,0) distToSpawn=255 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:103][ 70]LogTemp: [BT] Patrol direct next point=1/4 target=(300,400,0) dist=420
+[2026.12.09-14.42.00:103][ 71]LogTemp: [BT] Patrol direct pos=(-36,148,0) point=1/4 dist=420 step=0.3
+[2026.12.09-14.42.00:132][472]LogTemp: [BT] Patrol direct pos=(60,220,0) point=1/4 dist=300 step=0.3
+[2026.12.09-14.42.00:161][873]LogTemp: [BT] Patrol direct pos=(157,293,0) point=1/4 dist=179 step=0.3
+[2026.12.09-14.42.00:167][944]LogTemp: [TEST] state t=6.00 agent=(174,305,0) distToSpawn=198 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:190][271]LogTemp: [BT] Patrol point=1/4 pos=(252,364,0) arrived=1
+[2026.12.09-14.42.00:239][944]LogTemp: [TEST] state t=6.50 agent=(252,364,0) distToSpawn=255 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:248][ 72]LogTemp: [BT] Patrol direct next point=2/4 target=(-0,700,0) dist=420
+[2026.12.09-14.42.00:248][ 73]LogTemp: [BT] Patrol direct pos=(252,364,0) point=2/4 dist=420 step=0.3
+[2026.12.09-14.42.00:277][473]LogTemp: [BT] Patrol direct pos=(180,460,0) point=2/4 dist=300 step=0.3
+[2026.12.09-14.42.00:307][874]LogTemp: [BT] Patrol direct pos=(108,556,0) point=2/4 dist=180 step=0.3
+[2026.12.09-14.42.00:312][944]LogTemp: [TEST] state t=7.00 agent=(95,573,0) distToSpawn=198 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:337][273]LogTemp: [BT] Patrol point=2/4 pos=(36,652,0) arrived=1
+[2026.12.09-14.42.00:384][944]LogTemp: [TEST] state t=7.50 agent=(36,652,0) distToSpawn=255 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:393][ 74]LogTemp: [BT] Patrol direct next point=3/4 target=(-300,400,0) dist=420
+[2026.12.09-14.42.00:393][ 75]LogTemp: [BT] Patrol direct pos=(36,652,0) point=3/4 dist=420 step=0.3
+[2026.12.09-14.42.00:423][475]LogTemp: [BT] Patrol direct pos=(-60,580,0) point=3/4 dist=300 step=0.3
+[2026.12.09-14.42.00:452][876]LogTemp: [BT] Patrol direct pos=(-156,508,0) point=3/4 dist=180 step=0.3
+[2026.12.09-14.42.00:457][944]LogTemp: [TEST] state t=8.00 agent=(-173,495,0) distToSpawn=197 distToDummy=-1 target=None locked=0 hits=-1
+[2026.12.09-14.42.00:457][944]LogTemp: [TEST] RESULT t=8.00 hits=-1 hp=-1 final=(-173,495,0) spawn=(0,400,0) distToSpawn=197

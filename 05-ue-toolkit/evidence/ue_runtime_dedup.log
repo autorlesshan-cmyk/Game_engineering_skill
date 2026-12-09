@@ -1,0 +1,27 @@
+[2026.12.02-14.57.56:116][600]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:116][600]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:255][203]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:255][203]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:391][805]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:391][805]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:530][407]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:530][407]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:667][ 10]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:667][ 10]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:810][605]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:810][605]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.56:947][208]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.56:947][208]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:086][811]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:086][811]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:224][414]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:224][414]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:363][ 17]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:363][ 17]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:502][620]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:502][620]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:640][222]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:640][222]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:779][825]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-14.57.57:779][825]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-14.57.57:794][890]LogTemp: [TEST] RESULT hits=13 hp=-225.0

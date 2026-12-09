@@ -3,3 +3,6 @@ ue-project/DerivedDataCache/
 ue-project/Intermediate/
 ue-project/Saved/
 *.log
+
+# evidence 里的运行期日志是验收证据，需要入库（上面的 *.log 只用于忽略 UE 运行日志）
+!evidence/*.log

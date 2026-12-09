@@ -1,0 +1,20 @@
+[2026.12.02-15.05.27:756][440]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-15.05.27:756][441]LogTemp: [BT] EnterStun 0.20s
+[2026.12.02-15.05.27:757][443]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=200
+[2026.12.02-15.05.27:896][ 46]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-15.05.27:896][ 46]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-15.05.27:896][ 47]LogTemp: [BT] EnterStun 0.20s
+[2026.12.02-15.05.27:896][ 49]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=200
+[2026.12.02-15.05.28:036][651]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-15.05.28:036][651]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-15.05.28:036][652]LogTemp: [BT] EnterStun 0.20s
+[2026.12.02-15.05.28:036][654]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=200
+[2026.12.02-15.05.28:180][248]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-15.05.28:180][248]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-15.05.28:180][249]LogTemp: [BT] EnterStun 0.20s
+[2026.12.02-15.05.28:180][251]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=200
+[2026.12.02-15.05.28:320][853]LogTemp: [BT] HitBox target=TargetDummy_0 class=TargetDummy
+[2026.12.02-15.05.28:320][853]LogTemp: [BT] HitBox hits=1 dmg=25.0
+[2026.12.02-15.05.28:320][854]LogTemp: [BT] EnterStun 0.20s
+[2026.12.02-15.05.28:321][856]LogTemp: [BT] SelectTarget=TargetDummy_0 dist=200
+[2026.12.02-15.05.28:330][896]LogTemp: [TEST] RESULT hits=13 hp=-225.0
