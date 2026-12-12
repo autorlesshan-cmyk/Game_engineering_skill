@@ -1,0 +1,18 @@
+# UE 关卡白盒验收 2026-12-12 22:31:07
+skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill
+[PASS] 包结构 — 12 个必需文件齐全
+[PASS] plan.json 与 Unity 包逐字节一致 — sha256=19a44c48c9f1…
+[PASS] measured.json 22 接口双向实测+证据 — 22 条全部与期望一致
+[PASS] check_interfaces.py 对账 exit 0 — 对账通过：所有接口双向实测、证据齐全、无漏测与额外接口。
+[PASS] 墙体数 ≥ 60 — wall_boxes=72, rooms=15, method=cubes
+[PASS] 构建方式如实记录 — method=cubes, geometry_script_available=False
+[PASS] 编译 0 error — 0 errors, Succeeded=True
+[PASS] 走访到达 ≥ 10 房间（目标 15） — 15/15
+[PASS] 走访无卡死 — stuck=0, nudges=0
+[PASS] 碰撞自检 PASS
+[PASS] 实墙反向自检 10/10
+[PASS] git tag v1.0.0 — v1.0.0
+[PASS] skills.tsv 已登记 ue-whitebox-skill
+
+结果：13/13 PASS，全部 PASS
+日志已写入 /Users/hanzijian/Desktop/ue-whitebox-skill/evidence/verify_ue_whitebox.log

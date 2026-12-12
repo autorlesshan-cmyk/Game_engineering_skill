@@ -1,0 +1,14 @@
+{
+  "asset": "/Game/AI/BT_MonsterMelee",
+  "dependencies": [
+    {
+      "path": "/Game/AI/BT_MonsterMelee_BB"
+    },
+    {
+      "path": "/Script/AIModule"
+    }
+  ],
+  "missing": [],
+  "externals": [],
+  "independent": true
+}

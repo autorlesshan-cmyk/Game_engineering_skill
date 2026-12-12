@@ -1,0 +1,130 @@
+UE 迁移端到端验收（verify_ue.py）
+源工程 : /tmp/ue-verify-kit-17518/project
+目标工程: /tmp/ue-mig-b
+编辑器 : /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd
+时间   : 2026-12-12 22:29:58
+
+==============================================================================
+PHASE setup              A → B 复制（rsync，Windows 退回 copytree），删 Library/Intermediate/Saved
+==============================================================================
+ASSERT PASS  源工程存在  (/tmp/ue-verify-kit-17518/project)
+ASSERT PASS  源 .uproject 存在
+ASSERT PASS  编辑器存在  (/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd)
+ASSERT PASS  工程复制成功  (rc=0)
+ASSERT PASS  目标无 Library
+ASSERT PASS  目标无 Intermediate
+ASSERT PASS  目标无 Saved
+ASSERT PASS  目标 .uproject 存在
+ASSERT PASS  目标模块编译产物已就位（复制自源工程的 Binaries）  (/tmp/ue-mig-b/Binaries/Mac/libUnrealEditor-UETasks.dylib)
+ASSERT PASS  Content/AI 资产数一致  (源=34 目标=34)
+ASSERT PASS  目标已具备全部受管文件  (缺失=[])
+setup 完成，基线哈希 81 个受管文件
+
+==============================================================================
+PHASE refuse-asset       删黑板资产 → REFUSE[asset]，写入前拒绝
+==============================================================================
+ASSERT PASS  preflight 退出码 = 3  (rc=3)
+ASSERT PASS  拒绝信号 REFUSE[asset]  (Content/AI/BT_MonsterFull_BB.uasset)
+ASSERT PASS  拒绝理由含‘加载或 cook 时报引用丢失’
+ASSERT PASS  预检拒绝后未创建备份目录
+ASSERT PASS  受管文件哈希与操作前一致  (不一致=[])
+ASSERT PASS  恢复资产后预检通过（拒绝确由该资产缺失引起）  (rc=0)
+
+==============================================================================
+PHASE refuse-module      删 Build.cs / 移除依赖模块 → REFUSE[module]，写入前拒绝
+==============================================================================
+ASSERT PASS  preflight 退出码 = 3（缺 Build.cs）  (rc=3)
+ASSERT PASS  拒绝信号 REFUSE[module]（缺 Build.cs）
+ASSERT PASS  拒绝理由含 Build.cs 路径
+ASSERT PASS  预检拒绝后未创建备份目录
+ASSERT PASS  受管文件哈希与操作前一致  (不一致=[])
+ASSERT PASS  构造缺依赖 Build.cs  (AIModule)
+ASSERT PASS  preflight 退出码 = 3（缺 AIModule）  (rc=3)
+ASSERT PASS  拒绝信号 REFUSE[module]（缺 AIModule）
+ASSERT PASS  拒绝理由点名依赖模块 AIModule
+ASSERT PASS  预检拒绝后未创建备份目录
+ASSERT PASS  受管文件哈希与操作前一致  (不一致=[])
+ASSERT PASS  恢复 Build.cs 后预检通过  (rc=0)
+
+==============================================================================
+PHASE refuse-redirector  构造悬空 ObjectRedirector → REFUSE[redirector]，写入前拒绝
+==============================================================================
+ASSERT PASS  编辑器构造 redirector 成功  (rc=0 ok=True)
+ASSERT PASS  redirector 资产文件落盘  (Content/AI/ZZ_ProbeTarget.uasset)
+ASSERT PASS  redirector 目标已删除（悬空）
+ASSERT PASS  Asset Registry 识别为 ObjectRedirector  ({'name': 'registry_redirectors', 'count': 1, 'paths': ['/Game/AI/ZZ_ProbeTarget']})
+ASSERT PASS  redirector 文件含类标记与目标路径  ({'name': 'bytes', 'size': 1300, 'has_class_mark': True, 'has_destination': True})
+ASSERT PASS  preflight 退出码 = 3（悬空 redirector）  (rc=3)
+ASSERT PASS  拒绝信号 REFUSE[redirector]  (Content/AI/ZZ_ProbeTarget.uasset)
+ASSERT PASS  拒绝理由给出悬空目标路径
+ASSERT PASS  预检拒绝后未创建备份目录
+ASSERT PASS  受管文件哈希与操作前一致  (不一致=[])
+ASSERT PASS  清掉 redirector 后预检通过  (rc=0)
+
+==============================================================================
+PHASE install-rollback   漂移安装（written>0）→ 幂等重装（written=0）→ 回滚（哈希恢复）
+==============================================================================
+ASSERT PASS  漂移后受管哈希与清单不一致
+ASSERT PASS  install #1 退出码 0  (rc=0)
+ASSERT PASS  install #1 覆盖了漂移文件  (written=4 unchanged=77)
+ASSERT PASS  install #1 不变式通过
+ASSERT PASS  install #1 备份已创建
+ASSERT PASS  安装后受管哈希 == 清单
+ASSERT PASS  安装后漂移树已恢复
+ASSERT PASS  install #2 退出码 0  (rc=0)
+ASSERT PASS  install #2 幂等（written=0）  (written=0 unchanged=81)
+ASSERT PASS  安装后漂移生效
+ASSERT PASS  rollback 退出码 0  (rc=0)
+ASSERT PASS  rollback 恢复输出
+ASSERT PASS  rollback 校验输出
+ASSERT PASS  回滚后配置哈希恢复
+ASSERT PASS  install #3（交付状态）退出码 0  (rc=0)
+ASSERT PASS  install #3 不变式通过
+
+==============================================================================
+PHASE place-runner       编辑器把 RuntimeTestRunnerFull 放进目标关卡（树=BT_MonsterFull）
+==============================================================================
+ASSERT PASS  放置 runner 编辑器退出码 0  (rc=0)
+ASSERT PASS  放置报告 ok+saved
+ASSERT PASS  关卡里的 runner 树 = BT_MonsterFull  ({'tree_path': '/Game/AI/BT_MonsterFull.BT_MonsterFull', 'run_seconds': '8.0'})
+ASSERT PASS  关卡里的 runner 时长 = 8s  ({'tree_path': '/Game/AI/BT_MonsterFull.BT_MonsterFull', 'run_seconds': '8.0'})
+
+==============================================================================
+PHASE game-run           headless -game 跑行为树，日志 [BT]/[TEST] 判定
+==============================================================================
+引擎日志已拷贝到 evidence/game_run_engine.log（/Users/hanzijian/Library/Logs/UETasks/UETasks.log）
+ASSERT PASS  -game 退出码 0  (rc=0)
+ASSERT PASS  行为树启动：[TEST] RunBehaviorTree=1
+ASSERT PASS  行为树名 = BT_MonsterFull
+ASSERT PASS  选敌：SelectTarget=TargetDummy
+ASSERT PASS  技能执行：[BT] skill start
+ASSERT PASS  命中统计：[TEST] RESULT t=… hits=
+ASSERT PASS  [BT] 日志行数 >= 20  (count=96)
+
+==============================================================================
+PHASE deps-report        Asset Registry 依赖报告：闭合时 independent=true；断裂时命中 missing
+==============================================================================
+ASSERT PASS  deps_report 编辑器退出码 0  (rc=0)
+ASSERT PASS  deps_report 无错误
+ASSERT PASS  independent=true（引用闭合）
+ASSERT PASS  依赖列表含黑板资产  (['/Game/AI/BT_MonsterFull_BB'])
+ASSERT PASS  模块依赖含 /Script/UETasks  (['/Script/AIModule', '/Script/UETasks'])
+ASSERT PASS  模块依赖含 /Script/AIModule  (['/Script/AIModule', '/Script/UETasks'])
+ASSERT PASS  missing 为空
+ASSERT PASS  工程无悬空 redirector
+ASSERT PASS  断裂场景 deps_report 退出码 0  (rc=0)
+ASSERT PASS  断裂场景 independent=false
+ASSERT PASS  断裂场景 missing 命中黑板资产  (['/Game/AI/BT_MonsterFull_BB'])
+
+==============================================================================
+PHASE final              收尾：预检通过 + 受管哈希与清单一致
+==============================================================================
+ASSERT PASS  最终预检通过  (rc=0)
+ASSERT PASS  最终受管哈希 == 清单  (不一致=[])
+
+==============================================================================
+PHASE summary            断言总览
+==============================================================================
+总断言: PASS=80 FAIL=0  用时 69 秒
+OVERALL PASS
+日志: /Users/hanzijian/Desktop/ue-migration-skill/evidence/verify_ue.log

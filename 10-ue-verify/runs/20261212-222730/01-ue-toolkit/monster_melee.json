@@ -1,0 +1,17 @@
+{
+  "name": "BT_MonsterMelee",
+  "blackboard": [
+    { "key": "TargetActor", "type": "Object" },
+    { "key": "ThreatValue", "type": "Float" }
+  ],
+  "root": {
+    "type": "Selector",
+    "children": [
+      { "type": "Sequence", "children": [
+        { "type": "Wait", "args": { "seconds": 0.5 } },
+        { "type": "Wait", "args": { "seconds": 1.0 } }
+      ]},
+      { "type": "Wait", "args": { "seconds": 2.0 } }
+    ]
+  }
+}

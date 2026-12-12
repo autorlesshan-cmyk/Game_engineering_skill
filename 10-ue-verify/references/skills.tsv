@@ -1,0 +1,11 @@
+# 目录名	桌面包名	说明
+01-behavior-tree	behavior-skill-v2	行为树
+02-game-art	natural-language-game-art-v2	美术资产
+03-migration	monster-complete-migration-v2	交付迁移
+04-whitebox	plan-to-playable-whitebox-v2	关卡白盒
+05-ue-toolkit	ue-toolkit	Unreal 工具
+06-env-isolation	experiment-env-isolation-skill	实验环境隔离
+07-ue-migration	ue-migration-skill	UE交付迁移
+08-ue-art	ue-art-skill	UE美术验收
+09-ue-whitebox	ue-whitebox-skill	UE关卡白盒
+10-ue-verify	ue-verify-kit	UE一键验收

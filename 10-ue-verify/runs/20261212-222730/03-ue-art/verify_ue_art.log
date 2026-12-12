@@ -1,0 +1,12 @@
+PASS 编译 UETasks(游戏目标) 0 error | 日志包含 Result: Succeeded 且无 error 行
+PASS 编译 UETasksEditor(编辑器目标) 0 error | 日志包含 Result: Succeeded 且无 error 行
+PASS Socket 挂点跟随（-game 日志 SOCKET RESULT） | snap=0.000000 follow1=0.000000 follow2=0.000000 cm（阈值 0.0010 cm） disp1=141.4 disp2=141.4 cm
+PASS 可见性时序（就绪前可见帧数=0、只显现一次、二次 Apply 被拒） | frames_total=2893 visible_before_ready=0 show_applies=1 second_apply_accepted=0 hidden_after_show=0
+PASS Data Validation：校验 32 个资产、15 通过/17 警告 | 官方子系统 checked=32 valid=32 invalid=0 warnings=17 skipped=0
+PASS 结构统计：静态网格 SM_TestCube tris=12 verts=24 mats=0 lods=1 sockets=['Sock_Prop']
+PASS 制作单校验 check_recipe.py | OK: assets/recipe.example.json（0 个警告）
+PASS Blender FBX 结构审计 | 网格=4 骨架=2（骨骼=[94, 94]） 动作=2
+PASS 五段动作采样（起/触达/极值/回收/结束） | keys=['start', 'contact', 'extreme', 'recover', 'end'] frames=[10, 71, 80, 81, 256] clip=Combo_Attack_02_All fps=60.0 bones=94
+PASS 五段动作采样 PNG | /Users/hanzijian/Desktop/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.png（228606 字节）
+
+RESULT: 10 PASS / 0 FAIL

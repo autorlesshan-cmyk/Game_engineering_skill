@@ -2,7 +2,7 @@
   "command": "install",
   "ok": true,
   "target": "/tmp/ue-mig-b",
-  "backup_dir": "/tmp/ue-verify-stash/backup-3",
+  "backup_dir": "/var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-verify-stash/backup-3",
   "written": 0,
   "unchanged": 81,
   "total": 81,

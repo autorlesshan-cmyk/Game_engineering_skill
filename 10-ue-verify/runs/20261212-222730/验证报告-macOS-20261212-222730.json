@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "timestamp": "20261212-222730",
+    "platform": "macOS",
+    "kit": "/Users/hanzijian/Desktop/ue-verify-kit",
+    "datetime": "2026-12-12 22:27:30 +0800"
+  },
+  "env": {
+    "platform": "macOS",
+    "machine": "darwin arm64",
+    "python": "3.9.6",
+    "env_source": "/Users/hanzijian/Desktop/ue-toolkit/scripts/ue_env.py",
+    "ue": {
+      "root": "/Users/Shared/Epic Games/UE_5.8",
+      "editor": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+      "version": "5.8",
+      "source": "common",
+      "scanned": [
+        "/Users/Shared/Epic Games/UE_5.8"
+      ],
+      "notes": [],
+      "project": null,
+      "platform_id": "darwin"
+    },
+    "notes": []
+  },
+  "build": {
+    "project_dir": "/tmp/ue-verify-kit-17518/project",
+    "association": {
+      "old_association": "5.8",
+      "new_association": "5.8"
+    },
+    "re_probe": {
+      "editor": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+      "version": "5.8",
+      "source": "common",
+      "notes": [
+        "当前平台没有注册表，改在常见安装目录里匹配 EngineAssociation=5.8"
+      ]
+    },
+    "build": {
+      "log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/build.log",
+      "rc": 0,
+      "elapsed_s": 94.3,
+      "platform": "Mac",
+      "error_lines": []
+    }
+  },
+  "lines": [
+    {
+      "id": "01-ue-toolkit",
+      "package": "ue-toolkit",
+      "label": "UE 行为树工具链",
+      "entry": "python scripts/ue_env.py + python run_ue.py <工程> <规格> /Game/AI",
+      "rc": 0,
+      "status": "PASS",
+      "duration_s": 53.5,
+      "primary_log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/run_ue.log",
+      "logs": {
+        "bt_build_report.json": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/bt_build_report.json",
+        "run_ue.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/run_ue.log",
+        "bt_validate_report.json": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/bt_validate_report.json",
+        "ue_env_probe.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/ue_env_probe.log",
+        "monster_melee.json": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/monster_melee.json",
+        "deps_report.json": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/deps_report.json"
+      },
+      "tail": [
+        "UE 环境",
+        "================================================================",
+        "平台:            macOS",
+        "UE 根目录:       /Users/Shared/Epic Games/UE_5.8",
+        "版本:            5.8",
+        "UnrealEditor-Cmd: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+        "项目:            /tmp/ue-verify-kit-17518/project/UETasks.uproject",
+        "规格:            /Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/monster_melee.json",
+        "== 1/3 生成行为树",
+        "   $ \"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd\" /tmp/ue-verify-kit-17518/project/UETasks.uproject -run=pythonscript ...",
+        "   | [2026.12.12-14.29.30:961][  0]LogPythonScriptCommandlet: Display: Running Python script: /Users/hanzijian/Desktop/ue-toolkit/scripts/bt_from_json.py",
+        "   | [2026.12.12-14.29.31:007][  0]LogPythonScriptCommandlet: Display: Python script executed successfully",
+        "   | [2026.12.12-14.29.31:007][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)",
+        "   rc=0  26.6s",
+        "== 2/3 校验结构",
+        "   $ \"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd\" /tmp/ue-verify-kit-17518/project/UETasks.uproject -run=pythonscript ...",
+        "   | [2026.12.12-14.29.45:656][  0]LogPythonScriptCommandlet: Display: Running Python script: /Users/hanzijian/Desktop/ue-toolkit/scripts/validate_bt.py",
+        "   | [2026.12.12-14.29.45:689][  0]LogPythonScriptCommandlet: Display: Python script executed successfully",
+        "   | [2026.12.12-14.29.45:690][  0]LogInit: Display: Success - 0 error(s), 0 warning(s)",
+        "   rc=0  14.5s",
+        "== 3/3 依赖报告",
+        "   $ \"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd\" /tmp/ue-verify-kit-17518/project/UETasks.uproject -run=pythonscript ...",
+        "   | [2026.12.12-14.29.57:984][  0]LogPythonScriptCommandlet: Display: Python script executed successfully",
+        "   | [2026.12.12-14.29.57:984][  0]LogInit: Display: Warning/Error Summary (Unique only)",
+        "   | [2026.12.12-14.29.57:984][  0]LogInit: Display: Success - 0 error(s), 1 warning(s)",
+        "   rc=0  12.3s",
+        "== 结果",
+        "bt_build_report.json:    ok=True issues=[]",
+        "bt_validate_report.json: ok=True issues=[]",
+        "deps_report.json:        2 项依赖 independent=True missing=[]"
+      ],
+      "detail": [
+        "== 结果",
+        "bt_build_report.json:    ok=True issues=[]",
+        "bt_validate_report.json: ok=True issues=[]",
+        "deps_report.json:        2 项依赖 independent=True missing=[]"
+      ],
+      "steps": [
+        {
+          "name": "ue_env.py 探测",
+          "rc": 0,
+          "log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/ue_env_probe.log"
+        }
+      ]
+    },
+    {
+      "id": "02-ue-migration",
+      "package": "ue-migration-skill",
+      "label": "UE 交付迁移",
+      "entry": "python scripts/verify_ue.py（UE_SOURCE=<准备工程> UE_TARGET=<临时>/ue-mig-b）",
+      "rc": 0,
+      "status": "PASS",
+      "duration_s": 69.3,
+      "primary_log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/02-ue-migration/verify_ue.log",
+      "logs": {
+        "verify_ue.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/02-ue-migration/verify_ue.log"
+      },
+      "tail": [
+        "ASSERT PASS  行为树名 = BT_MonsterFull",
+        "ASSERT PASS  选敌：SelectTarget=TargetDummy",
+        "ASSERT PASS  技能执行：[BT] skill start",
+        "ASSERT PASS  命中统计：[TEST] RESULT t=… hits=",
+        "ASSERT PASS  [BT] 日志行数 >= 20  (count=96)",
+        "==============================================================================",
+        "PHASE deps-report        Asset Registry 依赖报告：闭合时 independent=true；断裂时命中 missing",
+        "==============================================================================",
+        "ASSERT PASS  deps_report 编辑器退出码 0  (rc=0)",
+        "ASSERT PASS  deps_report 无错误",
+        "ASSERT PASS  independent=true（引用闭合）",
+        "ASSERT PASS  依赖列表含黑板资产  (['/Game/AI/BT_MonsterFull_BB'])",
+        "ASSERT PASS  模块依赖含 /Script/UETasks  (['/Script/AIModule', '/Script/UETasks'])",
+        "ASSERT PASS  模块依赖含 /Script/AIModule  (['/Script/AIModule', '/Script/UETasks'])",
+        "ASSERT PASS  missing 为空",
+        "ASSERT PASS  工程无悬空 redirector",
+        "ASSERT PASS  断裂场景 deps_report 退出码 0  (rc=0)",
+        "ASSERT PASS  断裂场景 independent=false",
+        "ASSERT PASS  断裂场景 missing 命中黑板资产  (['/Game/AI/BT_MonsterFull_BB'])",
+        "==============================================================================",
+        "PHASE final              收尾：预检通过 + 受管哈希与清单一致",
+        "==============================================================================",
+        "ASSERT PASS  最终预检通过  (rc=0)",
+        "ASSERT PASS  最终受管哈希 == 清单  (不一致=[])",
+        "==============================================================================",
+        "PHASE summary            断言总览",
+        "==============================================================================",
+        "总断言: PASS=80 FAIL=0  用时 69 秒",
+        "OVERALL PASS",
+        "日志: /Users/hanzijian/Desktop/ue-migration-skill/evidence/verify_ue.log"
+      ],
+      "detail": [
+        "PHASE summary            断言总览",
+        "总断言: PASS=80 FAIL=0  用时 69 秒",
+        "OVERALL PASS"
+      ],
+      "steps": []
+    },
+    {
+      "id": "03-ue-art",
+      "package": "ue-art-skill",
+      "label": "UE 美术验收",
+      "entry": "python scripts/verify_ue_art.py evidence/",
+      "rc": 0,
+      "status": "PASS",
+      "duration_s": 0.0,
+      "primary_log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/03-ue-art/verify_ue_art.log",
+      "logs": {
+        "verify_ue_art.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/03-ue-art/verify_ue_art.log",
+        "verify_ue_art_stdout.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/03-ue-art/verify_ue_art_stdout.log"
+      },
+      "tail": [
+        "PASS 编译 UETasks(游戏目标) 0 error | 日志包含 Result: Succeeded 且无 error 行",
+        "PASS 编译 UETasksEditor(编辑器目标) 0 error | 日志包含 Result: Succeeded 且无 error 行",
+        "PASS Socket 挂点跟随（-game 日志 SOCKET RESULT） | snap=0.000000 follow1=0.000000 follow2=0.000000 cm（阈值 0.0010 cm） disp1=141.4 disp2=141.4 cm",
+        "PASS 可见性时序（就绪前可见帧数=0、只显现一次、二次 Apply 被拒） | frames_total=2893 visible_before_ready=0 show_applies=1 second_apply_accepted=0 hidden_after_show=0",
+        "PASS Data Validation：校验 32 个资产、15 通过/17 警告 | 官方子系统 checked=32 valid=32 invalid=0 warnings=17 skipped=0",
+        "PASS 结构统计：静态网格 SM_TestCube tris=12 verts=24 mats=0 lods=1 sockets=['Sock_Prop']",
+        "PASS 制作单校验 check_recipe.py | OK: assets/recipe.example.json（0 个警告）",
+        "PASS Blender FBX 结构审计 | 网格=4 骨架=2（骨骼=[94, 94]） 动作=2",
+        "PASS 五段动作采样（起/触达/极值/回收/结束） | keys=['start', 'contact', 'extreme', 'recover', 'end'] frames=[10, 71, 80, 81, 256] clip=Combo_Attack_02_All fps=60.0 bones=94",
+        "PASS 五段动作采样 PNG | /Users/hanzijian/Desktop/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.png（228606 字节）",
+        "RESULT: 10 PASS / 0 FAIL"
+      ],
+      "detail": [
+        "RESULT: 10 PASS / 0 FAIL"
+      ],
+      "steps": []
+    },
+    {
+      "id": "04-ue-whitebox",
+      "package": "ue-whitebox-skill",
+      "label": "UE 关卡白盒",
+      "entry": "python scripts/verify_ue_whitebox.py --skill-root <包>",
+      "rc": 0,
+      "status": "PASS",
+      "duration_s": 0.2,
+      "primary_log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/04-ue-whitebox/verify_ue_whitebox.log",
+      "logs": {
+        "verify_ue_whitebox.log": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/04-ue-whitebox/verify_ue_whitebox.log"
+      },
+      "tail": [
+        "# UE 关卡白盒验收 2026-12-12 22:31:07",
+        "skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill",
+        "[PASS] 包结构 — 12 个必需文件齐全",
+        "[PASS] plan.json 与 Unity 包逐字节一致 — sha256=19a44c48c9f1…",
+        "[PASS] measured.json 22 接口双向实测+证据 — 22 条全部与期望一致",
+        "[PASS] check_interfaces.py 对账 exit 0 — 对账通过：所有接口双向实测、证据齐全、无漏测与额外接口。",
+        "[PASS] 墙体数 ≥ 60 — wall_boxes=72, rooms=15, method=cubes",
+        "[PASS] 构建方式如实记录 — method=cubes, geometry_script_available=False",
+        "[PASS] 编译 0 error — 0 errors, Succeeded=True",
+        "[PASS] 走访到达 ≥ 10 房间（目标 15） — 15/15",
+        "[PASS] 走访无卡死 — stuck=0, nudges=0",
+        "[PASS] 碰撞自检 PASS",
+        "[PASS] 实墙反向自检 10/10",
+        "[PASS] git tag v1.0.0 — v1.0.0",
+        "[PASS] skills.tsv 已登记 ue-whitebox-skill",
+        "结果：13/13 PASS，全部 PASS",
+        "日志已写入 /Users/hanzijian/Desktop/ue-whitebox-skill/evidence/verify_ue_whitebox.log"
+      ],
+      "detail": [
+        "结果：13/13 PASS，全部 PASS"
+      ],
+      "steps": []
+    }
+  ]
+}

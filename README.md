@@ -36,6 +36,7 @@
 | [07-ue-migration](07-ue-migration/) | UE 交付迁移：Asset Registry 依赖 → 三类拒绝 → 安装/回滚 → `-game` 实跑 | 交付迁移 | v1.0.0 |
 | [08-ue-art](08-ue-art/) | UE 美术验收：Socket 挂点 → 可见性时序 → Data Validation | UE 美术验收 | v1.0.0 |
 | [09-ue-whitebox](09-ue-whitebox/) | UE 关卡白盒：同一图纸 → 建层 → 双向实测 → 引擎无关对账 | UE 关卡白盒 | v1.0.0 |
+| [10-ue-verify](10-ue-verify/) | UE 一键验收：探测引擎 → 准备工程 → 四条 UE skill 逐条验证 | 基础设施 | — |
 | [verify](verify/) | 一键验收：自动探测环境并逐包跑检查 | 基础设施 | — |
 
 ## 两层结构

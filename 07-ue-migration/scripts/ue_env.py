@@ -29,11 +29,19 @@ IS_WINDOWS = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
 
 if IS_WINDOWS:
-    CANDIDATE_ROOTS = [r"C:\Program Files\Epic Games\UE_5.8", r"C:\Program Files\Epic Games\UE_5.7"]
+    CANDIDATE_ROOTS = [
+        r"C:\Program Files\Epic Games\UE_5.8", r"C:\Program Files\Epic Games\UE_5.7",
+        r"C:\Program Files\Epic Games\UE_5.6", r"C:\Program Files\Epic Games\UE_5.5",
+        r"C:\Program Files\Epic Games\UE_5.4",
+    ]
     BIN_SUBDIR = os.path.join("Engine", "Binaries", "Win64")
     EDITOR_NAME = "UnrealEditor-Cmd.exe"
 elif IS_MAC:
-    CANDIDATE_ROOTS = ["/Users/Shared/Epic Games/UE_5.8", "/Users/Shared/Epic Games/UE_5.7"]
+    CANDIDATE_ROOTS = [
+        "/Users/Shared/Epic Games/UE_5.8", "/Users/Shared/Epic Games/UE_5.7",
+        "/Users/Shared/Epic Games/UE_5.6", "/Users/Shared/Epic Games/UE_5.5",
+        "/Users/Shared/Epic Games/UE_5.4",
+    ]
     BIN_SUBDIR = os.path.join("Engine", "Binaries", "Mac")
     EDITOR_NAME = "UnrealEditor-Cmd"
 else:

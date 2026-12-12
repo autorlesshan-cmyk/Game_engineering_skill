@@ -2,7 +2,7 @@
 """UE 交付迁移端到端验收：断言全部写死，机器可判。
 
 流程（对应 SKILL.md 七层闸门 + references/case-real-migration.md 的实测）：
-  setup               源工程 A → 目标 /tmp/ue-mig-b（rsync），删 Library/Intermediate/Saved
+  setup               源工程 A → 目标工程 B（rsync，Windows 无 rsync 时退回 copytree），删 Library/Intermediate/Saved
   refuse-asset        删黑板资产 → 预检 REFUSE[asset]，拒绝且零改动
   refuse-module       删 Build.cs / 移除 AIModule 依赖 → 预检 REFUSE[module]，拒绝且零改动
   refuse-redirector   编辑器构造 ObjectRedirector 并删除其目标 → 预检 REFUSE[redirector]
@@ -29,13 +29,14 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 SCRIPTS = HERE
 EVIDENCE = os.path.join(PKG, "evidence")
-STASH = "/tmp/ue-verify-stash"
+STASH = os.path.join(tempfile.gettempdir(), "ue-verify-stash")
 sys.path.insert(0, SCRIPTS)
 
 import ue_env          # noqa: E402
@@ -44,7 +45,7 @@ import install_ue      # noqa: E402  (复用 load_manifest / sha256 / managed_pa
 SOURCE = os.path.abspath(os.path.expanduser(
     os.environ.get("UE_SOURCE", os.path.expanduser("~/Documents/ue-cpp"))))
 TARGET = os.path.abspath(os.path.expanduser(
-    os.environ.get("UE_TARGET", "/tmp/ue-mig-b")))
+    os.environ.get("UE_TARGET", os.path.join(tempfile.gettempdir(), "ue-mig-b"))))
 
 _ue = ue_env.find_ue()
 EDITOR = (_ue or {}).get("editor") or os.environ.get("UE_BIN") or \
@@ -102,6 +103,52 @@ def run_cmd(argv, log_path, timeout=600, cwd=None, env=None):
 def run_editor(args, log_path, timeout=900, env=None):
     return run_cmd([EDITOR, os.path.join(TARGET, "UETasks.uproject")] + args,
                    log_path, timeout=timeout, env=env)
+
+
+def copy_tree(src, dst, log_path, timeout=900):
+    """源工程 A → 目标 B 全量复制（--delete 语义）。
+
+    macOS/Linux 用 rsync；Windows 默认没有 rsync，退回 shutil.copytree（同样
+    排除 Library/Intermediate/Saved 等生成目录）。两种路径的行为一致。
+    """
+    if os.path.isdir(dst):
+        shutil.rmtree(dst, ignore_errors=True)
+    excludes = ("Library", "Intermediate", "Saved", ".DS_Store", ".migration")
+    if shutil.which("rsync"):
+        argv = ["rsync", "-a"]
+        for name in excludes:
+            argv.append("--exclude=" + name + "/")
+        argv += [src.rstrip("/") + "/", dst.rstrip("/") + "/"]
+        return run_cmd(argv, log_path, timeout=timeout)
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*excludes))
+    with open(log_path, "w", encoding="utf-8") as fh:
+        fh.write("[copy_tree] rsync 不可用（Windows 常见），已用 shutil.copytree 完成复制"
+                 "（排除 %s）\n" % "/".join(excludes))
+    return 0
+
+
+def module_binary(project):
+    """本平台下 UETasks 模块的编译产物路径（复制自源工程的 Binaries）。"""
+    if os.name == "nt":
+        for name in ("UnrealEditor-UETasks.dll", "UETasks.dll"):
+            path = os.path.join(project, "Binaries", "Win64", name)
+            if os.path.isfile(path):
+                return path
+        return os.path.join(project, "Binaries", "Win64", "UnrealEditor-UETasks.dll")
+    for name in ("libUnrealEditor-UETasks.dylib", "UnrealEditor-UETasks.dylib"):
+        path = os.path.join(project, "Binaries", "Mac", name)
+        if os.path.isfile(path):
+            return path
+    return os.path.join(project, "Binaries", "Mac", "libUnrealEditor-UETasks.dylib")
+
+
+def engine_log_candidates():
+    """-game 模式下 [BT]/[TEST] 所在引擎日志的候选路径（平台相关）。"""
+    if os.name == "nt":
+        local = os.environ.get("LOCALAPPDATA", "")
+        if local:
+            yield os.path.join(local, "UETasks", "Saved", "Logs", "UETasks.log")
+    yield os.path.expanduser("~/Library/Logs/UETasks/UETasks.log")
 
 
 def read(path):
@@ -164,27 +211,23 @@ def rollback(backup_dir, log_path):
 # ---------------------------------------------------------------- 阶段
 
 def phase_setup():
-    phase("setup", "A → B 复制（rsync），删 Library/Intermediate/Saved")
+    phase("setup", "A → B 复制（rsync，Windows 退回 copytree），删 Library/Intermediate/Saved")
     check("源工程存在", os.path.isdir(SOURCE), SOURCE)
     check("源 .uproject 存在", os.path.isfile(os.path.join(SOURCE, "UETasks.uproject")))
     check("编辑器存在", os.path.isfile(EDITOR), EDITOR)
     shutil.rmtree(STASH, ignore_errors=True)
     os.makedirs(STASH, exist_ok=True)
 
-    rc = run_cmd(["rsync", "-a", "--delete",
-                  "--exclude=Library/", "--exclude=Intermediate/", "--exclude=Saved/",
-                  "--exclude=.DS_Store", "--exclude=.migration/",
-                  SOURCE.rstrip("/") + "/", TARGET.rstrip("/") + "/"],
-                 os.path.join(EVIDENCE, "setup_rsync.log"), timeout=900)
-    check("rsync 复制成功", rc == 0, "rc=%d" % rc)
+    rc = copy_tree(SOURCE, TARGET, os.path.join(EVIDENCE, "setup_copy.log"), timeout=900)
+    check("工程复制成功", rc == 0, "rc=%d" % rc)
     for d in ("Library", "Intermediate", "Saved"):
         path = os.path.join(TARGET, d)
         if os.path.isdir(path):
             shutil.rmtree(path, ignore_errors=True)
         check("目标无 %s" % d, not os.path.exists(path))
     check("目标 .uproject 存在", os.path.isfile(os.path.join(TARGET, "UETasks.uproject")))
-    check("目标模块 dylib 已复制（/tmp 不能编译，靠复制产物）",
-          os.path.isfile(os.path.join(TARGET, "Binaries/Mac/libUnrealEditor-UETasks.dylib")))
+    check("目标模块编译产物已就位（复制自源工程的 Binaries）",
+          os.path.isfile(module_binary(TARGET)), module_binary(TARGET))
     src_ai = set(os.listdir(os.path.join(SOURCE, "Content/AI")))
     dst_ai = set(os.listdir(os.path.join(TARGET, "Content/AI")))
     check("Content/AI 资产数一致", src_ai == dst_ai,
@@ -472,15 +515,20 @@ def phase_game_run():
     log_path = os.path.join(EVIDENCE, "game_run_bt.log")
     rc = run_editor(["/Game/Maps/TestMap", "-game", "-nullrhi", "-unattended",
                      "-nosplash", "-stdout"], log_path, timeout=600)
-    # -game 模式下 LogTemp 行不进 stdout（进 ~/Library/Logs/UETasks/UETasks.log），
+    # -game 模式下 LogTemp 行不进 stdout（进平台日志文件），
     # 与 ue-toolkit 历史证据一致：判定以引擎日志为准，stdout 作辅助。
-    engine_log = os.path.expanduser("~/Library/Logs/UETasks/UETasks.log")
+    engine_log = None
+    for candidate in engine_log_candidates():
+        if os.path.isfile(candidate):
+            engine_log = candidate
+            break
     engine_copy = os.path.join(EVIDENCE, "game_run_engine.log")
-    if os.path.isfile(engine_log):
+    if engine_log:
         shutil.copy2(engine_log, engine_copy)
-        log("引擎日志已拷贝到 evidence/game_run_engine.log")
+        log("引擎日志已拷贝到 evidence/game_run_engine.log（%s）" % engine_log)
     else:
-        log("注意：未找到 %s（改用 stdout）" % engine_log)
+        log("注意：未找到引擎日志（扫过 %s，改用 stdout）"
+            % [c for c in engine_log_candidates()])
     out = read(log_path) + "\n" + read(engine_copy)
     check("-game 退出码 0", rc == 0, "rc=%d" % rc)
     check("行为树启动：[TEST] RunBehaviorTree=1", "[TEST] RunBehaviorTree=1" in out)

@@ -316,9 +316,15 @@ def check_dependency(target, dep):
         value = os.environ.get("UE_BIN", "").strip() or os.environ.get("UE_EDITOR_CMD", "").strip()
         if value and os.path.isfile(expand(value)):
             return True, expand(value)
-        default = "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd"
-        if os.path.isfile(default):
-            return True, default
+        # 兜底：复用同包 ue_env 的跨平台探测（环境变量 / 常见安装目录）
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import ue_env  # noqa: E402
+            found = ue_env.find_ue()
+            if found and found.get("editor") and os.path.isfile(found["editor"]):
+                return True, found["editor"]
+        except Exception:
+            pass
         return False, "未找到 UnrealEditor-Cmd（设置 UE_BIN 环境变量）"
     raw = chk.get("path", "")
     path = os.path.join(target, expand(raw)) if not os.path.isabs(expand(raw)) else expand(raw)
