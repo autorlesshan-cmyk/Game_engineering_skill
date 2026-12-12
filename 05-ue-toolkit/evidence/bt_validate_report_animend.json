@@ -15,7 +15,7 @@
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterAnimEnd_BB.BT_MonsterAnimEnd_BB' (0x75c22684b60) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterAnimEnd_BB.BT_MonsterAnimEnd_BB' (0x91d5331c9c0) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
@@ -33,9 +33,9 @@
       "detail": "want={'root/0': [('BTDecorator_Loop', 3)]} got={'root/0': [('BTDecorator_Loop', 3)]}"
     },
     {
-      "name": "CastSkill animEnd 参数跨进程一致",
+      "name": "CastSkill animEnd 参数 + 真实动画软引用跨进程一致",
       "ok": true,
-      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25}]"
+      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25, 'animSequence': '/Game/Archer/AS_Combo_02.AS_Combo_02', 'idleSequence': '/Game/Archer/AS_Idle.AS_Idle', 'duration': 2.2, 'retractDuration': 0.8}]"
     },
     {
       "name": "CastSkill animEnd 范围 0~1",
@@ -77,14 +77,22 @@
       {
         "animEnd": 0.4,
         "animClipName": "Combo_Attack_02_All",
-        "animLength": 4.25
+        "animLength": 4.25,
+        "animSequence": "/Game/Archer/AS_Combo_02.AS_Combo_02",
+        "idleSequence": "/Game/Archer/AS_Idle.AS_Idle",
+        "duration": 2.2,
+        "retractDuration": 0.8
       }
     ],
     "got": [
       {
         "anim_end": "0.4000000059604645",
         "anim_clip_name": "Combo_Attack_02_All",
-        "anim_length": "4.25"
+        "anim_length": "4.25",
+        "duration": "2.200000047683716",
+        "retract_duration": "0.800000011920929",
+        "anim_sequence": "<Object '/Game/Archer/AS_Combo_02.AS_Combo_02' (0x91d533aa000) Class 'AnimSequence'>",
+        "idle_sequence": "<Object '/Game/Archer/AS_Idle.AS_Idle' (0x91d533a8c00) Class 'AnimSequence'>"
       }
     ]
   },

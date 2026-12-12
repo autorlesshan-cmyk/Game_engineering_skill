@@ -1,0 +1,110 @@
+# UE 运行期真实动画时钟 + 骨骼 Socket 跟随实测（2026-12-13，ue-toolkit v1.9.0）
+# 工程：/Users/hanzijian/Documents/ue-cpp（UE 5.8.4），日志来自 -game -nullrhi 真跑，未改写 [BT]/[ARTPROBE]/[TEST] 行。
+#
+# 前置：
+#   1) /Game/Archer/SK_Archer（97 骨骼，Socket WeaponSocket@hand_r）+ AS_Combo_02（4.250s）+ AS_Idle（10.000s）已导入；
+#   2) BT_MonsterAnimEnd 由 trees/monster_animend.json 重新生成：
+#      CastSkill duration=2.2s animEnd=0.4 retract=0.8s
+#      animSequence=/Game/Archer/AS_Combo_02 idleSequence=/Game/Archer/AS_Idle
+#      （生成 / 跨进程校验 / 依赖：run_ue.py → bt_build_report.json / bt_validate_report.json / deps_report.json）
+#   3) TestMap 已清空历史 runner（clean_testmap_runners.py），runner 由 AUTTestGameMode 按命令行开关 deferred-spawn。
+#
+# 运行命令：
+#   A. 真实动画时钟：
+#      UnrealEditor-Cmd UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout \
+#          -btrealanim -abslog=/tmp/realanim/animend_real.log
+#   B. 模拟时钟回退（树里没有 AnimSequence）：
+#      同上，开关换成 -btsimulatedfallback（BT_MonsterFull，5s）
+#   C. 骨骼 Socket 跟随（SK_Archer + AS_Combo_02，10 次采样）：
+#      同上，开关换成 -realsocketprobe
+#
+# 期望 / 实测：
+#   A. 每次施放 clock=real、play=1、animLen=4.250s（真实剪辑长度）、animtime=1（进度取自动画实例），
+#      defer 在 1.400s（animNorm=0.329）→ switch 在 1.700s（animNorm=0.400，目标 0.400）。5 次完整施放全部命中。
+#   B. clock=simulated、play=0、animtime=0；旧路径（AnimLength<=0 反推）仍然可用，没有被删掉。
+#   C. Socket 道具位移 214.295cm（>1cm），与 GetSocketTransform 误差 0.000000cm（<1e-3），PASS=1。
+# ============================================================================
+
+## A. animEnd 真实动画时钟（-btrealanim，12s，5 次完整施放 + 第 6 次进行中）
+[2026.12.12-17.00.02:404][  0]LogTemp: [TEST] runner begin tree=/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd runSeconds=12.0 destroyTargetAt=-1.0
+[2026.12.12-17.00.02:430][  0]LogTemp: [TEST] agent skelmesh mesh=SK_Archer bones=97 animMode=1
+[2026.12.12-17.00.02:430][  0]LogTemp: [TEST] spawn agent=TestAgentPawn_0 pos=(0,400,0) dummy=TargetDummy_0 pos=(400,400,0)
+[2026.12.12-17.00.02:433][  0]LogTemp: [TEST] realanim: spawned runner tree=/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd runSeconds=12.0
+[2026.12.12-17.00.02:899][  1]LogTemp: [BT] skill start id=skill_a cast=1 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.02:899][  1]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.03:408][608]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.12-17.00.03:408][608]LogTemp: [TEST] dummy hit dmg=10.0 hp=90.0 hits=1
+[2026.12.12-17.00.03:408][608]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.12-17.00.03:436][768]LogTemp: [BT] animEnd defer skill=skill_a cast=1 clip=idle elapsed=1.400s animNorm=0.330 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[2026.12.12-17.00.03:550][366]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[2026.12.12-17.00.03:550][366]LogTemp: [BT] animEnd switch skill=skill_a cast=1 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[2026.12.12-17.00.03:753][350]LogTemp: [BT] skill end id=skill_a cast=1 elapsed=2.20s animNorm=0.119 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+[2026.12.12-17.00.03:756][351]LogTemp: [BT] skill start id=skill_a cast=2 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.03:756][351]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.04:258][976]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.12-17.00.04:258][976]LogTemp: [TEST] dummy hit dmg=10.0 hp=80.0 hits=2
+[2026.12.12-17.00.04:258][976]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.12-17.00.04:284][136]LogTemp: [BT] animEnd defer skill=skill_a cast=2 clip=idle elapsed=1.400s animNorm=0.329 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[2026.12.12-17.00.04:393][732]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[2026.12.12-17.00.04:393][732]LogTemp: [BT] animEnd switch skill=skill_a cast=2 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[2026.12.12-17.00.04:578][732]LogTemp: [BT] skill end id=skill_a cast=2 elapsed=2.20s animNorm=0.118 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+[2026.12.12-17.00.04:578][733]LogTemp: [BT] skill start id=skill_a cast=3 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.04:578][733]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.05:078][371]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.12-17.00.05:078][371]LogTemp: [TEST] dummy hit dmg=10.0 hp=70.0 hits=3
+[2026.12.12-17.00.05:078][371]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.12-17.00.05:106][531]LogTemp: [BT] animEnd defer skill=skill_a cast=3 clip=idle elapsed=1.400s animNorm=0.329 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[2026.12.12-17.00.05:224][130]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[2026.12.12-17.00.05:224][130]LogTemp: [BT] animEnd switch skill=skill_a cast=3 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[2026.12.12-17.00.05:412][131]LogTemp: [BT] skill end id=skill_a cast=3 elapsed=2.20s animNorm=0.118 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+[2026.12.12-17.00.05:612][135]LogTemp: [BT] skill start id=skill_a cast=4 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.05:612][135]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.06:111][774]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.12-17.00.06:111][774]LogTemp: [TEST] dummy hit dmg=10.0 hp=60.0 hits=4
+[2026.12.12-17.00.06:111][774]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.12-17.00.06:140][934]LogTemp: [BT] animEnd defer skill=skill_a cast=4 clip=idle elapsed=1.400s animNorm=0.329 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[2026.12.12-17.00.06:246][533]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[2026.12.12-17.00.06:246][533]LogTemp: [BT] animEnd switch skill=skill_a cast=4 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[2026.12.12-17.00.06:436][534]LogTemp: [BT] skill end id=skill_a cast=4 elapsed=2.20s animNorm=0.118 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+[2026.12.12-17.00.06:436][535]LogTemp: [BT] skill start id=skill_a cast=5 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.06:436][535]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.06:935][174]LogTemp: [BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
+[2026.12.12-17.00.06:935][174]LogTemp: [TEST] dummy hit dmg=10.0 hp=50.0 hits=5
+[2026.12.12-17.00.06:935][174]LogTemp: [BT] skill hits id=skill_a hits=1 dmg=10 radius=500
+[2026.12.12-17.00.06:962][334]LogTemp: [BT] animEnd defer skill=skill_a cast=5 clip=idle elapsed=1.400s animNorm=0.329 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[2026.12.12-17.00.07:077][933]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[2026.12.12-17.00.07:077][933]LogTemp: [BT] animEnd switch skill=skill_a cast=5 clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[2026.12.12-17.00.07:266][932]LogTemp: [BT] skill end id=skill_a cast=5 elapsed=2.20s animNorm=0.118 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+[2026.12.12-17.00.07:266][933]LogTemp: [BT] skill start id=skill_a cast=6 duration=2.20s cooldown=0.00s hitRadius=500 dmg=10 animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[2026.12.12-17.00.07:266][933]LogTemp: [BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[2026.12.12-17.00.07:443][842]LogTemp: [TEST] RESULT t=12.00 hits=5 hp=50 final=(0,400,0) spawn=(0,400,0) distToSpawn=0
+
+## B. 模拟时钟回退（-btsimulatedfallback，BT_MonsterFull，5s）
+[2026.12.12-17.00.20:552][  0]LogTemp: [TEST] runner begin tree=/Game/AI/BT_MonsterFull.BT_MonsterFull runSeconds=5.0 destroyTargetAt=-1.0
+[2026.12.12-17.00.20:578][  0]LogTemp: [TEST] agent skelmesh mesh=SK_Archer bones=97 animMode=1
+[2026.12.12-17.00.20:578][  0]LogTemp: [TEST] RunBehaviorTree=1 tree=BT_MonsterFull runSeconds=5.0
+[2026.12.12-17.00.20:578][  0]LogTemp: [TEST] simulated-fallback: spawned runner tree=/Game/AI/BT_MonsterFull.BT_MonsterFull runSeconds=5.0
+[2026.12.12-17.00.21:396][786]LogTemp: [BT] skill start id=melee_01 cast=1 duration=1.20s cooldown=3.00s hitRadius=200 dmg=25 animClip=None animLen=1.200s animEnd=1.000 retract=0.50s clock=simulated play=0
+[2026.12.12-17.00.21:662][186]LogTemp: [BT] animEnd defer skill=melee_01 cast=1 clip=idle elapsed=0.700s animNorm=0.584 animEnd=1.000 due=1.200s bindLen=1.200s clock=simulated seq=None played=0.000s
+[2026.12.12-17.00.21:854][185]LogTemp: [BT] animEnd switch skill=melee_01 cast=1 clip=idle from=None elapsed=1.200s animNorm=1.000 target=1.000 bindLen=1.200s reason=anim-end reached=1 clock=simulated seq=None played=0.000s animtime=0 playIdle=0
+[2026.12.12-17.00.21:854][185]LogTemp: [BT] skill end id=melee_01 cast=1 elapsed=1.20s animNorm=1.000 lastSwitchNorm=1.000 clock=simulated seq=None
+[2026.12.12-17.00.22:926][846]LogTemp: [TEST] RESULT t=5.00 hits=1 hp=75 final=(267,400,0) spawn=(0,400,0) distToSpawn=267
+
+## C. 骨骼 Socket 跟随（-realsocketprobe，SK_Archer + AS_Combo_02）
+[2026.12.12-17.00.34:961][  0]LogTemp: [ARTPROBE] SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r bone=hand_r bone_index=44
+[2026.12.12-17.00.35:022][  0]LogTemp: [ARTPROBE] SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+[2026.12.12-17.00.35:023][  0]LogTemp: [ARTPROBE] SKELETAL attach prop=SkeletalPropActor_0 parent=SkelMesh socket=WeaponSocket attached=1 prop_loc=(-47.7683,-584.3012,104.4664) socket_loc=(-47.7683,-584.3012,104.4664)
+[2026.12.12-17.00.35:023][  0]LogTemp: [ARTPROBE] SKELETAL schedule samples=10 interval=0.50s first=0.20s finish=6.00s
+[2026.12.12-17.00.35:023][  0]LogTemp: [TEST] realsocketprobe: spawned probe=1
+[2026.12.12-17.00.35:490][330]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=0 t=0.20 prop=(23.6880,-545.1144,168.7023) socket=(23.6880,-545.1144,168.7023) bone=(23.6880,-545.1144,168.7023) error_cm=0.000000 disp_cm=0.000
+[2026.12.12-17.00.35:680][329]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=1 t=0.70 prop=(33.2525,-481.3630,78.4416) socket=(33.2525,-481.3630,78.4416) bone=(33.2525,-481.3630,78.4416) error_cm=0.000000 disp_cm=110.918
+[2026.12.12-17.00.35:866][328]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=2 t=1.20 prop=(50.6940,-606.4539,107.0055) socket=(50.6940,-606.4539,107.0055) bone=(50.6940,-606.4539,107.0055) error_cm=0.000000 disp_cm=91.095
+[2026.12.12-17.00.36:053][327]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=3 t=1.70 prop=(50.9866,-590.7246,152.3016) socket=(50.9866,-590.7246,152.3016) bone=(50.9866,-590.7246,152.3016) error_cm=0.000000 disp_cm=55.628
+[2026.12.12-17.00.36:243][325]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=4 t=2.20 prop=(53.4965,-463.1334,134.6785) socket=(53.4965,-463.1334,134.6785) bone=(53.4965,-463.1334,134.6785) error_cm=0.000000 disp_cm=93.632
+[2026.12.12-17.00.36:428][325]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=5 t=2.70 prop=(-22.8667,-406.3035,85.7668) socket=(-22.8667,-406.3035,85.7668) bone=(-22.8667,-406.3035,85.7668) error_cm=0.000000 disp_cm=168.268
+[2026.12.12-17.00.36:622][324]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=6 t=3.20 prop=(27.2698,-519.5975,66.2706) socket=(27.2698,-519.5975,66.2706) bone=(27.2698,-519.5975,66.2706) error_cm=0.000000 disp_cm=105.623
+[2026.12.12-17.00.36:808][323]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=7 t=3.70 prop=(-25.1438,-496.9922,89.2726) socket=(-25.1438,-496.9922,89.2726) bone=(-25.1438,-496.9922,89.2726) error_cm=0.000000 disp_cm=104.926
+[2026.12.12-17.00.37:006][322]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=8 t=4.20 prop=(-23.9342,-496.0146,93.3299) socket=(-23.9342,-496.0146,93.3299) bone=(-23.9342,-496.0146,93.3299) error_cm=0.000000 disp_cm=101.782
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=9 t=4.70 prop=(-24.0877,-495.4266,93.3954) socket=(-24.0877,-495.4266,93.3954) bone=(-24.0877,-495.4266,93.3954) error_cm=0.000000 disp_cm=102.091
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL SOCKET RESULT socket=WeaponSocket bone=hand_r samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 attached=1 anim_play=1 pass_samples=1 pass_moved=1 pass_follow=1 PASS=1
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL DONE socket_pass=1

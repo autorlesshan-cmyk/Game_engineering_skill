@@ -1,0 +1,38 @@
+PASS 编译 Result: Succeeded | ue_build_v190.log
+PASS 编译无 error | ue_build_v190.log
+PASS legacy FBX 管线生效（Interchange 关闭） | before=True after=False
+PASS SK_Archer 骨骼数 90~100（实测 97，约 94） | bones=97
+PASS 新进程回读 SK_Archer 骨骼数一致 | 回读 bones=97
+PASS WeaponSocket@hand_r 恰好 1 个 | 新进程回读 sockets=1，socket_bone=hand_r
+PASS Socket 创建回读 created=1 saved=1 | ARTTOOLS 创建并保存回读
+PASS AS_Combo_02 真实长度 4.250s | len=4.25
+PASS AS_Combo_02 帧数/帧率 → 长度自洽 | frames=255 fps=60.0 → 4.2500s
+PASS AS_Combo_02 与 five_segment 采样 4.25s 一致 | five_segment duration_s=4.25
+PASS AS_Idle 真实长度 10.000s / 240 帧 | len=10.0 frames=240
+PASS 三条资产 Skeleton 一致 | 新进程回读
+PASS A 段存在（真实动画时钟） | ue_runtime_realanim.log
+PASS A 段真实播放动画（skill start clock=real play=1） | count=6
+PASS real 汇总行 clock=real + 真实长度 4.250s | start_summary=6 total_real=11
+PASS real 汇总行标明真实长度覆盖配置值 | configLen=4.250s
+PASS 真实切回次数 ≥4 | count=5
+PASS 每次切回 animNorm ∈ 0.40±0.05 | animNorm=['0.400', '0.400', '0.400', '0.400', '0.400']
+PASS 每次切回进度来自动画实例（animtime=1） | count=5
+PASS 切回时真实播放 idle（playIdle=1） | count=5
+PASS 存在 defer 且 defer 进度 < animEnd（不是提交即切） | defer animNorm=0.33
+PASS skill end 记录的 lastSwitchNorm=0.400 | lastSwitchNorm=['0.400', '0.400', '0.400', '0.400', '0.400']
+PASS A 段没有 simulated 时钟（没有走错路径） | clock=simulated count=0
+PASS B 段存在（模拟时钟回退） | ue_runtime_realanim.log
+PASS 回退路径仍可用（clock=simulated play=0 施放） | count=1
+PASS 回退路径切回日志 clock=simulated | count=1
+PASS B 段没有 clock=real（回退不是假的） | clock=real count=0
+PASS C 段存在（骨骼 Socket 跟随） | ue_runtime_realanim.log
+PASS SK_Archer 97 骨骼 + WeaponSocket@hand_r 存在 | SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r bone=hand_r bone_index=44
+PASS Socket 探针真实播放 AS_Combo_02（animLen=4.250s） | SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+PASS 采样点 ≥5（多点时间采样） | samples=10
+PASS 每个采样点误差 < 1e-3 cm | max_error_cm=0.0
+PASS 道具随动画位移 > 1cm | max_disp_cm=214.295
+PASS Socket RESULT PASS=1 | SKELETAL SOCKET RESULT socket=WeaponSocket bone=hand_r samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 attached=1 anim_play=1 pass_samples=1 pass_moved=1 pass_follow=1 PASS=1
+PASS SKELETAL DONE socket_pass=1 | DONE 行
+PASS 导入 / animEnd / Socket 三处动画长度一致（4.250s） | import=4.25 runtime=4.25 socket=4.25
+REPORT_WRITTEN /Users/hanzijian/Desktop/ue-toolkit/evidence/verify_realanim_report.json
+=== 36/36 PASS，0 FAIL ===

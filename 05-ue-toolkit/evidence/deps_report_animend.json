@@ -5,6 +5,12 @@
       "path": "/Game/AI/BT_MonsterAnimEnd_BB"
     },
     {
+      "path": "/Game/Archer/AS_Combo_02"
+    },
+    {
+      "path": "/Game/Archer/AS_Idle"
+    },
+    {
       "path": "/Script/AIModule"
     },
     {

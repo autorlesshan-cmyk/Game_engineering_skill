@@ -1,0 +1,190 @@
+{
+  "schema": "verify_realanim/1",
+  "total": 36,
+  "passed": 36,
+  "failed": 0,
+  "all_pass": true,
+  "fails": [],
+  "checks": [
+    {
+      "name": "编译 Result: Succeeded",
+      "ok": true,
+      "detail": "ue_build_v190.log"
+    },
+    {
+      "name": "编译无 error",
+      "ok": true,
+      "detail": "ue_build_v190.log"
+    },
+    {
+      "name": "legacy FBX 管线生效（Interchange 关闭）",
+      "ok": true,
+      "detail": "before=True after=False"
+    },
+    {
+      "name": "SK_Archer 骨骼数 90~100（实测 97，约 94）",
+      "ok": true,
+      "detail": "bones=97"
+    },
+    {
+      "name": "新进程回读 SK_Archer 骨骼数一致",
+      "ok": true,
+      "detail": "回读 bones=97"
+    },
+    {
+      "name": "WeaponSocket@hand_r 恰好 1 个",
+      "ok": true,
+      "detail": "新进程回读 sockets=1，socket_bone=hand_r"
+    },
+    {
+      "name": "Socket 创建回读 created=1 saved=1",
+      "ok": true,
+      "detail": "ARTTOOLS 创建并保存回读"
+    },
+    {
+      "name": "AS_Combo_02 真实长度 4.250s",
+      "ok": true,
+      "detail": "len=4.25"
+    },
+    {
+      "name": "AS_Combo_02 帧数/帧率 → 长度自洽",
+      "ok": true,
+      "detail": "frames=255 fps=60.0 → 4.2500s"
+    },
+    {
+      "name": "AS_Combo_02 与 five_segment 采样 4.25s 一致",
+      "ok": true,
+      "detail": "five_segment duration_s=4.25"
+    },
+    {
+      "name": "AS_Idle 真实长度 10.000s / 240 帧",
+      "ok": true,
+      "detail": "len=10.0 frames=240"
+    },
+    {
+      "name": "三条资产 Skeleton 一致",
+      "ok": true,
+      "detail": "新进程回读"
+    },
+    {
+      "name": "A 段存在（真实动画时钟）",
+      "ok": true,
+      "detail": "ue_runtime_realanim.log"
+    },
+    {
+      "name": "A 段真实播放动画（skill start clock=real play=1）",
+      "ok": true,
+      "detail": "count=6"
+    },
+    {
+      "name": "real 汇总行 clock=real + 真实长度 4.250s",
+      "ok": true,
+      "detail": "start_summary=6 total_real=11"
+    },
+    {
+      "name": "real 汇总行标明真实长度覆盖配置值",
+      "ok": true,
+      "detail": "configLen=4.250s"
+    },
+    {
+      "name": "真实切回次数 ≥4",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "每次切回 animNorm ∈ 0.40±0.05",
+      "ok": true,
+      "detail": "animNorm=['0.400', '0.400', '0.400', '0.400', '0.400']"
+    },
+    {
+      "name": "每次切回进度来自动画实例（animtime=1）",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "切回时真实播放 idle（playIdle=1）",
+      "ok": true,
+      "detail": "count=5"
+    },
+    {
+      "name": "存在 defer 且 defer 进度 < animEnd（不是提交即切）",
+      "ok": true,
+      "detail": "defer animNorm=0.33"
+    },
+    {
+      "name": "skill end 记录的 lastSwitchNorm=0.400",
+      "ok": true,
+      "detail": "lastSwitchNorm=['0.400', '0.400', '0.400', '0.400', '0.400']"
+    },
+    {
+      "name": "A 段没有 simulated 时钟（没有走错路径）",
+      "ok": true,
+      "detail": "clock=simulated count=0"
+    },
+    {
+      "name": "B 段存在（模拟时钟回退）",
+      "ok": true,
+      "detail": "ue_runtime_realanim.log"
+    },
+    {
+      "name": "回退路径仍可用（clock=simulated play=0 施放）",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "回退路径切回日志 clock=simulated",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "B 段没有 clock=real（回退不是假的）",
+      "ok": true,
+      "detail": "clock=real count=0"
+    },
+    {
+      "name": "C 段存在（骨骼 Socket 跟随）",
+      "ok": true,
+      "detail": "ue_runtime_realanim.log"
+    },
+    {
+      "name": "SK_Archer 97 骨骼 + WeaponSocket@hand_r 存在",
+      "ok": true,
+      "detail": "SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r bone=hand_r bone_index=44"
+    },
+    {
+      "name": "Socket 探针真实播放 AS_Combo_02（animLen=4.250s）",
+      "ok": true,
+      "detail": "SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real"
+    },
+    {
+      "name": "采样点 ≥5（多点时间采样）",
+      "ok": true,
+      "detail": "samples=10"
+    },
+    {
+      "name": "每个采样点误差 < 1e-3 cm",
+      "ok": true,
+      "detail": "max_error_cm=0.0"
+    },
+    {
+      "name": "道具随动画位移 > 1cm",
+      "ok": true,
+      "detail": "max_disp_cm=214.295"
+    },
+    {
+      "name": "Socket RESULT PASS=1",
+      "ok": true,
+      "detail": "SKELETAL SOCKET RESULT socket=WeaponSocket bone=hand_r samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 attached=1 anim_play=1 pass_samples=1 pass_moved=1 pass_follow=1 PASS=1"
+    },
+    {
+      "name": "SKELETAL DONE socket_pass=1",
+      "ok": true,
+      "detail": "DONE 行"
+    },
+    {
+      "name": "导入 / animEnd / Socket 三处动画长度一致（4.250s）",
+      "ok": true,
+      "detail": "import=4.25 runtime=4.25 socket=4.25"
+    }
+  ]
+}

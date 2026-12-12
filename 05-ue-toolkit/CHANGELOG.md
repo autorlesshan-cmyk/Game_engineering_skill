@@ -1,5 +1,87 @@
 # 变更记录
 
+## 1.9.0 — 真实骨骼动画时钟 + 骨骼 Socket 跟随（真跑真验，36/36 机器断言）
+
+v1.8.0 的边界里写着「UE 侧没有真实 FBX/Animator，`animEnd` 用可测时钟模拟」。
+本版把这条边界消掉：从 `Archer Animation Pack 1.0.unitypackage` 解包的真实骨骼 FBX 导入 UE，
+让 `animEnd` 走**真实动画播放时钟**，并新增**骨骼 Socket 随骨骼动画跟随**的运行期验证。
+
+### 真实骨骼资产导入（`scripts/ue_import_realanim.py`，工程侧 `import_archer_assets.py`）
+
+- `9CG_Archer.fbx` → `/Game/Archer/SK_Archer`（**97 骨骼**，Skeleton `SK_Archer_Skeleton`，
+  Socket `WeaponSocket@hand_r`）；
+- `Combo_Attack_02_All.fbx` → `/Game/Archer/AS_Combo_02`（**4.250s / 255 帧 / 60fps**，
+  与 `five_segment_Combo_Attack_02_All.json` 的 `duration_s=4.25 / fps=60` 一致）；
+- `Idle.fbx` → `/Game/Archer/AS_Idle`（10.000s / 240 帧 / 24fps）；
+- 三条资产捆绑同一 Skeleton（新进程 `load_asset` 回读证明落盘）。
+- **UE 5.8 两个工程坑写进脚本**：① 默认 Interchange 导入 FBX 时动画-only FBX 报
+  「提供的源数据中没有要导入的内容」，必须设 CVar `Interchange.FeatureFlags.Import.FBX 0` 走 legacy 管线；
+  ② Python 枚举名是 `unreal.FBXImportType.FBXIT_*`（不是 `FbxImportType`），写错会静默把网格导成 StaticMesh。
+
+### animEnd：真实动画时钟（`BTTask_CastSkill`，保留模拟回退）
+
+- 新增 `TSoftObjectPtr<UAnimSequence> AnimSequence` / `IdleSequence`；
+- real 路径：`AnimLength = Seq->GetPlayLength()`（真实长度覆盖配置值，日志 `configLen=`），
+  在 AI Pawn 的 `USkeletalMeshComponent` 上 `SetAnimationMode(AnimationSingleNode)` + `PlayAnimation`；
+  `animNorm = 已播放时长 / 真实长度`，已播放时长优先取 `UAnimSingleNodeInstance::GetCurrentTime()`
+  （日志 `animtime=1`），切回时真实播放 idle（`playIdle=1`）；
+- simulated 回退：未配置动画资产/加载失败时沿用旧时钟，日志 `clock=simulated`；
+  所有相关日志都带 `clock=real|simulated`，不再有「看不出走哪条路径」的模糊日志；
+- 行为树规格 `trees/monster_animend.json`：`duration=2.2 / animEnd=0.4 / retract=0.8 /
+  animSequence=/Game/Archer/AS_Combo_02 / idleSequence=/Game/Archer/AS_Idle`；
+- 生成器新增 `soft_props`（`TSoftObjectPtr` 必须传已加载 UObject，传 `SoftObjectPath` 会
+  `Cannot nativize`），校验器新增两条软引用的**跨进程回读**：生成 ok、校验 **10/10**、依赖 5 项 independent。
+
+### 骨骼 Socket 随骨骼动画跟随
+
+- 编辑器工具 `UArtAssetTools::EnsureSocketOnSkeletalMesh` 幂等创建/校准骨骼 Socket（`WeaponSocket@hand_r`）并保存；
+- 运行期探针 `ASkeletalSocketProbe`（`-realsocketprobe`）：`SkeletonMeshComponent` 载入 `SK_Archer`，
+  在 Socket 上挂 `SM_TestCube` 道具，真实播放 `AS_Combo_02`，10 个时间点采样
+  道具世界坐标 vs `GetSocketTransform(WeaponSocket, RTS_World)`；
+- 实测：**位移 214.295cm**（要求 >1cm）、**误差 0.000000cm**（要求 <1e-3cm）、10/10 采样为 0、`PASS=1`。
+
+### 运行期实测（`-game -nullrhi`，真实动画）
+
+12s 内 **5 次完整施放**：每次 `clock=real play=1 animtime=1`、`animLen=4.250s`、
+defer 1.400s/`animNorm=0.329` → switch 1.700s/**`animNorm=0.400`（5/5，目标 0.400±0.05）**、
+`playIdle=1`、`lastSwitchNorm=0.400`；命中不受影响（`hits=5`）。
+模拟回退 `-btsimulatedfallback`（`BT_MonsterFull`）仍可用：`clock=simulated play=0`。
+
+### 本版修掉的问题
+
+| 问题 | 修法 |
+|---|---|
+| Interchange 导入动画-only FBX 无产出 | 导入前关 CVar，走 legacy FBX 管线 |
+| `FBXImportType` 枚举名错误导致网格按 StaticMesh 导入 | 改用 `unreal.FBXImportType.FBXIT_*` 并回读 UI 参数 |
+| `TSoftObjectPtr` 用 `SoftObjectPath` 赋值报 `Cannot nativize` | Python 里传已加载 UObject；校验器加跨进程回读 |
+| GameMode 用 `SpawnActor` spawn runner 时 `BeginPlay` 先于 `ConfigureForRun`，日志里树/时长是默认值 | 改 `SpawnActorDeferred` + `ConfigureForRun` + `FinishSpawningActor`（v1.6.0 打包 spawn 兜底同样潜在 bug） |
+| Skeleton 资产未落盘（新进程失效、Socket 重复累加） | 导入后 `save_directory` + 新进程回读验证 |
+| TestMap 历史 runner 干扰新用例 | `ue-project/clean_testmap_runners.py` 清空 + 命令行开关 deferred spawn |
+| 任务书数据（24fps/10.67s）与素材实际（60fps/4.25s）不符 | 以导入实测 + 既有五段采样为准，差异写进文档 |
+
+### 新增/更新的证据与脚本
+
+- 新增 `scripts/verify_realanim.py`：**36/36 PASS**（编译 / 导入 / real 时钟 / defer / 回退 /
+  Socket 位移·误差 / 跨文件长度一致），报告 `evidence/verify_realanim_report.json`；
+- 新增 `scripts/ue_import_realanim.py`、`scripts/ue_verify_imported_assets.py`、
+  `ue-project/clean_testmap_runners.py`；
+- 新增证据：`ue_import_realanim.log`、`ue_runtime_realanim.log`（real + 回退 + Socket 三段）、
+  `ue_build_v190.log`、`import_report_realanim.json`、`asset_verify_realanim.json`；
+- 刷新证据：`bt_build_report_animend.json` / `bt_validate_report_animend.json` /
+  `deps_report_animend.json`（v1.9.0 真实动画软引用）；
+- 文档：`docs/verification.md`（新增 v1.9.0 小节，并把「未验证：真实动画资产」移除）、
+  `docs/acceptance-matrix.md`（L3 改为真实动画 + Socket，新增 v1.9.0 证据索引）、`README.md`。
+
+### 边界（未验证，如实声明）
+
+- 只验证了单节点 `PlayAnimation`：AnimBP 状态机 / Montage / Notify / Retarget 未验；
+- 只验证 1 个骨骼 Socket（`WeaponSocket@hand_r`）+ 1 条动画（`AS_Combo_02`），
+  多 Socket/多剪辑、Socket 旋转跟随未断言；
+- v1.9.0 真实动画只在编辑器 `-game -nullrhi` 验证，**未重新打包**（L5 证据仍是 v1.6.0 模拟时钟）；
+- 骨骼数 UE RefSkeleton=97 vs Blender 审计=94：UE 含 FBX 全部节点（非变形骨），两者都按原始值记录。
+
+---
+
 ## 1.8.0 — 多 AI 规模对齐 Unity：8 AI / 30s / 59 次施放·59 次命中 / 0 异常
 
 v1.7.0 的 L4 Multi 只验了 4 AI / 10 秒（`casts=13 hits=13 minDist=169.7`）。本版把多 AI 用例

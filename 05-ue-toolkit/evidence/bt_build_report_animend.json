@@ -36,16 +36,18 @@
     {
       "node": "CastSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x97ba6707000) Class 'Class'>",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xbbb76819800) Class 'Class'>",
         "skill_id": "skill_a",
         "anim_clip_name": "Combo_Attack_02_All",
-        "duration": "1.7000000476837158",
+        "duration": "2.200000047683716",
         "cooldown": "0.0",
         "hit_radius": "500.0",
         "damage": "10.0",
         "anim_length": "4.25",
         "anim_end": "0.4000000059604645",
-        "retract_duration": "0.5"
+        "retract_duration": "0.800000011920929",
+        "anim_sequence": "<Object '/Game/Archer/AS_Combo_02.AS_Combo_02' (0xbbb86bfa000) Class 'AnimSequence'>",
+        "idle_sequence": "<Object '/Game/Archer/AS_Idle.AS_Idle' (0xbbb86bf9600) Class 'AnimSequence'>"
       }
     },
     {

@@ -13,7 +13,10 @@
   5. 制作单：check_recipe.log 出现 OK；
   6. 结构审计：fbx_audit.json 有网格/骨架/动作记录；
   7. 五段采样：five_segment JSON 恰好 5 个采样点（起/触达/极值/回收/结束）且帧序单调，
-     PNG 存在。
+     PNG 存在；
+  8. v1.1.0 真实骨骼资产：FBX 真实导入（骨骼 97 / 三段资产 Skeleton 一致 /
+     AS_Combo_02 4.250s）与「骨骼 Socket 随骨骼动画跟随」运行期证据
+     （SK_Archer 的 WeaponSocket@hand_r 挂道具，10 次采样位移 > 1cm、误差 < 1e-3 cm、PASS=1）。
 
 用法：
     python3 scripts/verify_ue_art.py [evidence_dir] [--log evidence/verify_ue_art.log]
@@ -82,6 +85,70 @@ def main(argv):
         text = read_text(p)
         ok = "Result: Succeeded" in text and not re.search(r"\b[Ee]rror\b", text)
         check(label, ok, "日志包含 Result: Succeeded 且无 error 行")
+
+    # ---------------------------------------------------------------- 1' 真实导入 + 骨骼 Socket（v1.1.0）
+    imp_p = os.path.join(evidence, "ue_import_realanim.log")
+    imp = read_text(imp_p) if os.path.exists(imp_p) else ""
+    if not imp:
+        check("真实骨骼 FBX 导入（ue_import_realanim.log）", False, "缺证据文件")
+    else:
+        legacy_ok = "cvar Interchange.FeatureFlags.Import.FBX before=True after=False" in imp
+        bones = re.search(r"mesh /Game/Archer/SK_Archer\.SK_Archer bones=(\d+)", imp)
+        combo = re.search(r"combo len=([\d.]+) frames=(\d+) fps=([\d.]+)", imp)
+        same_skel = "skeleton_matches_combo_idle=1" in imp
+        socket_ok = "sockets=1" in imp and "WeaponSocket|hand_r|" in imp
+        bones_n = int(bones.group(1)) if bones else -1
+        combo_ok = False
+        combo_detail = "missing"
+        if combo:
+            length = float(combo.group(1))
+            frames = int(combo.group(2))
+            fps = float(combo.group(3))
+            combo_ok = abs(length - 4.25) <= 0.02 and frames == 255 and abs(fps - 60.0) <= 0.01
+            combo_detail = "AS_Combo_02 len=%.3fs frames=%d fps=%.1f" % (length, frames, fps)
+        check("真实骨骼 FBX 导入（legacy 管线 + SK_Archer 骨骼约 94）",
+              legacy_ok and 90 <= bones_n <= 100 and same_skel and socket_ok,
+              "bones=%d legacy=%s skeleton一致=%s socket=WeaponSocket@hand_r %s"
+              % (bones_n, legacy_ok, same_skel, socket_ok))
+        check("导入动画长度与五段采样一致（4.250s / 255 帧 / 60fps）", combo_ok, combo_detail)
+
+    # ---------------------------------------------------------------- 8. 骨骼 Socket 随骨骼动画跟随（v1.1.0）
+    sk_p = os.path.join(evidence, "ue_skeletal_socket.log")
+    sk_log = read_text(sk_p) if os.path.exists(sk_p) else ""
+    m = re.search(r"\[ARTPROBE\] SKELETAL mesh=(\S+) bones=(\d+) sockets=(\d+) socket=(\S+) "
+                  r"socket_found=(\d) socket_bone=(\S+)", sk_log)
+    if not m:
+        check("骨骼 Socket 定义（SK_Archer 的 WeaponSocket@hand_r）", False, "找不到 SKELETAL mesh 行")
+    else:
+        mesh, bones, sockets, socket_name, found, socket_bone = m.groups()
+        check("骨骼 Socket 定义（SK_Archer 的 WeaponSocket@hand_r）",
+              mesh == "SK_Archer" and 90 <= int(bones) <= 100 and found == "1" and socket_bone == "hand_r",
+              "mesh=%s bones=%s socket=%s socket_found=%s socket_bone=%s"
+              % (mesh, bones, socket_name, found, socket_bone))
+
+    m = re.search(r"\[ARTPROBE\] SKELETAL anim seq=(\S+) animLen=([\d.]+)s play=(\d) clock=(\w+)", sk_log)
+    if not m:
+        check("骨骼 Socket 探针真实播放动画", False, "找不到 SKELETAL anim 行")
+    else:
+        seq, anim_len, play, clock = m.groups()
+        check("骨骼 Socket 探针真实播放动画（AS_Combo_02 / real 时钟）",
+              seq == "AS_Combo_02" and abs(float(anim_len) - 4.25) <= 0.02 and play == "1" and clock == "real",
+              "seq=%s animLen=%ss play=%s clock=%s" % (seq, anim_len, play, clock))
+
+    sample_errors = [float(x) for x in re.findall(r"\[ARTPROBE\] SKELETAL SAMPLE[^\n]*error_cm=([\d.eE+-]+)", sk_log)]
+    result = re.search(r"\[ARTPROBE\] SKELETAL SOCKET RESULT socket=(\S+) bone=(\S+) samples=(\d+) "
+                       r"max_disp_cm=([\d.eE+-]+) max_error_cm=([\d.eE+-]+) tolerance_cm=([\d.eE+-]+).*PASS=(\d)", sk_log)
+    if not result:
+        check("骨骼 Socket 跟随结果（位移 + 误差 + PASS）", False, "找不到 SKELETAL SOCKET RESULT 行")
+    else:
+        socket_name, bone, samples, max_disp, max_error, tolerance, passed = result.groups()
+        check("骨骼 Socket 跟随（取样 %s 次、位移 %s cm、误差 %s cm、PASS=%s）"
+              % (samples, max_disp, max_error, passed),
+              int(passed) == 1 and int(samples) >= 5 and len(sample_errors) >= 5
+              and max(sample_errors) < 1e-3 and float(max_disp) > 1.0,
+              "阈值 tolerance=%s cm；sample_error_max=%.6f"
+              % (tolerance, max(sample_errors) if sample_errors else -1))
+    check("骨骼 Socket 探针 socket_pass=1", "socket_pass=1" in sk_log, "DONE 行")
 
     # ---------------------------------------------------------------- 2. Socket 挂点跟随
     game_log_p = os.path.join(evidence, "artprobe_game.log")

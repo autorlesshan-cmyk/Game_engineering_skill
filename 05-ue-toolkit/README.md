@@ -1,21 +1,29 @@
 # ue-toolkit
 
-> ## 状态：v1.8.0（2026-12-10）——多 AI 规模对齐 Unity：8 AI / 30s / 59 次施放·59 次命中 / 0 异常
+> ## 状态：v1.9.0（2026-12-13）——真实骨骼动画时钟 + 骨骼 Socket 跟随：36/36 机器断言
 >
-> v1.8.0 把 L4 多 AI 用例从 4 AI / 10s 扩到**参数化 N（默认 8，可扩 16）**并跑满 **30 秒**（引擎世界时间），
-> 对齐 Unity 侧"8 只怪 + 1 目标 / 30 秒"那次验证：8 AI + 1 Dummy、30s、
-> **59 次施放 / 59 次命中**、**最小两两间距 137.8cm = 1.378m**（Unity 1.377m，同一几何口径）、
-> **0 异常 / 0 NaN / 0 重叠**；30 秒内 59942 帧、0 hitch（>50ms）、0 GC（`-nullrhi` headless 口径）。
-> 新增 `scripts/verify_swarm8.py` 对 `evidence/ue_runtime_swarm8.log` 做 **91 条断言（91/91 PASS）**。
+> v1.9.0 把此前标注「没做（无骨骼 FBX）」的两件事**真做真验**：
+> **① `animEnd` 从模拟时钟换成真实骨骼动画时钟**（真实 `AnimSequence` 在 AI 的 `SkeletalMeshComponent`
+> 上 `PlayAnimation`，`AnimLength = GetPlayLength()`，`animNorm = 动画实例已播放时长/真实长度`；
+> 未配置动画资产时回退旧模拟时钟，日志带 `clock=real|simulated`）；
+> **② 骨骼 Socket 随骨骼动画跟随**（`SK_Archer` 97 骨骼，`WeaponSocket@hand_r` 挂道具，
+> 真实播放 `AS_Combo_02`，10 次采样位移 **214.295cm**、与 `GetSocketTransform` 误差 **0.000000cm**）。
 >
-> v1.7.0 的能力保持：L4 四个专项运行期用例（Die 自毁 / EnterStun 打断 / 多 AI 冷却隔离 /
-> 对象复用）与 91/91 机器校验；v1.6.0 的 `animEnd` 动画覆盖、L1–L5 验收矩阵、macOS 打包运行保持。
+> 素材来自 `~/Desktop/Archer Animation Pack 1.0.unitypackage` 解包：`9CG_Archer.fbx` →
+> `/Game/Archer/SK_Archer`（97 骨骼）、`Combo_Attack_02_All.fbx` → `AS_Combo_02`
+> （**4.250s / 255 帧 / 60fps**，与五段采样证据一致）、`Idle.fbx` → `AS_Idle`（10.000s）。
+> 运行期（`-game -nullrhi`）：12s 内 5 次完整施放，全部 `clock=real animtime=1 playIdle=1`，
+> defer 0.329 → **switch `animNorm=0.400`（5/5，目标 0.400±0.05）**；
+> 模拟回退 `-btsimulatedfallback` 仍可用（`clock=simulated`）。
+> 新增 `scripts/verify_realanim.py`：**36/36 PASS**（编译 / 导入 / real 时钟 / 回退 / Socket / 跨文件一致）。
 >
-> 仍然成立的边界：UE 侧没有真实 FBX/Animator，动画用可测时钟模拟；对象复用验证的是
-> "destroy + 同位置重建"的 UE 等价语义（UE 没有 Unity 对象池）；多 AI 已验证 **8**，
-> 16 怪 / 多目标 / 不同树混跑未验。逐条见验收矩阵"未验证项"。
+> v1.8.0 能力保持：8 AI / 30s / 59 施放·59 命中、L4 四用例 91/91、v1.6.0 的 L1–L5 矩阵与打包运行。
 >
-> 移植待办见 `docs/ue-port-checklist.md`，逐层证据见 `docs/acceptance-matrix.md`。
+> 仍然成立的边界：只验了单节点 `PlayAnimation`（没有 AnimBP 状态机/Montage/Retarget）、
+> 1 个骨骼 Socket + 1 条动画、打包产物未重跑真实动画（L5 仍是 v1.6.0 模拟时钟）。
+> 逐条见验收矩阵「未验证项」。
+>
+移植待办见 `docs/ue-port-checklist.md`，逐层证据见 `docs/acceptance-matrix.md`。
 
 
 用 **UE 5.8 的 Python 编辑器脚本**，把我们的 JSON 行为树变成**真正的 UE 资产**，并验证它建对了。
@@ -36,6 +44,10 @@
 | L4 生命周期验证 | `RuntimeTestRunnerL4`（Die/Stun/Multi/Reuse 四模式）+ `scripts/verify_l4_evidence.py` | 四个专项用例运行期日志 + **91/91** 机器校验报告 |
 | 多 AI 规模验证 | `RuntimeTestRunnerL4` 的 Multi（`AiCount` 参数化，默认 8）+ `scripts/verify_swarm8.py` | **8 AI / 30s** 运行期日志 + **91/91** 机器校验（对齐 Unity 口径） |
 | 打包运行 | `RunUAT.sh BuildCookRun` + `AUTTestGameMode` | macOS Development `.app`（`-btpackagedtest` 入口） |
+| 真实骨骼资产导入 | `scripts/ue_import_realanim.py` | `SK_Archer`（97 骨骼 + `WeaponSocket@hand_r`）/ `AS_Combo_02` / `AS_Idle`（legacy FBX 管线） |
+| 真实动画时钟 | `BTTask_CastSkill` 的 `AnimSequence` 软引用 + `-btrealanim` | `clock=real` 运行期日志（切回 `animNorm=0.400`），未配置资产回退 `clock=simulated` |
+| 骨骼 Socket 跟随 | `ASkeletalSocketProbe` + `-realsocketprobe` | `[ARTPROBE] SKELETAL SOCKET RESULT ... PASS=1`（位移 >1cm、误差 <1e-3cm） |
+| 真实动画机器校验 | `scripts/verify_realanim.py` | 36 条断言（全 PASS 退出码 0）+ `evidence/verify_realanim_report.json` |
 
 ## 用法
 
@@ -121,6 +133,13 @@ C++ 编译:        animEnd 3 动作 + GameMode 3 动作，Result: Succeeded，0 
 L4 机器校验:     evidence/ue_runtime_l4.log → 91/91 checks passed（四用例全 PASS）    ✅
 打包运行 8s:     macOS Development .app 跑 BT_MonsterAnimEnd，hits=4、4/4 切回 0.400  ✅
 单元测试:        生成器参数 13/13、UE 环境探测 21/21                                ✅
+v1.9.0 真实导入:  SK_Archer 97 骨骼 + WeaponSocket@hand_r 1 个；AS_Combo_02 4.250s/255 帧/60fps；
+                 AS_Idle 10.000s/240 帧；三条资产同一 Skeleton（新进程回读）          ✅
+v1.9.0 animEnd:  clock=real play=1 animtime=1；defer 1.400s/0.329 → switch 1.700s/0.400（5/5）；
+                 回退 -btsimulatedfallback：clock=simulated play=0（旧路径仍在）      ✅
+v1.9.0 Socket:   SK_Archer WeaponSocket@hand_r 挂道具播放 AS_Combo_02：10 采样
+                 max_disp=214.295cm、max_error=0.000000cm（阈值 1e-3）、PASS=1        ✅
+v1.9.0 机器校验: scripts/verify_realanim.py → 36/36 PASS                              ✅
 ```
 
 逐层通过标准与未验证项见 `docs/acceptance-matrix.md`。
@@ -142,9 +161,13 @@ L4 机器校验:     evidence/ue_runtime_l4.log → 91/91 checks passed（四用
   其中 `ReactiveSelector`/`Guard` 是**等价替代**（用 UE 装饰器条件 + 组合节点/装饰器机制），语义差异见 `docs/ue-mapping.md`；
 - ~~动画同步没有实现~~ → **已补**：v1.6.0 `CastSkill` 支持 `animEnd`（收招挂起到动画进度到点），
   实测切回进度 0.400；
+- ~~UE 侧没有真实动画资产~~ → **已解决**：v1.9.0 真实导入 94 骨骼 Archer FBX（UE RefSkeleton 97），
+  `animEnd` 走真实播放时钟（`clock=real animtime=1`），回退路径保留；
 - ~~打包后运行未验证~~ → **已验**：v1.6.0 macOS Development 打包产物跑通（见 `docs/acceptance-matrix.md` L5）；
-- **UE 侧没有真实 Animator/动画资产**：`animEnd` 用可测动画时钟（`AnimLength`）模拟，不能推出"动画播放本身正确"；
-- **`CastBestSkill` 未接 animEnd**：多技能各自绑定不同剪辑未验；
+- **只做单节点 `PlayAnimation`**：AnimBP 状态机 / Montage / Notify / Retarget 未验（v1.9.0 边界）；
+- **`CastBestSkill` 未接真实动画**：多技能各自绑定不同剪辑未验；
+- **打包后真实动画未验**：v1.9.0 真实动画只在编辑器 `-game -nullrhi` 跑过，打包证据仍是 v1.6.0 模拟时钟；
+- **多骨骼 Socket / 多剪辑未验**：只验证 `WeaponSocket@hand_r` + `AS_Combo_02`，Socket 旋转跟随未断言；
 - **`animEnd` 的强制切回分支**（`reason=skill-end`）只有代码路径，运行期未构造"剪辑比技能长"用例；
 - **Windows 打包 / Shipping / 签名公证未验**：只做了 macOS Development；
 - **Mac Development archive 需要补全**：UAT 只复制 app 壳，`ditto` 从 stage 产物补全后运行通过（Distribution 未验）；

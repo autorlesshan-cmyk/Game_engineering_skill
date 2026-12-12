@@ -1,170 +1,107 @@
 {
-  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_swarm8.json",
+  "json": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_animend.json",
   "asset_dir": "/Game/AI",
   "created": [
     {
-      "depth": 2,
-      "node": "SelectTarget",
-      "ue": "BTTask_SelectTarget"
+      "depth": 1,
+      "node": "CastSkill",
+      "ue": "BTTask_CastSkill"
     },
     {
-      "depth": 2,
-      "node": "IsTargetValid",
-      "ue": "BTTask_IsTargetValid"
-    },
-    {
-      "depth": 2,
-      "node": "LockTarget",
-      "ue": "BTTask_LockTarget"
-    },
-    {
-      "depth": 2,
-      "node": "MoveToTarget",
-      "ue": "BTTask_MoveToTarget"
-    },
-    {
-      "depth": 2,
-      "node": "CastBestSkill",
-      "ue": "BTTask_CastBestSkill"
-    },
-    {
-      "depth": 2,
+      "depth": 1,
       "node": "Wait",
       "ue": "BTTask_Wait"
     },
     {
       "depth": 1,
-      "node": "Sequence",
-      "ue": "BTComposite_Sequence"
-    },
-    {
-      "depth": 1,
-      "node": "ReturnToSpawn",
-      "ue": "BTTask_ReturnToSpawn"
+      "node": "Log",
+      "ue": "BTTask_Log"
     },
     {
       "depth": 0,
-      "node": "Selector",
-      "ue": "BTComposite_Selector"
+      "node": "Sequence",
+      "ue": "BTComposite_Sequence"
     }
   ],
   "unsupported": [],
   "errors": [],
-  "blackboard_keys_added": [
-    "TargetActor",
-    "bTargetLocked"
-  ],
+  "blackboard_keys_added": [],
   "blackboard": {
-    "path": "/Game/AI/BT_MonsterSwarm8_BB.BT_MonsterSwarm8_BB",
+    "path": "/Game/AI/BT_MonsterAnimEnd_BB.BT_MonsterAnimEnd_BB",
     "state": "created"
   },
-  "reused": false,
+  "reused": true,
   "warnings": [],
   "props_applied": [
     {
-      "node": "SelectTarget",
+      "node": "CastSkill",
       "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x6bf44eb9800) Class 'Class'>",
-        "target_key": "TargetActor",
-        "radius": "2000.0"
-      }
-    },
-    {
-      "node": "IsTargetValid",
-      "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x6bf44eb9800) Class 'Class'>",
-        "target_key": "TargetActor"
-      }
-    },
-    {
-      "node": "LockTarget",
-      "values": {
-        "target_key": "TargetActor",
-        "lock_key": "bTargetLocked"
-      }
-    },
-    {
-      "node": "MoveToTarget",
-      "values": {
-        "target_key": "TargetActor",
-        "stop_distance": "180.0",
-        "move_speed": "300.0"
-      }
-    },
-    {
-      "node": "CastBestSkill",
-      "values": {
-        "target_class": "<Object '/Script/UETasks.TargetDummy' (0x6bf44eb9800) Class 'Class'>",
-        "default_cooldown": "4.0",
-        "duration": "0.4000000059604645",
+        "target_class": "<Object '/Script/UETasks.TargetDummy' (0xbbb76819800) Class 'Class'>",
+        "skill_id": "skill_a",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "duration": "2.200000047683716",
+        "cooldown": "0.0",
         "hit_radius": "500.0",
         "damage": "10.0",
-        "skill_ids": "[\"skill_a\", \"skill_b\"]",
-        "skill_cooldowns": "[6.000000, 5.000000]"
+        "anim_length": "4.25",
+        "anim_end": "0.4000000059604645",
+        "retract_duration": "0.800000011920929",
+        "anim_sequence": "<Object '/Game/Archer/AS_Combo_02.AS_Combo_02' (0xbbb86bfa000) Class 'AnimSequence'>",
+        "idle_sequence": "<Object '/Game/Archer/AS_Idle.AS_Idle' (0xbbb86bf9600) Class 'AnimSequence'>"
       }
     },
     {
-      "node": "ReturnToSpawn",
+      "node": "Log",
       "values": {
-        "arrive_distance": "80.0",
-        "move_speed": "300.0"
+        "text": "animend-cycle-done",
+        "log_warning": "False"
       }
     }
   ],
-  "asset": "/Game/AI/BT_MonsterSwarm8.BT_MonsterSwarm8",
+  "decorators_applied": [
+    {
+      "node": "CastSkill",
+      "is_root": false,
+      "applied": [
+        {
+          "type": "Repeater",
+          "ue": "BTDecorator_Loop",
+          "props": {
+            "num_loops": "(DefaultValue=3,Key=\"\")"
+          }
+        }
+      ]
+    }
+  ],
+  "asset": "/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd",
   "dump": [
     {
       "depth": 0,
-      "class": "BTComposite_Selector",
-      "name": "BTComposite_Selector_0",
-      "decorators": []
-    },
-    {
-      "depth": 1,
       "class": "BTComposite_Sequence",
-      "name": "BTComposite_Sequence_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_SelectTarget",
-      "name": "BTTask_SelectTarget_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_IsTargetValid",
-      "name": "BTTask_IsTargetValid_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_LockTarget",
-      "name": "BTTask_LockTarget_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_MoveToTarget",
-      "name": "BTTask_MoveToTarget_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_CastBestSkill",
-      "name": "BTTask_CastBestSkill_0",
-      "decorators": []
-    },
-    {
-      "depth": 2,
-      "class": "BTTask_Wait",
-      "name": "BTTask_Wait_0",
+      "name": "BTComposite_Sequence_1",
       "decorators": []
     },
     {
       "depth": 1,
-      "class": "BTTask_ReturnToSpawn",
-      "name": "BTTask_ReturnToSpawn_0",
+      "class": "BTTask_CastSkill",
+      "name": "BTTask_CastSkill_1",
+      "decorators": [
+        {
+          "class": "BTDecorator_Loop",
+          "num_loops": "(DefaultValue=3,Key=\"\")"
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Wait",
+      "name": "BTTask_Wait_1",
+      "decorators": []
+    },
+    {
+      "depth": 1,
+      "class": "BTTask_Log",
+      "name": "BTTask_Log_1",
       "decorators": []
     }
   ],

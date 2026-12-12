@@ -1,8 +1,14 @@
 {
   "name": "BT_MonsterAnimEnd",
   "blackboard": [
-    { "key": "TargetActor", "type": "Object" },
-    { "key": "bTargetLocked", "type": "Bool" }
+    {
+      "key": "TargetActor",
+      "type": "Object"
+    },
+    {
+      "key": "bTargetLocked",
+      "type": "Bool"
+    }
   ],
   "root": {
     "type": "Sequence",
@@ -10,23 +16,40 @@
       {
         "type": "CastSkill",
         "decorators": [
-          { "type": "Repeater", "args": { "NumLoops": 3 } }
+          {
+            "type": "Repeater",
+            "args": {
+              "NumLoops": 3
+            }
+          }
         ],
         "args": {
           "skillId": "skill_a",
-          "duration": 1.7,
+          "duration": 2.2,
           "cooldown": 0.0,
           "hitRadius": 500,
           "damage": 10,
           "targetClass": "/Script/UETasks.TargetDummy",
           "animClipName": "Combo_Attack_02_All",
+          "animSequence": "/Game/Archer/AS_Combo_02.AS_Combo_02",
+          "idleSequence": "/Game/Archer/AS_Idle.AS_Idle",
           "animLength": 4.25,
           "animEnd": 0.4,
-          "retractDuration": 0.5
+          "retractDuration": 0.8
         }
       },
-      { "type": "Wait", "args": { "seconds": 0.5 } },
-      { "type": "Log", "args": { "text": "animend-cycle-done" } }
+      {
+        "type": "Wait",
+        "args": {
+          "seconds": 0.5
+        }
+      },
+      {
+        "type": "Log",
+        "args": {
+          "text": "animend-cycle-done"
+        }
+      }
     ]
   }
 }

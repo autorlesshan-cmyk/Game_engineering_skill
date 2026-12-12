@@ -1,0 +1,66 @@
+# UE 真实骨骼资产导入实测（2026-12-13，ue-toolkit v1.9.0）
+# 工程：/Users/hanzijian/Documents/ue-cpp（UE 5.8.4，模块 UETasks + UETasksEditor）
+# 素材：~/Desktop/Archer Animation Pack 1.0.unitypackage 解包（tar -xzf 后每个 guid 目录 asset = FBX）
+#   /tmp/archer-fbx/9CG_Archer.fbx           2297120 B
+#   /tmp/archer-fbx/Combo_Attack_02_All.fbx  1596032 B
+#   /tmp/archer-fbx/Idle.fbx                 1837312 B
+# 导入脚本：~/Documents/ue-cpp/import_archer_assets.py（副本 scripts/ue_import_realanim.py）
+# 命令：
+#   UnrealEditor-Cmd UETasks.uproject -ExecutePythonScript="import_archer_assets.py /tmp/realanim/import_report.json" \
+#       -unattended -nosplash -nullrhi -abslog=/tmp/realanim/import_editor.log -stdout
+# 关键工程事实：
+#   * UE 5.8 默认走 Interchange 导入 FBX；动画-only FBX 在 Interchange 下报“提供的源数据中没有要导入的内容”，
+#     需设 CVar Interchange.FeatureFlags.Import.FBX=0 切回 legacy FBX 管线，并显式给 FbxImportUI.mesh_type_to_import
+#     （Python 枚举名是 unreal.FBXImportType.FBXIT_SKELETAL_MESH / FBXIT_ANIMATION）。
+#   * 同一 Skeleton（SK_Archer_Skeleton）绑定三条资产，动画可直接在 SK_Archer 上播放。
+# 导入结果（新进程回读，证明落盘而不是同进程内存态）：
+#   SK_Archer        骨骼 97（按 RefSkeleton 全量；Blender 审计记 94，见文末说明）
+#   WeaponSocket     1 个，骨骼 hand_r，相对变换全 0
+#   AS_Combo_02      长度 4.250s / 255 帧 / 60fps（与 ue-art-skill evidence/five_segment_Combo_Attack_02_All.json
+#                    的 fps=60、duration_s=4.25 一致）
+#   AS_Idle          长度 10.000s / 240 帧 / 24fps
+# 与任务书给定数据的差异（如实记录）：任务书写“Combo_Attack_02_All 256 帧 / 24fps / 结束约 10.67s、帧 71≈2.96s”；
+# 实测 FBX 存的是 60fps：帧范围 1..256（255 个间隔）→ 4.25s，f71 = 1.167s。导入长度 4.250s 与既有
+# five_segment 采样证据一致，因此以实测为准，不按任务书修正数值。
+# 骨骼 97 vs Blender 审计 94：UE 的 RefSkeleton 含 FBX 全部节点（多出 Weapon_Bow_L/R、Bow_String 等非变形骨）；
+# 两者都保留原始数值，不做“凑 94”的改写。
+# 以下为 [UE-IMPORT] / [UE-ASSET] 行原样摘录（未改写）。
+# ============================================================================
+
+## 1) 导入（legacy FBX 管线 + Socket 创建 + 保存回读）
+[2026.12.12-16.55.17:216][  2]LogPython: [UE-IMPORT] engine=5.8.4-58902052+++UE5+Release-5.8 fbx_dir=/tmp/archer-fbx dest=/Game/Archer
+[2026.12.12-16.55.17:234][  2]LogPython: [UE-IMPORT] cvar Interchange.FeatureFlags.Import.FBX before=True after=False
+[2026.12.12-16.55.17:262][  2]LogPython: [UE-IMPORT] cleaned /Game/Archer deleted_assets=0 dir_exists=False
+[2026.12.12-16.55.18:551][  2]LogPython: [UE-IMPORT] mesh import paths=['/Game/Archer/SK_Archer.SK_Archer']
+[2026.12.12-16.55.18:568][  2]LogTemp: [ARTTOOLS] skeletal stats SK_Archer: bones=97 sockets=0 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton socket_details=[]
+[2026.12.12-16.55.18:568][  2]LogTemp: [ARTTOOLS] skeletal bones SK_Archer: [root,pelvis,spine_01,spine_02,spine_03,spine_04,spine_05,neck_01,neck_02,head,clavicle_l,upperarm_l,lowerarm_l,lowerarm_twist_02_l,lowerarm_twist_01_l,hand_l,index_metacarpal_l,index_01_l,index_02_l,index_03_l,middle_metacarpal_l,middle_01_l,middle_02_l,middle_03_l,thumb_01_l,thumb_02_l,thumb_03_l,pinky_metacarpal_l,pinky_01_l,pinky_02_l,pinky_03_l,ring_metacarpal_l,ring_01_l,ring_02_l,ring_03_l,Weapon_Bow_L,Bow_String,upperarm_twist_01_l,upperarm_twist_02_l,clavicle_r,upperarm_r,lowerarm_r,lowerarm_twist_02_r,lowerarm_twist_01_r,hand_r,pinky_metacarpal_r,pinky_01_r,pinky_02_r,pinky_03_r,ring_metacarpal_r,ring_01_r,ring_02_r,ring_03_r,middle_metacarpal_r,middle_01_r,middle_02_r,middle_03_r,index_metacarpal_r,index_01_r,index_02_r,index_03_r,thumb_01_r,thumb_02_r,thumb_03_r,Weapon_Bow_R,Arrow_M,upperarm_twist_01_r,upperarm_twist_02_r,Arrow_Holder_01,Arrow_Holder_02,Bow_Holder_M,Bow_Holder1,thigh_r,calf_r,foot_r,ball_r,calf_twist_02_r,calf_twist_01_r,thigh_twist_01_r,thigh_twist_02_r,thigh_l,calf_l,foot_l,ball_l,calf_twist_02_l,calf_twist_01_l,thigh_twist_01_l,thigh_twist_02_l,ik_foot_root,ik_foot_l,ik_foot_r,ik_hand_root,ik_hand_gun,ik_hand_l,ik_hand_r,interaction,center_of_mass]
+[2026.12.12-16.55.18:568][  2]LogPython: [UE-IMPORT] mesh /Game/Archer/SK_Archer.SK_Archer bones=97 sockets=0 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-16.55.18:590][  2]LogPython: [UE-IMPORT] skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-16.55.18:699][  2]LogTemp: [ARTTOOLS] save skeletal mesh sockets result=0 (../../../../../../hanzijian/Documents/ue-cpp/Content/Archer/SK_Archer.uasset)
+[2026.12.12-16.55.18:699][  2]LogTemp: [ARTTOOLS] skeletal socket WeaponSocket on SK_Archer bone=hand_r bone_index=44 created=1 saved=1 readback_bone=hand_r rel_loc=X=0.000 Y=0.000 Z=0.000 rel_rot=P=0.000000 Y=0.000000 R=0.000000
+[2026.12.12-16.55.18:744][  2]LogPython: [UE-IMPORT] saved mesh /Game/Archer/SK_Archer.SK_Archer
+[2026.12.12-16.55.18:765][  2]LogPython: [UE-IMPORT] saved skeleton /Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-16.55.18:785][  2]LogTemp: [ARTTOOLS] skeletal stats SK_Archer: bones=97 sockets=1 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton socket_details=[WeaponSocket|hand_r|X=0.000 Y=0.000 Z=0.000|P=0.000000 Y=0.000000 R=0.000000]
+[2026.12.12-16.55.18:785][  2]LogTemp: [ARTTOOLS] skeletal bones SK_Archer: [root,pelvis,spine_01,spine_02,spine_03,spine_04,spine_05,neck_01,neck_02,head,clavicle_l,upperarm_l,lowerarm_l,lowerarm_twist_02_l,lowerarm_twist_01_l,hand_l,index_metacarpal_l,index_01_l,index_02_l,index_03_l,middle_metacarpal_l,middle_01_l,middle_02_l,middle_03_l,thumb_01_l,thumb_02_l,thumb_03_l,pinky_metacarpal_l,pinky_01_l,pinky_02_l,pinky_03_l,ring_metacarpal_l,ring_01_l,ring_02_l,ring_03_l,Weapon_Bow_L,Bow_String,upperarm_twist_01_l,upperarm_twist_02_l,clavicle_r,upperarm_r,lowerarm_r,lowerarm_twist_02_r,lowerarm_twist_01_r,hand_r,pinky_metacarpal_r,pinky_01_r,pinky_02_r,pinky_03_r,ring_metacarpal_r,ring_01_r,ring_02_r,ring_03_r,middle_metacarpal_r,middle_01_r,middle_02_r,middle_03_r,index_metacarpal_r,index_01_r,index_02_r,index_03_r,thumb_01_r,thumb_02_r,thumb_03_r,Weapon_Bow_R,Arrow_M,upperarm_twist_01_r,upperarm_twist_02_r,Arrow_Holder_01,Arrow_Holder_02,Bow_Holder_M,Bow_Holder1,thigh_r,calf_r,foot_r,ball_r,calf_twist_02_r,calf_twist_01_r,thigh_twist_01_r,thigh_twist_02_r,thigh_l,calf_l,foot_l,ball_l,calf_twist_02_l,calf_twist_01_l,thigh_twist_01_l,thigh_twist_02_l,ik_foot_root,ik_foot_l,ik_foot_r,ik_hand_root,ik_hand_gun,ik_hand_l,ik_hand_r,interaction,center_of_mass]
+[2026.12.12-16.55.18:786][  2]LogPython: [UE-IMPORT] socket ensured=WeaponSocket present=1 bone=hand_r count=1
+[2026.12.12-16.55.18:988][  2]LogPython: [UE-IMPORT] combo import paths=['/Game/Archer/AS_Combo_02.AS_Combo_02']
+[2026.12.12-16.55.19:384][  2]LogPython: [UE-IMPORT] saved combo /Game/Archer/AS_Combo_02.AS_Combo_02
+[2026.12.12-16.55.19:402][  2]LogTemp: [ARTTOOLS] anim stats AS_Combo_02: len=4.2500s frames=255 fps=60.000 track_bones=97 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-16.55.19:402][  2]LogPython: [UE-IMPORT] combo /Game/Archer/AS_Combo_02.AS_Combo_02 len=4.2500s frames=255 fps=60.000 skeleton_match=1
+[2026.12.12-16.55.19:578][  2]LogPython: [UE-IMPORT] idle import paths=['/Game/Archer/AS_Idle.AS_Idle']
+[2026.12.12-16.55.19:713][  2]LogPython: [UE-IMPORT] saved idle /Game/Archer/AS_Idle.AS_Idle
+[2026.12.12-16.55.19:726][  2]LogTemp: [ARTTOOLS] anim stats AS_Idle: len=10.0000s frames=240 fps=24.000 track_bones=97 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-16.55.19:726][  2]LogPython: [UE-IMPORT] idle /Game/Archer/AS_Idle.AS_Idle len=10.0000s frames=240 fps=24.000 skeleton_match=1
+[2026.12.12-16.55.19:748][  2]LogPython: [UE-IMPORT] checks combo_len=4.2500 expected=4.2500 five_segment=4.25 bones=97
+[2026.12.12-16.55.19:848][  2]LogPython: [UE-IMPORT] saved directory /Game/Archer
+[2026.12.12-16.55.19:874][  2]LogPython: [UE-IMPORT] assets [{'name': 'SK_Archer', 'class': 'SkeletalMesh'}, {'name': 'SK_Archer_Skeleton', 'class': 'Skeleton'}, {'name': 'AS_Combo_02', 'class': 'AnimSequence'}, {'name': 'AS_Idle', 'class': 'AnimSequence'}]
+[2026.12.12-16.55.19:893][  2]LogPython: [UE-IMPORT] REPORT_WRITTEN /tmp/realanim/import_report.json
+[2026.12.12-16.55.19:915][  2]LogPython: [UE-IMPORT] DONE ok=1 errors=0 warnings=0 report=/tmp/realanim/import_report.json
+
+## 2) 新进程回读（load_asset 从磁盘重新加载）
+[2026.12.12-17.01.00:748][  2]LogPython: [UE-ASSET] mesh bones=97 sockets=1 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton socket=['WeaponSocket|hand_r|X=0.000 Y=0.000 Z=0.000|P=0.000000 Y=0.000000 R=0.000000']
+[2026.12.12-17.01.00:748][  2]LogPython: [UE-ASSET] bone_names=root,pelvis,spine_01,spine_02,spine_03,spine_04,spine_05,neck_01,neck_02,head,clavicle_l,upperarm_l,lowerarm_l,lowerarm_twist_02_l,lowerarm_twist_01_l,hand_l,index_metacarpal_l,index_01_l,index_02_l,index_03_l,middle_metacarpal_l,middle_01_l,middle_02_l,middle_03_l,thumb_01_l,thumb_02_l,thumb_03_l,pinky_metacarpal_l,pinky_01_l,pinky_02_l,pinky_03_l,ring_metacarpal_l,ring_01_l,ring_02_l,ring_03_l,Weapon_Bow_L,Bow_String,upperarm_twist_01_l,upperarm_twist_02_l,clavicle_r,upperarm_r,lowerarm_r,lowerarm_twist_02_r,lowerarm_twist_01_r,hand_r,pinky_metacarpal_r,pinky_01_r,pinky_02_r,pinky_03_r,ring_metacarpal_r,ring_01_r,ring_02_r,ring_03_r,middle_metacarpal_r,middle_01_r,middle_02_r,middle_03_r,index_metacarpal_r,index_01_r,index_02_r,index_03_r,thumb_01_r,thumb_02_r,thumb_03_r,Weapon_Bow_R,Arrow_M,upperarm_twist_01_r,upperarm_twist_02_r,Arrow_Holder_01,Arrow_Holder_02,Bow_Holder_M,Bow_Holder1,thigh_r,calf_r,foot_r,ball_r,calf_twist_02_r,calf_twist_01_r,thigh_twist_01_r,thigh_twist_02_r,thigh_l,calf_l,foot_l,ball_l,calf_twist_02_l,calf_twist_01_l,thigh_twist_01_l,thigh_twist_02_l,ik_foot_root,ik_foot_l,ik_foot_r,ik_hand_root,ik_hand_gun,ik_hand_l,ik_hand_r,interaction,center_of_mass
+[2026.12.12-17.01.00:749][  2]LogPython: [UE-ASSET] combo len=4.2500 frames=255 fps=60.000 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-17.01.00:749][  2]LogPython: [UE-ASSET] idle len=10.0000 frames=240 fps=24.000 skeleton=/Game/Archer/SK_Archer_Skeleton.SK_Archer_Skeleton
+[2026.12.12-17.01.00:749][  2]LogPython: [UE-ASSET] skeleton_matches_combo_idle=1
+[2026.12.12-17.01.00:749][  2]LogPython: [UE-ASSET] DONE ok=1 -> /tmp/realanim/asset_verify.json

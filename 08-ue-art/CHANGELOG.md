@@ -1,5 +1,43 @@
 # Changelog
 
+## v1.1.0 — 真实骨骼动画对齐 + 骨骼 Socket 随动画跟随（真跑真验）
+
+v1.0.0 的已知边界是「本工程没有骨骼 FBX，骨骼 Socket 随骨骼动画跟随待补」。
+v1.1.0 用 `Archer Animation Pack 1.0` 的真实 FBX 把这一段补上，并真跑取证。
+
+### 新增
+
+- `scripts/ue_import_realanim.py`：真实骨骼 FBX 导入 UE（引擎内 Python）——
+  `9CG_Archer.fbx` → `/Game/Archer/SK_Archer`（97 骨骼 + `WeaponSocket@hand_r`）、
+  `Combo_Attack_02_All.fbx` → `AS_Combo_02`（4.250s / 255 帧 / 60fps）、
+  `Idle.fbx` → `AS_Idle`（10.000s）；处理 UE 5.8 两个坑：动画-only FBX 必须关 Interchange
+  走 legacy 管线；`unreal.FBXImportType.FBXIT_*` 枚举名写错会静默导成 StaticMesh；
+  导入后 `save_directory` + 新进程回读，防止 Skeleton 只在内存里；
+- `scripts/ue_verify_imported_assets.py`：新进程 `load_asset` 回读导入资产
+  （骨骼数 / Socket / 动画长度 / 帧率 / Skeleton 一致性）；
+- `scripts/verify_ue_art.py` 扩展：新增真实导入断言 + **骨骼 Socket 随骨骼动画跟随**断言，
+  共 **16/16 PASS**（`evidence/verify_ue_art.log`）；
+- 证据：
+  - `evidence/ue_import_realanim.log`（导入 + 新进程回读）；
+  - `evidence/ue_skeletal_socket.log`（骨骼 Socket 运行期：10 采样、位移 214.295cm、误差 0.000000cm、PASS=1）；
+  - `evidence/asset_verify_realanim.json`、`evidence/compile_editor_v190.log`。
+
+### 文档
+
+- `SKILL.md`：第 3 节「UE 侧边界」改为已验证；新增 4.1b 骨骼 Socket 小节（做法 + 命令 + 关键日志）；
+  L3 接入行加入骨骼 Socket；参考列表补两个新脚本；
+- `README.md`：能做什么 / 三件事表 / 已知边界更新；新增 v1.1.0 小节；
+- `references/case-real-asset.md`：新增 4b 节记录真实导入与骨骼 Socket 验证，更新未验证项与 L3 结论。
+
+### 已知边界（未验证，如实声明）
+
+- 只验证 **1 个骨骼 Socket（`WeaponSocket@hand_r`）+ 1 条动画（`AS_Combo_02`）**，未测多 Socket/多剪辑；
+- 只断言道具**位置**跟随（误差 < 1e-3 cm），未逐帧比对旋转/缩放；
+- 未验证骨骼重定向（Retarget）、AnimBP 状态机、Montage/Notify；
+- 骨骼数 UE RefSkeleton=97 vs Blender 审计=94：UE 含 FBX 全部节点（非变形骨），两者都按原始值记录。
+
+---
+
 ## v1.0.0 — 2026-12-12
 
 首个 UE 版发布。方法与 Unity 版美术 skill（natural-language-game-art-v2）对齐，

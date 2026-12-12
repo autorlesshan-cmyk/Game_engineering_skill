@@ -20,9 +20,9 @@
 
 | 层 | 查什么 | UE 侧怎么验 | 通过标准 | 当前状态 | 证据（`evidence/`） |
 |---|---|---|---|---|---|
-| **L1 结构** | 节点类/参数/树形/黑板/装饰器/依赖闭合 | `run_ue.py` 生成 + `validate_bt.py`（独立进程回读）+ `deps_report.py` + 单元测试 | 生成报告 `ok=true` 且无 warning/unsupported；校验全 true；依赖 `independent=true` | ✅ | `bt_build_report_animend.json`、`bt_validate_report_animend.json`（**10/10**）、`deps_report_animend.json`、`unit_tests_v160.txt` |
+| **L1 结构** | 节点类/参数/树形/黑板/装饰器/依赖闭合 | `run_ue.py` 生成 + `validate_bt.py`（独立进程回读）+ `deps_report.py` + 单元测试 | 生成报告 `ok=true` 且无 warning/unsupported；校验全 true；依赖 `independent=true` | ✅ | `bt_build_report_animend.json`、`bt_validate_report_animend.json`（**10/10**，v1.9.0 含真实动画软引用跨进程回读）、`deps_report_animend.json`（v1.9.0：5 项）、`unit_tests_v160.txt` |
 | **L2 行为** | 选敌/锁定/移动/施放/命中/冷却回退/抢占/黑板 | `-game -nullrhi` 真跑，读 `~/Library/Logs/UETasks/UETasks.log` 的 `[BT]`/`[TEST]` 行 | 每个行为都有对应日志行且与预期一致；命中数/伤害账目一致 | ✅ | `ue_runtime_full.log`、`ue_runtime_parity.log`、`ue_runtime_animend.log`、`ue_runtime_full_v160.log` |
-| **L3 动画** | `animEnd` 收招切回进度 | 可测动画时钟（`Elapsed / AnimLength`）+ 运行期日志 | 切回时 `animNorm ∈ 目标 animEnd ±0.05`；defer/switch 成对；命中判定不受影响 | ✅ | `ue_runtime_animend.log`（4/4 次 `animNorm=0.400`） |
+| **L3 动画** | `animEnd` 收招切回进度 + **真实骨骼动画时钟** + **骨骼 Socket 随动画跟随** | 真实 `AnimSequence` 在 AI 的 `SkeletalMeshComponent` 上 `PlayAnimation`，`animNorm = 动画实例已播放时长 / 剪辑真实长度`（日志 `clock=real animtime=1`）；未配置动画资产回退 `clock=simulated`；`scripts/verify_realanim.py` 机器断言 | 切回时 `animNorm ∈ 目标 animEnd ±0.05`；defer 早于 switch；`clock=real` 且 `animtime=1`；模拟回退仍可用；骨骼 Socket 道具位移 >1cm、与 `GetSocketTransform` 误差 <1e-3cm | ✅（v1.9.0：36/36 机器断言） | `ue_runtime_realanim.log`（5/5 次 `animNorm=0.400` + 回退段 + Socket 段）、`ue_import_realanim.log`、`ue_build_v190.log`、`verify_realanim_report.json` |
 | **L4 生命周期** | 回出生点/死亡/冷却/打断/复用（4 个专项用例）+ 多 AI 规模 | `-game` 运行期日志 + `scripts/verify_l4_evidence.py`（4 用例 91/91）+ `scripts/verify_swarm8.py`（8 AI/30s 91/91） | 死亡销毁且其他 AI 不受影响；EnterStun 打断施放（Aborted + 收招不执行 + 冷却照常开始）；**8 AI / 30s：59 次施放 / 59 次命中、最小间距 137.8cm（1.378m）、0 重叠、0 异常、0 NaN、冷却按 AI 隔离**；destroy 后同位置重建、树/缓存复位 | ✅（4/4 专项用例 + 8 AI/30s 群体验证，机器校验 91/91 + 91/91） | `ue_runtime_l4.log`、`l4_verify_report.json`、**`ue_runtime_swarm8.log`、`swarm8_verify_report.json`**、`place_l4_{die,stun,multi,reuse}_report.json`、`place_swarm8_report.json`、`bt_{build,validate}_report_{die,stun,multi,swarm8}.json`、`deps_report_{die,stun,multi,swarm8}.json` |
 | **L5 打包** | 打包产物能跑同一棵树 | `RunUAT.sh BuildCookRun` → 运行 `.app` | BuildCookRun `BUILD SUCCESSFUL`；打包运行日志与编辑器 `-game` 一致（树 tick/命中/animEnd 切回） | ✅ | `ue_package_v160.log`、`ue_runtime_packaged.log`、`package_artifacts_v160.txt`、`ue_runtime_packaged_attempt1.log` |
 
@@ -119,7 +119,10 @@ Dummy 从 `hp=100` 打到 `hp=60`（`hits=4`、每发 `dmg=10`），账目一致
 
 ---
 
-## L3 动画（animEnd）
+## L3 动画（animEnd + 真实骨骼动画 + 骨骼 Socket）
+
+> v1.9.0（2026-12-13）起 L3 从「模拟时钟」升级为**真实骨骼动画时钟**；
+> v1.6.0 的模拟时钟路径保留为**回退路径**（无动画资产时使用），两条路径都必须有日志证据。
 
 ### 语义（与 Unity 侧对齐）
 
@@ -127,71 +130,121 @@ Dummy 从 `hp=100` 打到 `hp=60`（`hits=4`、每发 `dmg=10`），账目一致
 直到动画进度 ≥ `animEnd` 才执行，避免硬切。Unity 侧实测切回进度 `0.395 / 0.400`
 （见 `behavior-skill-v2/docs/animation-alignment.md`）。
 
-UE 侧没有真实 Animator，用**可测动画时钟**模拟：`animNorm = 施放经过时间 / AnimLength`。
+UE 侧有两条时钟：
+
+| 路径 | 触发 | 长度来源 | 进度来源 | 日志 |
+|---|---|---|---|---|
+| **real**（v1.9.0） | 节点配置 `AnimSequence` 软引用且加载/播放成功 | `UAnimSequence::GetPlayLength()`（剪辑真实长度） | `UAnimSingleNodeInstance::GetCurrentTime()`（AI 的 `SkeletalMeshComponent` 上真实播放进度） | `clock=real animtime=1 play=1` |
+| **simulated**（v1.6.0 回退） | 未配置 `AnimSequence`，或加载/播放失败 | 配置 `AnimLength`；`<=0` 时 `Duration / AnimEnd` 反推 | 施放经过时间 `Elapsed / AnimLength` | `clock=simulated play=0 animtime=0` |
+
 `BTTask_CastSkill` 参数：
 
 | 参数 | 默认 | 含义 |
 |---|---|---|
-| `AnimClipName` | `None` | 绑定剪辑名（只用于日志/长度校验） |
-| `AnimLength` | `0` | 剪辑长度（秒）；`<=0` 时按 `Duration / AnimEnd` 反推 |
+| `AnimSequence` | None | 真实动画剪辑软引用；配置后走 real 时钟 |
+| `IdleSequence` | None | 切回时真实播放的 idle 动画（可选） |
+| `AnimClipName` | `None` | 绑定剪辑名（只用于日志/对照） |
+| `AnimLength` | `0` | simulated 路径的剪辑长度；real 路径被真实长度覆盖（日志 `configLen=`） |
 | `AnimEnd` | `1.0` | 只用前多少比例（0~1） |
 | `RetractDuration` | `0.5` | 收招时长：`Duration - RetractDuration` 起提交"切回 idle" |
 
+骨骼 Socket 语义：Socket 定义在**骨骼网格资产**上（`USkeletalMeshSocket`，`WeaponSocket@hand_r`），
+道具 `AttachToComponent(SkelMesh, SocketName, SnapToTarget)` 后，世界坐标由
+`SkelMesh->GetSocketTransform(SocketName, RTS_World)` 驱动，随骨骼动画**逐帧跟随**。
+
 ### 通过标准
 
-1. 收招时刻有 `[BT] animEnd defer ... animNorm≈0.282 animEnd=0.400`（不是立即切）；
-2. 到点有 `[BT] animEnd switch ... animNorm` 满足 `|animNorm - animEnd| <= 0.05`；
-3. 多次施放/循环施放都满足，且 defer 次数 = switch 次数；
-4. `animEnd` 不影响命中：命中仍发生在 `Duration * 0.6`。
+1. real 路径：`[BT] skill start ... clock=real play=1`，`animLen` = 剪辑真实长度；
+2. real 路径：存在 `[BT] animEnd defer ... animNorm < animEnd`（不是提交即切）；
+3. real 路径：`[BT] animEnd switch ... clock=real animtime=1 playIdle=1 reason=anim-end`，
+   且 `|animNorm - animEnd| <= 0.05`，多次施放都满足；
+4. `animEnd` 不影响命中：命中仍发生在 `Duration * 0.6`；
+5. 回退路径：树里没有 `AnimSequence` 时日志必须是 `clock=simulated`，且切回仍发生；
+6. 骨骼 Socket：真实播放动画期间道具位移 `> 1cm`，与 `GetSocketTransform` 误差 `< 1e-3 cm`，
+   采样点 ≥5；
+7. `python3 scripts/verify_realanim.py` 全 PASS。
 
-### 本轮实测（`Duration=1.70`、`AnimLength=4.25`、`AnimEnd=0.4`、`RetractDuration=0.5`）
+### 本轮实测（v1.9.0，`trees/monster_animend.json`：`Duration=2.2`、`AnimEnd=0.4`、`RetractDuration=0.8`、`AnimSequence=AS_Combo_02`）
 
-`0.4 × 4.250 = 1.700s`，`1.200s` 处的收招事件对应 `1.200 / 4.250 = 0.282`。
+真实剪辑：`AS_Combo_02` 长度 **4.250s**（255 帧 / 60fps，由 FBX 导入实测）。
+`0.4 × 4.250 = 1.700s`，`1.400s` 处的收招事件对应 `1.400 / 4.250 = 0.329`。
 
 | 项 | 期望 | 实测 | 偏差 |
 |---|---|---|---|
-| 收招事件时刻 / 动画进度 | — | `1.200s / animNorm=0.282` | 原硬切点 |
-| 实际切回 idle 时刻 | 1.700s | `1.700s`（4/4 次） | 0 |
-| 切回时动画进度 | `0.400` | **`0.400`（4/4 次）** | **0**（允许 ±0.05） |
-| 命中时刻 | 1.02s（`1.70*0.6`） | `1.02s`（4/4 次） | 0 |
-| 命中/伤害账目 | 4×10 | `hits=4`、`hp=60` | 0 |
+| 时钟类型 | real | `clock=real play=1`（6 次施放） | 0 |
+| 真实剪辑长度 | 4.250s | `animLen=4.250s`（= `GetPlayLength()`） | 0 |
+| 收招事件时刻 / 动画进度 | — | `1.400s` / `animNorm=0.329` | defer 早于到点 |
+| 实际切回 idle 时刻 | 1.700s | `1.700s`（5/5 次完整施放） | 0 |
+| 切回时动画进度 | `0.400` | **`0.400`（5/5 次）** | **0**（允许 ±0.05） |
+| 切回进度来源 | 动画实例 | `animtime=1`（5/5） | 0 |
+| 切回 idle 真实播放 | 播放 | `playIdle=1`（5/5） | 0 |
+| 命中时刻 | 1.32s（`2.2*0.6`） | `hits=5`、`hp=50`（每发 10） | 0 |
+| 回退路径 | `clock=simulated` 仍可用 | `-btsimulatedfallback`（`BT_MonsterFull`）：`clock=simulated play=0`、切回 `animNorm=1.000` | 0 |
+| 骨骼 Socket 位移 | > 1cm | **214.295 cm**（10 采样） | 远超阈值 |
+| 骨骼 Socket 误差 | < 1e-3 cm | **0.000000 cm**（10/10） | 0 |
 
-原始日志（`ue_runtime_animend.log`，原样摘录）：
+原始日志（`ue_runtime_realanim.log`，原样摘录）：
 
 ```
-[BT] skill start id=skill_a cast=1 duration=1.70s ... animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.50s
-[BT] skill phase id=skill_a name=hit elapsed=1.02s (60%)
-[BT] skill hit id=skill_a target=TargetDummy_0 class=TargetDummy dmg=10
-[BT] animEnd defer skill=skill_a clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s
-[BT] animEnd switch skill=skill_a clip=idle from=Combo_Attack_02_All elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1
-[BT] skill end id=skill_a elapsed=1.70s animNorm=0.400 lastSwitchNorm=0.400
+[BT] skill start id=skill_a cast=1 duration=2.20s ... animClip=Combo_Attack_02_All animLen=4.250s animEnd=0.400 retract=0.80s clock=real play=1
+[BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.000 animEnd=0.400 clock=real configLen=4.250s (real 长度覆盖配置值)
+[BT] animEnd defer skill=skill_a cast=1 clip=idle elapsed=1.400s animNorm=0.329 animEnd=0.400 due=1.700s bindLen=4.250s clock=real seq=AS_Combo_02 played=1.400s
+[BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400
+[BT] animEnd switch skill=skill_a cast=1 ... elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end reached=1 clock=real seq=AS_Combo_02 played=1.700s animtime=1 playIdle=1
+[BT] skill end id=skill_a cast=1 elapsed=2.20s animNorm=0.118 lastSwitchNorm=0.400 clock=real seq=AS_Combo_02
+
+# 回退段（-btsimulatedfallback，BT_MonsterFull）
+[BT] skill start id=melee_01 cast=1 ... animClip=None animLen=1.200s animEnd=1.000 retract=0.50s clock=simulated play=0
+[BT] animEnd switch ... animNorm=1.000 ... clock=simulated seq=None played=0.000s animtime=0 playIdle=0
+
+# 骨骼 Socket 段（-realsocketprobe）
+[ARTPROBE] SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r ...
+[ARTPROBE] SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+[ARTPROBE] SKELETAL SOCKET RESULT socket=WeaponSocket bone=hand_r samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 attached=1 anim_play=1 pass_samples=1 pass_moved=1 pass_follow=1 PASS=1
 ```
 
-复现命令：
+复现命令（v1.9.0）：
 
 ```bash
-cd ~/Documents/ue-cpp
-DSH_TREE=/Game/AI/BT_MonsterAnimEnd.BT_MonsterAnimEnd DSH_RUN_SECONDS=8 \
-DSH_RUNNER_CLASS=RuntimeTestRunnerFull \
-"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd" \
-  "$HOME/Documents/ue-cpp/UETasks.uproject" -run=pythonscript \
-  -script="$HOME/Documents/ue-cpp/place_tree_runner.py" -nullrhi -unattended -nosplash -stdout
+UE="/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd"
+PROJ="$HOME/Documents/ue-cpp/UETasks.uproject"
 
-"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd" \
-  "$HOME/Documents/ue-cpp/UETasks.uproject" /Game/Maps/TestMap \
-  -game -nullrhi -unattended -nosplash -stdout
-# 日志：~/Library/Logs/UETasks/UETasks.log
+# 1) 导入真实骨骼 FBX（幂等；从 unitypackage 解包到 /tmp/archer-fbx）
+cd ~/Desktop/ue-toolkit
+"$UE" "$PROJ" -ExecutePythonScript="scripts/ue_import_realanim.py /tmp/realanim/import_report.json" \
+  -unattended -nosplash -nullrhi -stdout
+
+# 2) 重新生成 animEnd 树（真实动画软引用）+ 跨进程校验 + 依赖
+python3 run_ue.py "$PROJ" trees/monster_animend.json /Game/AI
+
+# 3) 清空地图里的历史 runner（一次性；之后由 GameMode 命令行开关 spawn）
+"$UE" "$PROJ" -ExecutePythonScript="$HOME/Documents/ue-cpp/clean_testmap_runners.py" \
+  -unattended -nosplash -nullrhi -stdout
+
+# 4) 三个运行期用例
+"$UE" "$PROJ" /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout -btrealanim
+"$UE" "$PROJ" /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout -btsimulatedfallback
+"$UE" "$PROJ" /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout -realsocketprobe
+
+# 5) 机器断言
+python3 scripts/verify_realanim.py    # 36/36 PASS
 ```
 
 ### 未验证项
 
-- **真实 Animator/AnimNotify/动画资产**：UE 侧没有 FBX 动画资产，动画时钟是模拟；
-  不能从这条证据推出"UE 的动画播放本身正确"；
-- **多技能各自绑定不同剪辑**：`CastBestSkill` 还没有 `animEnd` 参数，多技能剪辑绑定未验；
-- **打断时的 animEnd**：v1.7.0 L4 已补"被打断的 cast 不执行 defer/switch"（`cast=1` 无 animEnd 日志，
-  `cast=2` 才有）；"打断后主动切回 idle"当前语义就是不做，未验也不打算做；
-- **默认路径（`AnimEnd=1.0`、`AnimLength<=0` 反推）**：见 L4 回归说明（`BT_MonsterFull` 旧树重跑，
-  `animLen=1.200s animEnd=1.000` 的 defer/switch 行为，证明确实不破坏老树，但没有独立断言"反推长度=Duration"）。
+- **AnimBP 状态机 / Montage / Notifies / Retarget**：本轮只做了单节点 `PlayAnimation` 播放路径；
+- **多技能各自绑定不同剪辑**：`CastBestSkill` 还没有 `AnimSequence` 参数，多剪辑绑定未验；
+- **打断时的 animEnd**：v1.7.0 L4 已补"被打断的 cast 不执行 defer/switch"；real 时钟下打断同样不做切回，
+  未单独跑 real+打断组合用例；
+- **打包后的真实动画**：v1.9.0 真实动画只在编辑器 `-game -nullrhi` 验证；L5 打包证据仍是 v1.6.0 模拟时钟；
+- **多骨骼 Socket / 多剪辑**：只验证 `WeaponSocket@hand_r` + `AS_Combo_02`；
+- **Socket 旋转跟随**：只断言了位置（`error_cm`），没有逐帧比对道具与骨骼的旋转/缩放。
+
+### 历史：v1.6.0 模拟时钟（已由 v1.9.0 取代，保留为回退路径证据）
+
+v1.6.0 用 `animNorm = Elapsed / AnimLength` 模拟，4/4 次切回 `animNorm=0.400`；
+证据 `ue_runtime_animend.log`，实现说明见 `docs/verification.md` 的 v1.6.0 小节。
+该路径现在是 `clock=simulated` 回退分支，v1.9.0 用 `-btsimulatedfallback` 重新取证。
 
 ---
 
@@ -439,6 +492,17 @@ UE="/Users/Shared/Epic Games/UE_5.8/Engine"
   其它树（战斗全链路/巡逻/parity）没有逐个打包重跑。
 
 ---
+
+## 证据索引（v1.9.0）
+
+| 文件（`evidence/`） | 内容 |
+|---|---|
+| `ue_import_realanim.log` | 真实骨骼 FBX 导入：legacy 管线 / SK_Archer 97 骨骼 / WeaponSocket@hand_r 1 个 / AS_Combo_02 4.250s 255 帧 60fps / AS_Idle 10.000s / 新进程回读 |
+| `ue_runtime_realanim.log` | A 真实动画时钟（5 次切回 0.400、defer 0.329、animtime=1、playIdle=1）+ B 模拟回退 + C 骨骼 Socket（10 采样、位移 214.295cm、误差 0） |
+| `ue_build_v190.log` | v1.9.0 编译日志（Result: Succeeded，0 error） |
+| `import_report_realanim.json` / `asset_verify_realanim.json` | 导入报告 / 新进程资产回读报告 |
+| `bt_build_report_animend.json` / `bt_validate_report_animend.json` / `deps_report_animend.json` | v1.9.0 重新生成 animEnd 树：生成 ok / 校验 10/10（含真实动画软引用跨进程回读）/ 依赖 5 项 independent |
+| `verify_realanim_report.json` / `verify_realanim.log` | `scripts/verify_realanim.py` 机器断言 **36/36 PASS** |
 
 ## 证据索引（v1.8.0）
 

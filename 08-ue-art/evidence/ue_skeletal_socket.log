@@ -1,0 +1,31 @@
+# UE 骨骼 Socket 随骨骼动画跟随实测（2026-12-13，ue-art-skill v1.1.0）
+# 工程：/Users/hanzijian/Documents/ue-cpp（UE 5.8.4），SK_Archer 由 9CG_Archer.fbx 真实导入（97 骨骼）。
+# 验证链路：
+#   1) 编辑器工具在 SK_Archer 上创建骨骼 Socket WeaponSocket（骨骼 hand_r，相对变换全 0）并保存；
+#   2) 运行期 ASkeletalSocketProbe（-game -nullrhi）：SkeletalMeshComponent 载入 SK_Archer，
+#      在 Socket WeaponSocket 上挂 SM_TestCube 道具（AttachToComponent SnapToTarget + 相对变换清零）；
+#   3) 真实播放 AS_Combo_02（Combo_Attack_02_All，4.250s / 60fps / 255 帧），在 10 个时间点采样
+#      道具世界坐标 vs SkelMesh->GetSocketTransform(WeaponSocket, RTS_World) 期望坐标。
+# 判定：位移 > 1cm、误差 < 1e-3 cm。
+# 命令：
+#   UnrealEditor-Cmd UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout \
+#       -realsocketprobe -abslog=/tmp/realanim/socket_probe.log
+# 结果：10/10 采样 error_cm=0.000000；最大位移 214.295cm；PASS=1。
+# 以下为 [ARTPROBE] SKELETAL 行原样摘录（未改写）。
+# ============================================================================
+[2026.12.12-17.00.34:961][  0]LogTemp: [ARTPROBE] SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r bone=hand_r bone_index=44
+[2026.12.12-17.00.35:022][  0]LogTemp: [ARTPROBE] SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+[2026.12.12-17.00.35:023][  0]LogTemp: [ARTPROBE] SKELETAL attach prop=SkeletalPropActor_0 parent=SkelMesh socket=WeaponSocket attached=1 prop_loc=(-47.7683,-584.3012,104.4664) socket_loc=(-47.7683,-584.3012,104.4664)
+[2026.12.12-17.00.35:023][  0]LogTemp: [ARTPROBE] SKELETAL schedule samples=10 interval=0.50s first=0.20s finish=6.00s
+[2026.12.12-17.00.35:490][330]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=0 t=0.20 prop=(23.6880,-545.1144,168.7023) socket=(23.6880,-545.1144,168.7023) bone=(23.6880,-545.1144,168.7023) error_cm=0.000000 disp_cm=0.000
+[2026.12.12-17.00.35:680][329]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=1 t=0.70 prop=(33.2525,-481.3630,78.4416) socket=(33.2525,-481.3630,78.4416) bone=(33.2525,-481.3630,78.4416) error_cm=0.000000 disp_cm=110.918
+[2026.12.12-17.00.35:866][328]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=2 t=1.20 prop=(50.6940,-606.4539,107.0055) socket=(50.6940,-606.4539,107.0055) bone=(50.6940,-606.4539,107.0055) error_cm=0.000000 disp_cm=91.095
+[2026.12.12-17.00.36:053][327]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=3 t=1.70 prop=(50.9866,-590.7246,152.3016) socket=(50.9866,-590.7246,152.3016) bone=(50.9866,-590.7246,152.3016) error_cm=0.000000 disp_cm=55.628
+[2026.12.12-17.00.36:243][325]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=4 t=2.20 prop=(53.4965,-463.1334,134.6785) socket=(53.4965,-463.1334,134.6785) bone=(53.4965,-463.1334,134.6785) error_cm=0.000000 disp_cm=93.632
+[2026.12.12-17.00.36:428][325]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=5 t=2.70 prop=(-22.8667,-406.3035,85.7668) socket=(-22.8667,-406.3035,85.7668) bone=(-22.8667,-406.3035,85.7668) error_cm=0.000000 disp_cm=168.268
+[2026.12.12-17.00.36:622][324]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=6 t=3.20 prop=(27.2698,-519.5975,66.2706) socket=(27.2698,-519.5975,66.2706) bone=(27.2698,-519.5975,66.2706) error_cm=0.000000 disp_cm=105.623
+[2026.12.12-17.00.36:808][323]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=7 t=3.70 prop=(-25.1438,-496.9922,89.2726) socket=(-25.1438,-496.9922,89.2726) bone=(-25.1438,-496.9922,89.2726) error_cm=0.000000 disp_cm=104.926
+[2026.12.12-17.00.37:006][322]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=8 t=4.20 prop=(-23.9342,-496.0146,93.3299) socket=(-23.9342,-496.0146,93.3299) bone=(-23.9342,-496.0146,93.3299) error_cm=0.000000 disp_cm=101.782
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL SAMPLE i=9 t=4.70 prop=(-24.0877,-495.4266,93.3954) socket=(-24.0877,-495.4266,93.3954) bone=(-24.0877,-495.4266,93.3954) error_cm=0.000000 disp_cm=102.091
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL SOCKET RESULT socket=WeaponSocket bone=hand_r samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 attached=1 anim_play=1 pass_samples=1 pass_moved=1 pass_follow=1 PASS=1
+[2026.12.12-17.00.37:204][322]LogTemp: [ARTPROBE] SKELETAL DONE socket_pass=1

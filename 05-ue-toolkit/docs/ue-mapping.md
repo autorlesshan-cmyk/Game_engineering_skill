@@ -49,35 +49,43 @@ v1.6.0 不改节点清单，只给 `CastSkill` 补 `animEnd` 动画覆盖参数�
 `Inverter`/`Guard`/`Repeater` 用复合/装饰器形态），生成报告 `bt_build_report_parity.json`
 的 `created` 覆盖 23 类节点，校验报告 13/13 全 true。
 
-## v1.6.0 animEnd 动画覆盖（CastSkill）
+## animEnd 动画覆盖（CastSkill，v1.6.0 模拟 → v1.9.0 真实动画）
 
 Unity 侧语义：技能只使用绑定动画剪辑的前 `animEnd`（0~1）比例；收招的“切回 idle”延后到
 动画进度到达 `animEnd` 再执行，避免硬切（Unity 实测切回时 `animNorm=0.395/0.400`，见
 `behavior-skill-v2/docs/animation-alignment.md`）。
 
-UE 侧没有真实 Animator，用**可测动画时钟**模拟：`animNorm = 施放经过时间 / AnimLength`。
-`BTTask_CastSkill` 新增 4 个参数：
+**v1.9.0 起两条时钟**：
+
+| 时钟 | 触发 | `animNorm` | 日志 |
+|---|---|---|---|
+| **real** | 节点配置 `AnimSequence` 软引用，且 AI Pawn 有 `SkeletalMeshComponent`、剪辑加载成功 | `UAnimSingleNodeInstance::GetCurrentTime()` / `AnimSequence::GetPlayLength()`（真实播放进度） | `clock=real play=1 animtime=1` |
+| **simulated**（v1.6.0 回退） | 未配置动画资产 / 加载播放失败 | 施放经过时间 / `AnimLength` | `clock=simulated play=0 animtime=0` |
+
+`BTTask_CastSkill` 参数（v1.9.0 全量）：
 
 | 参数 | 类型 | 默认 | 行为 |
 |---|---|---|---|
-| `AnimClipName` | FName | None | 绑定剪辑名，只用于日志/长度校验（UE 不真正播放动画） |
-| `AnimLength` | float | 0 | 剪辑长度（秒）；<=0 时按 `Duration / AnimEnd` 反推 |
+| `AnimSequence` | TSoftObjectPtr<UAnimSequence> | None | **真实动画剪辑**；配置后走 real 时钟，`AnimLength` 取 `GetPlayLength()` |
+| `IdleSequence` | TSoftObjectPtr<UAnimSequence> | None | 切回时真实播放的 idle 动画（real 路径） |
+| `AnimClipName` | FName | None | 绑定剪辑名，只用于日志/对照 |
+| `AnimLength` | float | 0 | simulated 回退路径的剪辑长度；real 路径被真实长度覆盖（日志 `configLen=`）；`<=0` 时按 `Duration / AnimEnd` 反推 |
 | `AnimEnd` | float | 1.0 | 只用前多少比例（0~1）；收招切回延后到该进度 |
 | `RetractDuration` | float | 0.5 | 收招时长：`Duration - RetractDuration` 起提交“切回 idle”事件 |
 
-行为：
+行为（两条时钟一致）：
 
-- 收招事件提交时若 `animNorm < AnimEnd`，挂起并打
-  `[BT] animEnd defer skill=... clip=idle elapsed=1.200s animNorm=0.282 animEnd=0.400 due=1.700s bindLen=4.250s`；
-- 到点执行挂起的切回并打
-  `[BT] animEnd switch skill=... clip=idle from=... elapsed=1.700s animNorm=0.400 target=0.400 bindLen=4.250s reason=anim-end`；
+- 收招事件提交时若 `animNorm < AnimEnd`，挂起并打 `[BT] animEnd defer ...`（带 `clock=real|simulated`）；
+- 到点执行挂起的切回并打 `[BT] animEnd switch ... reason=anim-end`（real 路径另有
+  `[BT] animEnd real seq=AS_Combo_02 animLen=4.250s animNorm=0.400 animEnd=0.400` 汇总行）；
 - 技能结束仍未到点（剪辑比技能长 / animEnd 太大）→ 结束前强制切回，`reason=skill-end`，如实记录实际进度；
+- real 路径切回 idle 时真实 `PlayAnimation(IdleSequence, true)`（`playIdle=1`）；
 - `animEnd` 只限制终点，**不改命中判定**（仍是 `Duration * 0.6` 的球形判定）。
 
-实测（`Duration=1.70`、`AnimLength=4.25`、`AnimEnd=0.4`，树 `BT_MonsterAnimEnd`，`CastSkill{Loop:3}`）：
-4 次完整施放的 defer 都在 `1.200s / animNorm=0.282`，switch 都在 `1.700s / animNorm=0.400
-（目标 0.400，偏差 0）`；第 5 次在 8 秒截止时被中断。命中仍发生在 `elapsed=1.02s`，
-`hits=4`、Dummy `hp=60`。证据 `evidence/ue_runtime_animend.log`。
+运行期实测（v1.9.0，`BT_MonsterAnimEnd` + `AS_Combo_02` 4.250s）：defer 1.400s/`animNorm=0.329`
+→ switch 1.700s/`animNorm=0.400`（5/5，`animtime=1 playIdle=1`）；未配置动画的 `BT_MonsterFull`
+回退 `clock=simulated` 仍可用。证据 `evidence/ue_runtime_realanim.log`，机器断言
+`scripts/verify_realanim.py`（36/36 PASS）。参数与实现细节见 `docs/verification.md` 的 v1.9.0 小节。
 
 ## v1.5.0 新增的 9 个节点
 

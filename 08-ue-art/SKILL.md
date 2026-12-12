@@ -3,8 +3,8 @@ name: ue-art
 description: Take a character, prop or monster asset from "we have a model and some animations" to "it is correctly wired into Unreal Engine", and prove each step. Covers the production sheet, grey-box structural checks (Blender), five-point action sampling, UE wiring (Socket attachment points, first-frame visibility ordering, Data Validation), and layered L1-L5 acceptance. Engine-agnostic Blender/recipe scripts are shared with the Unity art skill (natural-language-game-art). Do NOT use for: designing AI behavior (use monster-behavior-design), building levels (use plan-to-playable-whitebox), or judging pure art quality.
 compatibility: 需要 Blender（命令行）+ Unreal Engine（5.x，项目启用 PythonScriptPlugin）；脚本只用 Python 标准库（Blender 侧用 bpy，UE 侧用 unreal 模块）。
 metadata:
-  version: "1.0.0"
-  status: "UE 侧三件事已在真实工程真跑取证（Socket 挂点跟随 / 可见性时序 / Data Validation）；骨骼动画对齐待真实骨骼 FBX 后再验（已用 Unity 包 archer FBX 演示五段采样复用能力）"
+  version: "1.1.0"
+  status: "UE 侧三件事 + 真实骨骼动画对齐全部在真实工程真跑取证：Socket 挂点跟随 / 可见性时序 / Data Validation / 骨骼 Socket 随骨骼动画跟随（真实 94 骨骼 FBX 导入，v1.1.0 新增）"
 ---
 
 # UE 美术资产验收：从资产到可用
@@ -100,10 +100,13 @@ PY="${PLOT_PYTHON:-python3}"   # 画 PNG 需要 Pillow；没有就只出 JSON
 - 动作首尾是否可循环、是否有跳帧；
 - 位移类动作（冲锋/跳劈）要看根位移与脚是否打滑。
 
-**UE 侧边界（如实声明）**：五段采样在 Blender 里做，引擎无关，直接复用。
-"骨骼动画在 UE 里对齐"（骨骼重定向、AnimBP 状态机、Socket 随骨骼跟随）需要真实骨骼 FBX
-进入 UE 工程才能验；本仓库证据用 Unity 包的 archer FBX（Combo_Attack_02_All.fbx）证明
-采样与审计脚本的复用能力，UE 侧骨骼动画对齐**待真实 FBX 后补**（见 `references/case-real-asset.md` 的"未验证项"）。
+**UE 侧边界（v1.1.0 已补）**：五段采样在 Blender 里做，引擎无关，直接复用。
+"骨骼动画在 UE 里对齐"（真实 FBX 导入、Socket 随骨骼动画跟随）已在 v1.1.0 用
+`Archer Animation Pack 1.0` 的真实 94 骨骼 FBX 真跑取证：
+`9CG_Archer.fbx` → `SK_Archer`（UE RefSkeleton 97）、`Combo_Attack_02_All.fbx` → `AS_Combo_02`
+（4.250s / 255 帧 / 60fps，与五段采样一致）、`WeaponSocket@hand_r` 挂道具随 `AS_Combo_02` 跟踪
+（位移 214.295cm、误差 0.000000cm）。仍未验：AnimBP 状态机 / Montage / Notify / 骨骼重定向
+（见 `references/case-real-asset.md` 的"未验证项"）。
 
 ---
 
@@ -134,6 +137,39 @@ UE 的生产做法：**Socket 定义在网格资产上**（`UStaticMeshSocket` /
 ```bash
 "$UE" UETasks.uproject /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout -artprobe
 ```
+
+#### 4.1b 骨骼 Socket 随骨骼动画跟随（v1.1.0 已验证）
+
+上一节验证的是**组件 Socket**（静态网格随组件变换）。骨骼动画的标准做法是
+**骨骼网格资产上的 Socket**（`USkeletalMeshSocket`，挂在某根骨骼上）：
+
+1. 编辑器侧 `UArtAssetTools::EnsureSocketOnSkeletalMesh(mesh, SocketName, BoneName, Loc, Rot)`
+   幂等创建/校准 Socket 并保存资产（`WeaponSocket@hand_r`）；
+2. 运行期 `AttachToComponent(SkeletalMeshComp, SocketName, SnapToTarget)` + 相对变换清零，
+   道具世界坐标 = `SkeletalMeshComp->GetSocketTransform(SocketName, RTS_World)`；
+3. `USkeletalMeshComponent` 必须 `AlwaysTickPoseAndRefreshBones`（`-nullrhi` 不渲染时也要刷新骨骼），
+   本例用单节点模式 `SetAnimationMode(AnimationSingleNode)` + `PlayAnimation(序列, false)` 真实播放；
+4. 多点采样断言：位移 > 1cm、与 Socket 期望坐标误差 < 1e-3 cm。
+
+```bash
+# 工程：~/Documents/ue-cpp；先按 scripts/ue_import_realanim.py 导入 SK_Archer / AS_Combo_02
+"$UE" "$PROJ" /Game/Maps/TestMap -game -nullrhi -unattended -nosplash -stdout -realsocketprobe
+```
+
+关键日志（`evidence/ue_skeletal_socket.log`，原样）：
+
+```
+[ARTPROBE] SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r bone_index=44
+[ARTPROBE] SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+[ARTPROBE] SKELETAL SAMPLE i=5 t=2.70 prop=(-22.8667,-406.3035,85.7668) socket=(...) error_cm=0.000000 disp_cm=168.268
+[ARTPROBE] SKELETAL SOCKET RESULT ... samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 PASS=1
+```
+
+**UE 5.8 导入真实 FBX 的两个坑**（脚本 `scripts/ue_import_realanim.py` 已处理）：
+① 默认 Interchange 管线导入动画-only FBX 会报「提供的源数据中没有要导入的内容」，
+要设 CVar `Interchange.FeatureFlags.Import.FBX 0` 走 legacy 管线；
+② Python 枚举名是 `unreal.FBXImportType.FBXIT_SKELETAL_MESH / FBXIT_ANIMATION`，
+写成 `FbxImportType` 会静默失败、把骨骼网格导成 StaticMesh。
 
 ### 4.2 可见性时序（对应 Unity VisibilityGate）
 
@@ -199,7 +235,7 @@ UE="<UE安装>/Engine/Binaries/Mac/UnrealEditor-Cmd"
 |---|---|---|
 | L1 结构 | 制作单字段齐全；灰模检查无阻断项 | `check_recipe` 输出 + `fbx_audit.json` |
 | L2 动作 | 五段采样 + 双方位，判定帧位置正确 | `five_segment_*.json/.png` |
-| L3 接入 | Socket 挂点跟随、无首帧闪现 | `-game` 日志 `[ARTPROBE] ... PASS=1` |
+| L3 接入 | 组件 Socket 挂点跟随、无首帧闪现；**骨骼 Socket 随骨骼动画跟随**（v1.1.0） | `-game` 日志 `[ARTPROBE] ... PASS=1`（静态网格）+ `[ARTPROBE] SKELETAL SOCKET RESULT ... PASS=1`（骨骼） |
 | L3' 资产 | Data Validation 通过/警告清点 | `ue_validate_report.json` |
 | L4 生命周期 | 池复用、死亡、切场景后状态正确 | 日志（PoolReset 本轮未验，如实标注） |
 | L5 观感 | 用户终验 | 主观，不反推技术层 |
@@ -225,6 +261,8 @@ UE="<UE安装>/Engine/Binaries/Mac/UnrealEditor-Cmd"
 - `scripts/blender_fbx_audit.py`：Blender FBX 结构审计
 - `scripts/blender_five_segment.py`：五段动作采样（采样 + 出图双模式）
 - `scripts/ue_validate.py`：UE 资产校验（Data Validation + 结构统计，引擎内运行）
-- `scripts/verify_ue_art.py`：证据断言（机器可判，PASS/FAIL 退出码）
+- `scripts/ue_import_realanim.py`：真实骨骼 FBX 导入 UE（legacy 管线 + Skeleton 绑定 + 骨骼 Socket，v1.1.0）
+- `scripts/ue_verify_imported_assets.py`：新进程回读导入资产（骨骼数/Socket/动画长度/帧率，v1.1.0）
+- `scripts/verify_ue_art.py`：证据断言（机器可判，PASS/FAIL 退出码；v1.1.0 起 16 条，含骨骼 Socket）
 - `references/case-real-asset.md`：真实验证案例（跑法、关键日志、未验证项）
 - `evidence/`：全部运行证据（编译日志、-game 日志、校验报告、五段采样输出）

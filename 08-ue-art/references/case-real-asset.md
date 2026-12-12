@@ -107,7 +107,7 @@ EditorValidatorSubsystem: checked=32 valid=32 invalid=0 warnings=17 skipped=0 un
 clip=Combo_Attack_02_All，60 fps，256 帧，4.25s，骨架 root（94 骨骼）。
 五段帧序单调（10→71→80→81→256），起段未回退（start_fallback=False）。
 
-## 4. archer FBX 来源（本工程没有骨骼 FBX 的如实处理）
+## 4. archer FBX 来源（v1.0.0：本工程没有骨骼 FBX 的如实处理；v1.1.0 已真实导入）
 
 `/tmp/archer-work/*.fbx` 首次不存在，从
 `~/Desktop/Archer Animation Pack 1.0.unitypackage` 重新解包：
@@ -122,14 +122,41 @@ for d in */; do p=$(head -1 "$d/pathname"); [[ "$p" == *.fbx* ]] && cp "$d/asset
 
 ---
 
+## 4b. v1.1.0 更新：真实骨骼 FBX 已导入并验证骨骼 Socket
+
+v1.0.0 时本工程没有骨骼 FBX；v1.1.0 从 `~/Desktop/Archer Animation Pack 1.0.unitypackage`
+解包，把 3 个真实 FBX 导入 UE 工程（`scripts/ue_import_realanim.py`）：
+
+| 资产 | 结果 |
+|---|---|
+| `/Game/Archer/SK_Archer`（`9CG_Archer.fbx`） | 骨骼 **97**（UE RefSkeleton 全量；Blender 审计 94，差值是非变形骨） |
+| `SK_Archer` 的 Socket | `WeaponSocket@hand_r`，恰好 1 个，相对变换全 0 |
+| `/Game/Archer/AS_Combo_02`（`Combo_Attack_02_All.fbx`） | **4.250s / 255 帧 / 60fps**，与 `five_segment_Combo_Attack_02_All.json` 的 `duration_s=4.25 / fps=60` 一致 |
+| `/Game/Archer/AS_Idle`（`Idle.fbx`） | 10.000s / 240 帧 / 24fps |
+
+运行期验证（`ASkeletalSocketProbe`，`-realsocketprobe`）：`SkeletalMeshComponent` 载入
+`SK_Archer`，把 `SM_TestCube` 道具挂到 `WeaponSocket`，真实播放 `AS_Combo_02`，10 个时间点
+采样道具世界坐标 vs `GetSocketTransform(WeaponSocket, RTS_World)`：
+
+```
+[ARTPROBE] SKELETAL mesh=SK_Archer bones=97 sockets=1 socket=WeaponSocket socket_found=1 socket_bone=hand_r ...
+[ARTPROBE] SKELETAL anim seq=AS_Combo_02 animLen=4.250s play=1 clock=real
+[ARTPROBE] SKELETAL SOCKET RESULT ... samples=10 max_disp_cm=214.295 max_error_cm=0.000000 tolerance_cm=0.0010 PASS=1
+```
+
+**结论：骨骼 Socket 随骨骼动画跟随已验证**（位移 214.295cm > 1cm，误差 0.000000cm < 1e-3cm）。
+证据：`evidence/ue_skeletal_socket.log`、`evidence/ue_import_realanim.log`、
+`evidence/asset_verify_realanim.json`、`evidence/compile_editor_v190.log`；
+导入脚本 `scripts/ue_import_realanim.py`，回读脚本 `scripts/ue_verify_imported_assets.py`。
+机器断言：`scripts/verify_ue_art.py` → 16/16 PASS（`evidence/verify_ue_art.log`）。
+
 ## 5. 未验证项（如实声明）
 
-1. **UE 侧骨骼动画对齐**：本工程没有骨骼 FBX。五段采样/结构审计用 archer FBX 证明了
-   Blender 脚本的复用能力；UE 里"SkeletalMesh + 骨骼 Socket（hand_r 等）随骨骼动画跟随、
-   动画重定向、AnimBP 接入"待真实骨骼 FBX 导入工程后补验。运行期探针当前覆盖的是
-   **组件 Socket（静态网格）**路径，代码路径与骨骼 Socket 相同（都是
-   `AttachToComponent(..., SocketName, SnapToTarget)` + `GetSocketTransform`），
-   但未经骨骼动画实测，不算已验证。
+1. ~~**UE 侧骨骼动画对齐**：本工程没有骨骼 FBX~~ → **v1.1.0 已补**（见 4b 节）；
+   仍未验：**骨骼重定向 / AnimBP 状态机 / Montage / Notify**，以及
+   **多 Socket / 多动画剪辑**、**Socket 旋转跟随**（只断言了位置）。
+2. **PoolReset 运行期覆盖**：`UArtWiringLibrary::PoolReset`（隐藏 + 复位相对变换 +
+   清空覆盖材质）已实现，未在 `-game` 证据里断言。
 2. **PoolReset 运行期覆盖**：`UArtWiringLibrary::PoolReset`（隐藏 + 复位相对变换 +
    清空覆盖材质）已实现，未在 `-game` 证据里断言。
 3. **打包（cook）路径**：以上证据均为编辑器 `-game` 运行；打包产物的 Socket/可见性
@@ -142,7 +169,7 @@ for d in */; do p=$(head -1 "$d/pathname"); [[ "$p" == *.fbx* ]] && cp "$d/asset
 |---|---|---|
 | L1 结构 | 通过 | `check_recipe.log` OK + `fbx_audit.json`（94 骨骼 / 45190 三角面） |
 | L2 动作 | 通过（复用能力演示） | `five_segment_Combo_Attack_02_All.json/.png` |
-| L3 接入 | 通过 | `artprobe_game.log` SOCKET/VISIBILITY 均 PASS=1 |
+| L3 接入 | 通过（v1.0.0 组件 Socket；v1.1.0 增骨骼 Socket） | `artprobe_game.log` SOCKET/VISIBILITY 均 PASS=1；`ue_skeletal_socket.log` `SKELETAL SOCKET RESULT ... PASS=1` |
 | L3' 资产 | 通过（17 警告已清点） | `ue_validate_report.json` 校验 32、15 通过/17 警告 |
 | L4 生命周期 | 未执行（PoolReset 未运行期覆盖） | 见未验证项 2 |
 | L5 观感 | 未执行 | 主观，需用户终验 |

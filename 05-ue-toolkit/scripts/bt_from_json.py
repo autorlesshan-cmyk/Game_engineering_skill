@@ -164,6 +164,30 @@ def apply_str_prop(obj, prop, value, warnings, kind):
         _warn(warnings, f"{kind}.{prop} 写入失败：{text!r} ({exc})")
 
 
+def apply_soft_prop(obj, prop, value, warnings, kind):
+    """TSoftObjectPtr 属性：接受资产路径字符串（如 /Game/Archer/AS_Combo_02.AS_Combo_02）。"""
+    text = str(value or "")
+    if not text:
+        return
+    # TSoftObjectPtr 在 UE Python 里必须传“已加载的 UObject”，传 SoftObjectPath 会报
+    # Cannot nativize 'SoftObjectPath' as '<Class>'；软引用语义由 set_editor_property 自动完成。
+    candidates = []
+    loaded = unreal.load_asset(text)
+    if loaded is not None:
+        candidates.append(loaded)
+    try:
+        candidates.append(unreal.SoftObjectPath(text))
+    except Exception:
+        pass
+    for candidate in candidates:
+        try:
+            obj.set_editor_property(prop, candidate)
+            return
+        except Exception as exc:
+            last_error = exc
+    _warn(warnings, f"{kind}.{prop} 软引用写入失败：{text!r} ({locals().get('last_error', '无可用对象')})")
+
+
 def apply_property_groups(obj, spec, args, kind):
     """按 CUSTOM_TASKS / DECORATORS 规格里的分组把 JSON args 写进 UE 对象，返回 warning 列表。"""
     warnings = []
@@ -214,6 +238,10 @@ def apply_property_groups(obj, spec, args, kind):
         prop, enum_type_name = enum_spec
         apply_enum_prop(obj, prop, enum_type_name, args[arg_key], warnings, kind)
 
+    for arg_key, prop in spec.get("soft_props", {}).items():
+        if arg_key in args:
+            apply_soft_prop(obj, prop, args[arg_key], warnings, kind)
+
     for arg_key, prop in spec.get("array_str_props", {}).items():
         if arg_key in args:
             apply_array_prop(obj, prop, args[arg_key], warnings, kind, "str")
@@ -233,7 +261,7 @@ def readback_props(obj, spec):
         props.extend(list(spec.get(group, {}).values()))
 
     for group in ("class_props", "str_props", "int_props", "bool_props", "props",
-                  "array_str_props", "array_float_props"):
+                  "soft_props", "array_str_props", "array_float_props"):
         extend(group)
     props.extend(spec.get("enum_props", {}).values())
     props = [item[0] if isinstance(item, tuple) else item for item in props]
@@ -272,6 +300,8 @@ CUSTOM_TASKS = {
                             "animLength": "anim_length", "animEnd": "anim_end",
                             "retractDuration": "retract_duration"},
                   "str_props": {"skillId": "skill_id", "animClipName": "anim_clip_name"},
+                  # v1.9.0：真实动画软引用（配置后时钟走 real，AnimLength 取剪辑真实长度）
+                  "soft_props": {"animSequence": "anim_sequence", "idleSequence": "idle_sequence"},
                   "class_props": {"targetClass": "target_class"}},
     "ReturnToSpawn": {"class": "/Script/UETasks.BTTask_ReturnToSpawn",
                       "props": {"arriveDistance": "arrive_distance", "moveSpeed": "move_speed"}},

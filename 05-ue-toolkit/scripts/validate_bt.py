@@ -14,6 +14,7 @@ v1.5.0 起期望结构包含：
   - ReactiveSelector 额外校验节点上确实挂着 BTService_ReactiveSelectorDriver 驱动服务；
   - v1.6.0 校验 CastSkill 的 animEnd 动画覆盖参数（anim_end / anim_clip_name / anim_length）
     是否跨进程持久化到资产上（不只看同进程的生成报告）。
+  - v1.9.0 追加校验真实动画软引用（anim_sequence / idle_sequence）：配置后运行期走 real 时钟。
 """
 import json
 import os
@@ -226,6 +227,10 @@ def main():
                     "animEnd": float(args.get("animEnd", 1.0)),
                     "animClipName": str(args.get("animClipName", "None")),
                     "animLength": float(args.get("animLength", 0.0)),
+                    "animSequence": str(args.get("animSequence", "")),
+                    "idleSequence": str(args.get("idleSequence", "")),
+                    "duration": float(args.get("duration", 0.0)),
+                    "retractDuration": float(args.get("retractDuration", 0.0)),
                 })
             for child in node.get("children") or []:
                 collect_cast_skill_spec(child, out)
@@ -239,9 +244,14 @@ def main():
                 return
             if cls_name == "BTTask_CastSkill":
                 entry = {}
-                for prop in ("anim_end", "anim_clip_name", "anim_length"):
+                for prop in ("anim_end", "anim_clip_name", "anim_length", "duration", "retract_duration"):
                     try:
                         # 统一转成字符串：FName/unreal 对象不能直接 json.dump
+                        entry[prop] = str(node.get_editor_property(prop))
+                    except Exception as exc:
+                        entry[prop] = f"<读取失败：{exc}>"
+                for prop in ("anim_sequence", "idle_sequence"):
+                    try:
                         entry[prop] = str(node.get_editor_property(prop))
                     except Exception as exc:
                         entry[prop] = f"<读取失败：{exc}>"
@@ -260,6 +270,11 @@ def main():
                     if sub is not None:
                         break
                 collect_cast_skill_actual(sub, out)
+
+        def soft_core(text):
+            """从 str(SoftObjectPath)/readback 文本里取资产路径核心（/Game/...），便于跨进程比较。"""
+            match = re.search(r"(/Game/[^'\"\s)>]+)", str(text))
+            return match.group(1) if match else str(text)
 
         want_cast = []
         collect_cast_skill_spec(spec["root"], want_cast)
@@ -289,7 +304,25 @@ def main():
                 if got_clip != want_item["animClipName"]:
                     ok = False
                     problems.append(f"#{index} animClipName want={want_item['animClipName']} got={got_item.get('anim_clip_name')}")
-            check("CastSkill animEnd 参数跨进程一致", ok, "; ".join(problems) if problems else str(want_cast))
+                if want_item["animSequence"]:
+                    got_seq = soft_core(got_item.get("anim_sequence", ""))
+                    if got_seq != want_item["animSequence"]:
+                        ok = False
+                        problems.append(f"#{index} animSequence want={want_item['animSequence']} got={got_seq}")
+                if want_item["idleSequence"]:
+                    got_idle = soft_core(got_item.get("idle_sequence", ""))
+                    if got_idle != want_item["idleSequence"]:
+                        ok = False
+                        problems.append(f"#{index} idleSequence want={want_item['idleSequence']} got={got_idle}")
+                for key, prop in (("duration", "duration"), ("retractDuration", "retract_duration")):
+                    try:
+                        got_value = float(got_item.get(prop))
+                    except (TypeError, ValueError):
+                        got_value = None
+                    if got_value is None or abs(got_value - want_item[key]) > 1e-4:
+                        ok = False
+                        problems.append(f"#{index} {prop} want={want_item[key]} got={got_item.get(prop)}")
+            check("CastSkill animEnd 参数 + 真实动画软引用跨进程一致", ok, "; ".join(problems) if problems else str(want_cast))
             in_range = all(0.0 <= item["animEnd"] <= 1.0 for item in want_cast)
             check("CastSkill animEnd 范围 0~1", in_range,
                   str([item["animEnd"] for item in want_cast]))

@@ -1,21 +1,21 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_swarm8.json",
-  "asset": "/Game/AI/BT_MonsterSwarm8",
+  "spec": "/Users/hanzijian/Desktop/ue-toolkit/trees/monster_animend.json",
+  "asset": "/Game/AI/BT_MonsterAnimEnd",
   "checks": [
     {
       "name": "资产存在",
       "ok": true,
-      "detail": "/Game/AI/BT_MonsterSwarm8"
+      "detail": "/Game/AI/BT_MonsterAnimEnd"
     },
     {
       "name": "命名前缀 BT_",
       "ok": true,
-      "detail": "BT_MonsterSwarm8"
+      "detail": "BT_MonsterAnimEnd"
     },
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterSwarm8_BB.BT_MonsterSwarm8_BB' (0x60410a90d80) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterAnimEnd_BB.BT_MonsterAnimEnd_BB' (0x91d5331c9c0) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",
@@ -25,12 +25,22 @@
     {
       "name": "树结构一致",
       "ok": true,
-      "detail": "want=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn] got=BTComposite_Selector[BTComposite_Sequence[BTTask_SelectTarget, BTTask_IsTargetValid, BTTask_LockTarget, BTTask_MoveToTarget, BTTask_CastBestSkill, BTTask_Wait], BTTask_ReturnToSpawn]"
+      "detail": "want=BTComposite_Sequence[BTTask_CastSkill{BTDecorator_Loop:3}, BTTask_Wait, BTTask_Log] got=BTComposite_Sequence[BTTask_CastSkill{BTDecorator_Loop:3}, BTTask_Wait, BTTask_Log]"
     },
     {
       "name": "装饰器一致",
       "ok": true,
-      "detail": "want={} got={}"
+      "detail": "want={'root/0': [('BTDecorator_Loop', 3)]} got={'root/0': [('BTDecorator_Loop', 3)]}"
+    },
+    {
+      "name": "CastSkill animEnd 参数 + 真实动画软引用跨进程一致",
+      "ok": true,
+      "detail": "[{'animEnd': 0.4, 'animClipName': 'Combo_Attack_02_All', 'animLength': 4.25, 'animSequence': '/Game/Archer/AS_Combo_02.AS_Combo_02', 'idleSequence': '/Game/Archer/AS_Idle.AS_Idle', 'duration': 2.2, 'retractDuration': 0.8}]"
+    },
+    {
+      "name": "CastSkill animEnd 范围 0~1",
+      "ok": true,
+      "detail": "[0.4]"
     },
     {
       "name": "黑板资产存在",
@@ -45,8 +55,46 @@
   ],
   "issues": [],
   "decorators": {
-    "want": {},
-    "got": {}
+    "want": {
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          3
+        ]
+      ]
+    },
+    "got": {
+      "root/0": [
+        [
+          "BTDecorator_Loop",
+          3
+        ]
+      ]
+    }
+  },
+  "cast_skill_anim": {
+    "want": [
+      {
+        "animEnd": 0.4,
+        "animClipName": "Combo_Attack_02_All",
+        "animLength": 4.25,
+        "animSequence": "/Game/Archer/AS_Combo_02.AS_Combo_02",
+        "idleSequence": "/Game/Archer/AS_Idle.AS_Idle",
+        "duration": 2.2,
+        "retractDuration": 0.8
+      }
+    ],
+    "got": [
+      {
+        "anim_end": "0.4000000059604645",
+        "anim_clip_name": "Combo_Attack_02_All",
+        "anim_length": "4.25",
+        "duration": "2.200000047683716",
+        "retract_duration": "0.800000011920929",
+        "anim_sequence": "<Object '/Game/Archer/AS_Combo_02.AS_Combo_02' (0x91d533aa000) Class 'AnimSequence'>",
+        "idle_sequence": "<Object '/Game/Archer/AS_Idle.AS_Idle' (0x91d533a8c00) Class 'AnimSequence'>"
+      }
+    ]
   },
   "redirectors": [],
   "ok": true
