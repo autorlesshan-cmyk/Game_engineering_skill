@@ -3,6 +3,9 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
+rem Known machine paths preset (shipped with the bundle)
+if exist "%~dp0paths-preset.bat" call "%~dp0paths-preset.bat"
+
 rem Persistent path config (survives re-extracting the bundle)
 if exist "%USERPROFILE%\.ue-verify\paths.bat" call "%USERPROFILE%\.ue-verify\paths.bat"
 
@@ -18,6 +21,7 @@ goto run
 
 :haspy
 echo [1/3] Environment preflight (5 seconds)...
+if defined UE_ENGINE_ROOT echo [INFO] UE_ENGINE_ROOT = %UE_ENGINE_ROOT%
 "%~dp0runtime-win\python.exe" -u verify_all_ue.py --preflight-only
 if errorlevel 1 (
     echo.
