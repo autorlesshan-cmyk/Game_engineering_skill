@@ -1,0 +1,174 @@
+﻿# 两层白盒 · Play 连续走访（CharacterController 实走，非胶囊扫掠）
+# 生成时间: 2026-12-13 03:11:13
+unity=2022.3.62f3c1  scene=WbMulti  batchmode=True
+body: CharacterController radius=0.300 height=1.800 skin=0.080 step=0.30 slope=45
+start: 图纸坐标(498.35,700) 1F 世界坐标(14.950,0.000,-0.600)
+scene_colliders=150  speed=1.20m/s  dt=0.020s  arrive_tol=0.22m  room_tol=1.00m  无传送
+route: 134 站（门洞已展开为 approach->门洞->approach）
+
+[LEG 000] S-室外 dist=0.00m t=0.00s nudges=0 ok=Y footY=0.05
+[LEG 001] 1F-D01_in dist=0.58m t=12.59s nudges=0 ok=Y footY=0.05
+[LEG 002] 1F-D01 dist=0.31m t=0.26s nudges=0 ok=Y footY=0.05
+[LEG 003] 1F-D01_out dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[ROOM 01] ENTRY reached=YES err=0.20m t=15.18s nudges=0
+[LEG 004] ENTRY dist=2.30m t=1.93s nudges=0 ok=Y footY=0.05
+[LEG 005] 1F-D06_in dist=2.50m t=2.17s nudges=0 ok=Y footY=0.05
+[LEG 006] 1F-D06 dist=0.41m t=0.34s nudges=0 ok=Y footY=0.05
+[LEG 007] 1F-D06_out dist=0.43m t=0.37s nudges=0 ok=Y footY=0.05
+[ROOM 02] CARPORT reached=YES err=0.20m t=20.06s nudges=0
+[LEG 008] CARPORT dist=2.38m t=1.99s nudges=0 ok=Y footY=0.05
+[LEG 009] 1F-D06b_in dist=2.06m t=1.73s nudges=0 ok=Y footY=0.05
+[LEG 010] 1F-D06b dist=0.38m t=0.32s nudges=0 ok=Y footY=0.05
+[LEG 011] 1F-D06b_out dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[ROOM 03] ENTRYb reached=YES err=0.21m t=24.57s nudges=0
+[LEG 012] ENTRYb dist=2.44m t=2.10s nudges=0 ok=Y footY=0.05
+[LEG 013] 1F-D05_in dist=3.31m t=2.81s nudges=0 ok=Y footY=0.05
+[LEG 014] 1F-D05 dist=0.33m t=0.28s nudges=0 ok=Y footY=0.05
+[LEG 015] 1F-D05_out dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[ROOM 04] BED3 reached=YES err=0.21m t=29.30s nudges=0
+[LEG 016] BED3 dist=1.51m t=1.28s nudges=0 ok=Y footY=0.05
+[LEG 017] 1F-D05b_in dist=1.10m t=0.92s nudges=0 ok=Y footY=0.05
+[LEG 018] 1F-D05b dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[LEG 019] 1F-D05b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 020] 1F-D04_in dist=0.02m t=0.02s nudges=0 ok=Y footY=0.05
+[LEG 021] 1F-D04 dist=0.29m t=0.24s nudges=0 ok=Y footY=0.05
+[LEG 022] 1F-D04_out dist=0.45m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 05] WC1 reached=YES err=0.20m t=31.95s nudges=0
+[LEG 023] WC1 dist=0.41m t=0.34s nudges=0 ok=Y footY=0.05
+[LEG 024] 1F-D04b_in dist=0.00m t=0.00s nudges=0 ok=Y footY=0.05
+[LEG 025] 1F-D04b dist=0.45m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 026] 1F-D04b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 027] P-门厅北 dist=1.17m t=0.99s nudges=0 ok=Y footY=0.05
+[LEG 028] 1F-D03_in dist=0.14m t=0.12s nudges=0 ok=Y footY=0.05
+[LEG 029] 1F-D03 dist=0.21m t=0.18s nudges=0 ok=Y footY=0.05
+[LEG 030] 1F-D03_out dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[ROOM 06] LAUNDRY reached=YES err=0.20m t=35.65s nudges=0
+[LEG 031] LAUNDRY dist=1.51m t=1.30s nudges=0 ok=Y footY=0.05
+[LEG 032] P-洗衣房西 dist=0.77m t=0.64s nudges=0 ok=Y footY=0.05
+[LEG 033] 1F-D02_in dist=0.12m t=0.10s nudges=0 ok=Y footY=0.05
+[LEG 034] 1F-D02 dist=0.38m t=0.32s nudges=0 ok=Y footY=0.05
+[LEG 035] 1F-D02_out dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[ROOM 07] KITCHEN reached=YES err=0.21m t=38.12s nudges=0
+[LEG 036] KITCHEN dist=1.25m t=1.04s nudges=0 ok=Y footY=0.05
+[LEG 037] 1F-D02b_in dist=0.82m t=0.68s nudges=0 ok=Y footY=0.05
+[LEG 038] 1F-D02b dist=0.45m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 039] 1F-D02b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 040] 1F-D03b_in dist=1.61m t=1.35s nudges=0 ok=Y footY=0.05
+[LEG 041] 1F-D03b dist=0.38m t=0.32s nudges=0 ok=Y footY=0.05
+[LEG 042] 1F-D03b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 08] ENTRYc reached=YES err=0.22m t=43.67s nudges=0
+[LEG 043] ENTRYc dist=2.45m t=2.05s nudges=0 ok=Y footY=0.05
+[LEG 044] 1F-K02_in dist=1.25m t=1.04s nudges=0 ok=Y footY=0.05
+[LEG 045] 1F-K02 dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[LEG 046] 1F-K02_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 09] LIVING reached=YES err=0.20m t=49.28s nudges=0
+[LEG 047] LIVING dist=4.51m t=3.83s nudges=0 ok=Y footY=0.05
+[LEG 048] 1F-K01_in dist=3.72m t=3.14s nudges=0 ok=Y footY=0.05
+[LEG 049] 1F-K01 dist=0.41m t=0.34s nudges=0 ok=Y footY=0.05
+[LEG 050] 1F-K01_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 10] KITCHENb reached=YES err=0.20m t=54.01s nudges=0
+[LEG 051] KITCHENb dist=1.03m t=0.86s nudges=0 ok=Y footY=0.05
+[LEG 052] 1F-K01b_in dist=0.65m t=0.54s nudges=0 ok=Y footY=0.05
+[LEG 053] 1F-K01b dist=0.43m t=0.36s nudges=0 ok=Y footY=0.05
+[LEG 054] 1F-K01b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 11] LIVINGb reached=YES err=0.20m t=58.70s nudges=0
+[LEG 055] LIVINGb dist=4.01m t=3.40s nudges=0 ok=Y footY=0.05
+[LEG 056] 1F-K02b_in dist=4.15m t=3.51s nudges=0 ok=Y footY=0.05
+[LEG 057] 1F-K02b dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 058] 1F-K02b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[ROOM 12] ENTRYd reached=YES err=0.20m t=64.16s nudges=0
+[LEG 059] ENTRYd dist=1.42m t=1.18s nudges=0 ok=Y footY=0.05
+[LEG 060] P-楼梯前 dist=2.13m t=2.31s nudges=0 ok=Y footY=0.05
+[LEG 061] 1F-楼梯口 dist=0.41m t=0.36s nudges=0 ok=Y footY=0.14
+[LEG 062] 2F-楼梯口 dist=2.76m t=2.31s nudges=0 ok=Y footY=2.75
+[STAIR UP] 1F->2F ok=True footY=0.14->2.75 用时=2.31s 水平距离=2.76m
+[ROOM 13] HALL reached=YES err=0.20m t=70.37s nudges=0
+[LEG 063] HALL dist=1.33m t=1.22s nudges=0 ok=Y footY=2.75
+[LEG 064] 2F-D01_in dist=1.39m t=1.17s nudges=0 ok=Y footY=2.75
+[LEG 065] 2F-D01 dist=0.45m t=0.41s nudges=0 ok=Y footY=2.75
+[LEG 066] 2F-D01_out dist=0.46m t=0.37s nudges=0 ok=Y footY=2.75
+[ROOM 14] SLEEPOUT reached=YES err=0.20m t=74.03s nudges=0
+[LEG 067] SLEEPOUT dist=2.04m t=1.71s nudges=0 ok=Y footY=2.75
+[LEG 068] 2F-D01b_in dist=1.70m t=1.42s nudges=0 ok=Y footY=2.75
+[LEG 069] 2F-D01b dist=0.38m t=0.32s nudges=0 ok=Y footY=2.75
+[LEG 070] 2F-D01b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 15] HALLb reached=YES err=0.20m t=77.34s nudges=0
+[LEG 071] HALLb dist=1.42m t=1.18s nudges=0 ok=Y footY=2.75
+[ROOM 16] HALLa reached=YES err=0.20m t=77.34s nudges=0
+[LEG 072] HALLa dist=0.00m t=0.00s nudges=0 ok=Y footY=2.75
+[LEG 073] 2F-K01_in dist=0.22m t=0.21s nudges=0 ok=Y footY=2.75
+[LEG 074] 2F-K01 dist=0.41m t=0.34s nudges=0 ok=Y footY=2.75
+[LEG 075] 2F-K01_out dist=0.43m t=0.36s nudges=0 ok=Y footY=2.75
+[ROOM 17] STUDY reached=YES err=0.21m t=79.53s nudges=0
+[LEG 076] STUDY dist=1.54m t=1.28s nudges=0 ok=Y footY=2.75
+[LEG 077] 2F-D06_in dist=1.82m t=1.52s nudges=0 ok=Y footY=2.75
+[LEG 078] 2F-D06 dist=0.43m t=0.36s nudges=0 ok=Y footY=2.75
+[LEG 079] 2F-D06_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 18] BALCONY reached=YES err=0.20m t=82.57s nudges=0
+[LEG 080] BALCONY dist=0.91m t=0.77s nudges=0 ok=Y footY=2.75
+[LEG 081] 2F-D06b_in dist=0.65m t=0.56s nudges=0 ok=Y footY=2.75
+[LEG 082] 2F-D06b dist=0.31m t=0.26s nudges=0 ok=Y footY=2.75
+[LEG 083] 2F-D06b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 19] STUDYb reached=YES err=0.20m t=85.28s nudges=0
+[LEG 084] STUDYb dist=1.80m t=1.51s nudges=0 ok=Y footY=2.75
+[LEG 085] 2F-K01b_in dist=1.51m t=1.26s nudges=0 ok=Y footY=2.75
+[LEG 086] 2F-K01b dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 087] 2F-K01b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 088] 2F-D02_in dist=1.06m t=0.88s nudges=0 ok=Y footY=2.75
+[LEG 089] 2F-D02 dist=0.43m t=0.40s nudges=0 ok=Y footY=2.75
+[LEG 090] 2F-D02_out dist=0.43m t=0.36s nudges=0 ok=Y footY=2.75
+[ROOM 20] BATH reached=YES err=0.20m t=89.97s nudges=0
+[LEG 091] BATH dist=1.22m t=1.02s nudges=0 ok=Y footY=2.75
+[LEG 092] 2F-D02b_in dist=0.86m t=0.72s nudges=0 ok=Y footY=2.75
+[LEG 093] 2F-D02b dist=0.41m t=0.34s nudges=0 ok=Y footY=2.75
+[LEG 094] 2F-D02b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 095] 2F-D03_in dist=0.98m t=0.82s nudges=0 ok=Y footY=2.75
+[LEG 096] 2F-D03 dist=0.38m t=0.32s nudges=0 ok=Y footY=2.75
+[LEG 097] 2F-D03_out dist=0.45m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 21] WC2 reached=YES err=0.22m t=93.32s nudges=0
+[LEG 098] WC2 dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 099] 2F-D03b_in dist=0.05m t=0.04s nudges=0 ok=Y footY=2.75
+[LEG 100] 2F-D03b dist=0.45m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 101] 2F-D03b_out dist=0.43m t=0.37s nudges=0 ok=Y footY=2.75
+[LEG 102] 2F-D04_in dist=0.00m t=0.00s nudges=0 ok=Y footY=2.75
+[LEG 103] 2F-D04 dist=0.31m t=0.26s nudges=0 ok=Y footY=2.75
+[LEG 104] 2F-D04_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 22] BED1 reached=YES err=0.22m t=96.59s nudges=0
+[LEG 105] BED1 dist=2.18m t=1.83s nudges=0 ok=Y footY=2.75
+[LEG 106] 2F-D04b_in dist=1.80m t=1.51s nudges=0 ok=Y footY=2.75
+[LEG 107] 2F-D04b dist=0.43m t=0.36s nudges=0 ok=Y footY=2.75
+[LEG 108] 2F-D04b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 23] HALLc reached=YES err=0.21m t=100.40s nudges=0
+[LEG 109] HALLc dist=1.85m t=1.56s nudges=0 ok=Y footY=2.75
+[LEG 110] 2F-D05_in dist=1.06m t=0.88s nudges=0 ok=Y footY=2.75
+[LEG 111] 2F-D05 dist=0.45m t=0.38s nudges=0 ok=Y footY=2.75
+[LEG 112] 2F-D05_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 24] BED2 reached=YES err=0.22m t=103.99s nudges=0
+[LEG 113] BED2 dist=2.33m t=1.95s nudges=0 ok=Y footY=2.75
+[LEG 114] 2F-D07_in dist=2.47m t=2.11s nudges=0 ok=Y footY=2.75
+[LEG 115] 2F-D07 dist=0.43m t=0.36s nudges=0 ok=Y footY=2.75
+[LEG 116] 2F-D07_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 25] BALCONYb reached=YES err=0.21m t=110.79s nudges=0
+[LEG 117] BALCONYb dist=4.60m t=3.94s nudges=0 ok=Y footY=2.75
+[LEG 118] 2F-D07b_in dist=4.39m t=3.69s nudges=0 ok=Y footY=2.75
+[LEG 119] 2F-D07b dist=0.29m t=0.24s nudges=0 ok=Y footY=2.75
+[LEG 120] 2F-D07b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 26] BED2b reached=YES err=0.21m t=117.13s nudges=0
+[LEG 121] BED2b dist=2.42m t=2.03s nudges=0 ok=Y footY=2.75
+[LEG 122] 2F-D05b_in dist=2.42m t=2.09s nudges=0 ok=Y footY=2.75
+[LEG 123] 2F-D05b dist=0.38m t=0.33s nudges=0 ok=Y footY=2.75
+[LEG 124] 2F-D05b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=2.75
+[ROOM 27] HALLd reached=YES err=0.21m t=121.10s nudges=0
+[LEG 125] HALLd dist=1.39m t=1.18s nudges=0 ok=Y footY=2.75
+[LEG 126] 2F-楼梯口b dist=1.26m t=1.10s nudges=0 ok=Y footY=2.75
+[LEG 127] 1F-楼梯口b dist=2.75m t=2.33s nudges=0 ok=Y footY=0.24
+[STAIR DOWN] 2F->1F ok=True footY=2.75->0.24 用时=2.33s 水平距离=2.75m
+[LEG 128] P-楼梯南 dist=1.08m t=0.90s nudges=0 ok=Y footY=0.05
+[ROOM 28] ENTRYe reached=YES err=0.21m t=127.31s nudges=0
+[LEG 129] ENTRYe dist=2.17m t=1.87s nudges=0 ok=Y footY=0.05
+[LEG 130] 1F-D01b_in dist=1.90m t=1.58s nudges=0 ok=Y footY=0.05
+[LEG 131] 1F-D01b dist=0.45m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 132] 1F-D01b_out dist=0.46m t=0.38s nudges=0 ok=Y footY=0.05
+[LEG 133] S-室外b dist=0.70m t=0.58s nudges=0 ok=Y footY=0.05
+
+## 汇总：房间 28/28 到达；卡点微调 0 次；总步长 168.8m

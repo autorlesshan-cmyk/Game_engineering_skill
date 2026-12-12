@@ -1,0 +1,347 @@
+{
+ "ok": true,
+ "checks": 316,
+ "issues": [],
+ "interfaces": [
+  {
+   "level": "1F",
+   "id": "1F-D01",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D02",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D03",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D04",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D05",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D06",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-D07",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-K01",
+   "kind": "open",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-K02",
+   "kind": "open",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-K03",
+   "kind": "open",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "1F",
+   "id": "1F-W01",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-N1"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W02",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-N2"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W03",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WALL-N4",
+    "1F-WIN-N3",
+    "1F-WALL-N5"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W04",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-N4"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W05",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-E1"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W06",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-S3"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W07",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WALL-S1"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-W08",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "1F-WIN-S5"
+   ]
+  },
+  {
+   "level": "1F",
+   "id": "1F-S01",
+   "kind": "stair",
+   "expect": "pass",
+   "got": "stair",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D01",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D02",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D03",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D04",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D05",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D06",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-D07",
+   "kind": "door",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-K01",
+   "kind": "open",
+   "expect": "pass",
+   "got": "pass",
+   "ok": true,
+   "blockers": []
+  },
+  {
+   "level": "2F",
+   "id": "2F-W01",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-N1"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W02",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-N2"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W03",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-N3",
+    "2F-WALL-N4"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W04",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-N4"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W05",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-W1"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W06",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-E1"
+   ]
+  },
+  {
+   "level": "2F",
+   "id": "2F-W07",
+   "kind": "win",
+   "expect": "block",
+   "got": "block",
+   "ok": true,
+   "blockers": [
+    "2F-WIN-S1",
+    "2F-WALL-B2W"
+   ]
+  }
+ ]
+}

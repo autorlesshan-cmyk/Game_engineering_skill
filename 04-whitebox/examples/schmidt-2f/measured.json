@@ -1,0 +1,42 @@
+﻿{
+ "floors": [
+  {"level": "1F", "interfaces": [
+{"id":"1F-D01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D01.txt"},
+{"id":"1F-D02","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D02.txt"},
+{"id":"1F-D03","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D03.txt"},
+{"id":"1F-D04","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D04.txt"},
+{"id":"1F-D05","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D05.txt"},
+{"id":"1F-D06","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D06.txt"},
+{"id":"1F-D07","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-D07.txt"},
+{"id":"1F-K01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-K01.txt"},
+{"id":"1F-K02","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-K02.txt"},
+{"id":"1F-K03","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-K03.txt"},
+{"id":"1F-W01","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W01.txt"},
+{"id":"1F-W02","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W02.txt"},
+{"id":"1F-W03","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W03.txt"},
+{"id":"1F-W04","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W04.txt"},
+{"id":"1F-W05","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W05.txt"},
+{"id":"1F-W06","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W06.txt"},
+{"id":"1F-W07","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W07.txt"},
+{"id":"1F-W08","forward":"block","reverse":"block","floor":true,"evidence":"evidence/1F-W08.txt"},
+{"id":"1F-S01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/1F-S01.txt"}
+  ]},
+  {"level": "2F", "interfaces": [
+{"id":"2F-D01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D01.txt"},
+{"id":"2F-D02","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D02.txt"},
+{"id":"2F-D03","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D03.txt"},
+{"id":"2F-D04","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D04.txt"},
+{"id":"2F-D05","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D05.txt"},
+{"id":"2F-D06","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D06.txt"},
+{"id":"2F-D07","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-D07.txt"},
+{"id":"2F-K01","forward":"pass","reverse":"pass","floor":true,"evidence":"evidence/2F-K01.txt"},
+{"id":"2F-W01","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W01.txt"},
+{"id":"2F-W02","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W02.txt"},
+{"id":"2F-W03","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W03.txt"},
+{"id":"2F-W04","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W04.txt"},
+{"id":"2F-W05","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W05.txt"},
+{"id":"2F-W06","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W06.txt"},
+{"id":"2F-W07","forward":"block","reverse":"block","floor":true,"evidence":"evidence/2F-W07.txt"}
+  ]}
+ ]
+}

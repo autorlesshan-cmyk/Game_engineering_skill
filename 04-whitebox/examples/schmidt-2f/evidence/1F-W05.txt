@@ -1,0 +1,6 @@
+﻿1F-W05  (1F)  kind=win
+probe: center=(20,0,7)mm dir=(1,0) clearance=650mm r=300mm y=900mm
+forward=block  reverse=block  floor=True (floorY=0.000)
+forward hit=1F-WIN-E1_S @0.252
+reverse hit=1F-WIN-E1_S @0.253
+expect=block

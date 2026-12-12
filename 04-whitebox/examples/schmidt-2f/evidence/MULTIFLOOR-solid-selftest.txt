@@ -1,0 +1,14 @@
+﻿实墙反向自检（必须全部 block，证明 pass 不是碰撞体缺失）
+1F 北外墙 block (expect block) hit=1F-WALL-N1 @0.253
+1F 南外墙 block (expect block) hit=1F-WIN-S2_S @0.245
+1F 客厅西墙 block (expect block) hit=1F-WALL-LW1 @0.254
+1F 厨房西墙 block (expect block) hit=1F-WALL-KW @0.251
+1F 车棚西墙 block (expect block) hit=1F-WALL-CW2 @0.253
+1F 洗衣房/WC 墙 block (expect block) hit=1F-WALL-LW @0.298
+2F 北外墙 block (expect block) hit=2F-WALL-N1 @0.209
+2F 东北凸窗东墙 block (expect block) hit=2F-WALL-E1 @0.253
+2F 南墙 block (expect block) hit=2F-WALL-S1 @0.339
+2F 东南卧室西墙 block (expect block) hit=2F-WALL-B2W @0.298
+2F 浴室/卫生间墙 block (expect block) hit=2F-WALL-BE @0.288
+2F 阳台南栏杆 block (expect block) hit=2F-RAIL-BS @0.290
+合计 12/12 判阻挡

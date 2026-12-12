@@ -1,0 +1,6 @@
+﻿1F-S01 楼梯（1F <-> 2F 连通性，CharacterController 实走，无传送）
+梯段: x=15765~16725mm  Z=1860~4380mm  12 级 x 225mm 升，踏步进深 229mm，梯宽 960mm
+forward(up)=pass  用时 2.31s  水平距离 2.76m
+reverse(down)=pass  用时 2.33s  水平距离 2.75m
+floor=true（两端均有落脚面：1F 门厅地面 / 2F 过道楼板）
+expect=pass

@@ -1,0 +1,6 @@
+# Unity 构建日志（节选）
+[BUILD] stair ramp ang=47.0deg len=3.693m
+[BUILD] boxes=161  scene=Assets/Scenes/WbMulti.unity
+[BUILD] player_start=(14.95,-0.60,0.00)
+Build Finished, Result: Success.
+BUILD RESULT: Succeeded errors=0

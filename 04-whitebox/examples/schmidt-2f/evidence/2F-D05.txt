@@ -1,0 +1,6 @@
+﻿2F-D05  (2F)  kind=opening
+probe: center=(17,3,5)mm dir=(1,0) clearance=650mm r=300mm y=900mm
+forward=pass  reverse=pass  floor=True (floorY=2.700)
+forward hit=-
+reverse hit=-
+expect=pass

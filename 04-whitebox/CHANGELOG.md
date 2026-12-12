@@ -1,6 +1,40 @@
+# 变更记录
+
+## 2.4.0 — 多层（两层 + 楼梯）端到端
+
+**新增**
+- `examples/schmidt-2f/`：从 **Wikimedia Commons 的 CC BY-SA 4.0 矢量多层户型图**
+  （Schmidt-Lademann House 1958，一层/二层两张平面 + UP/D 楼梯）解析出两层数据，
+  生成 `plan.json`（多层结构，34 条接口：门 14 / 窗 15 / 开放边 4 / 楼梯 1、15 个空间），
+  在 Unity 里建两层白模（161 个碰撞盒：楼板/墙/窗/门洞过梁/楼梯/拦板），
+  逐层双向胶囊实测（33/33 双方向符合预期，18 pass / 15 block）+
+  **楼梯上行/下行 CharacterController 实走**（上行 2.31s 脚底 0.14→2.75m，下行 2.33s 2.75→0.24m）+
+  两层连续走访（134 路点 / 168.8m / 15 空间全部到达 / 0 卡点）。
+  `check_interfaces.py` 对账退出码 **0**（34 条接口含楼梯）。
+- `examples/schmidt-2f/parse_svg.py`：纯标准库 SVG 解析（实墙条/轻质墙/细线/门弧/文字），
+  产出 `parsed.json` / `parse_report.md` / `parse_overlay.svg`。
+- `examples/schmidt-2f/build_data.py`：`spec.py`（唯一数据源）→ `plan.json` / `WbMultiData.cs` /
+  `model_plan.svg` / `rooms.md`。
+- `examples/schmidt-2f/validate_model.py`：Unity 之前的纯 Python 2D 预检
+  （接口通道、路线穿墙/踩空、楼梯高差），本案例 314 项全过。
+- `examples/schmidt-2f/WbMulti.cs` + `BuildWbMulti.cs`：编辑期铺场景 + headless 播放器里
+  做逐接口双向实测、实墙反向自检、连续走访、上下楼计时，输出多层 `measured.json` 与证据。
+- `references/multi-floor-source.md`：图纸来源 URL、许可（CC BY-SA 4.0）、下载日期、sha256、
+  选图/排除候选、无尺寸标注时的 6 类标准件交叉标定依据。
+
+**修改**
+- `scripts/check_interfaces.py`：输入除单层平铺数组外，也接受
+  `{"floors":[{level, rooms, walls, interfaces}]}` 多层结构，按 (level,id) 展平对账（旧格式不变）。
+- `scripts/selftest.py`：新增 3 个多层用例（嵌套通过/漏一层/双向不符），共 11/11 通过。
+- `SKILL.md`：新增"多层补充规则"（楼层配准、无标注标定、UP/D 同一梯、梯井留洞、上下行分开测）；
+  §4 对账与验收补充多层/楼梯要求；版本 2.4.0。
+- `README.md`：验证状态与目录补多层；对账命令补多层示例。
+
+**未做**
+- UE 侧多层（`ue-whitebox-skill` 的 `build_floor.py` 仍是单层；本次只做 Unity 侧，UE 后续跟进）。
+
 ## 2.3.1 — 双平台兼容修复与探测脚本
 
-# 变更记录
 
 ## 2.3.0 — Unity 路径跨平台探测
 

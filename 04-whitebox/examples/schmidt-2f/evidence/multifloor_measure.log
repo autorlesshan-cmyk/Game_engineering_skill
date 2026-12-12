@@ -1,0 +1,42 @@
+﻿# 两层白盒 · Unity 实测与连续走访
+# 生成时间: 2026-12-13 03:11:13
+unity=2022.3.62f3c1  scene=WbMulti  batchmode=True
+body: CharacterController radius=0.300 height=1.800 skin=0.080 stepOffset=0.30
+geometry: boxes=161  scene_colliders=150
+out: /Users/hanzijian/Desktop/plan-to-playable-whitebox-v2/examples/schmidt-2f
+SOLID 12/12
+
+## 逐接口双向胶囊扫掠
+1F/1F-D01 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D02 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D03 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D04 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D05 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D06 forward=pass reverse=pass floor=True expect=pass
+1F/1F-D07 forward=pass reverse=pass floor=True expect=pass
+1F/1F-K01 forward=pass reverse=pass floor=True expect=pass
+1F/1F-K02 forward=pass reverse=pass floor=True expect=pass
+1F/1F-K03 forward=pass reverse=pass floor=True expect=pass
+1F/1F-W01 forward=block reverse=block floor=True expect=block | F:1F-WIN-N1_S | R:1F-WIN-N1_S
+1F/1F-W02 forward=block reverse=block floor=True expect=block | F:1F-WIN-N2_S | R:1F-WIN-N2_S
+1F/1F-W03 forward=block reverse=block floor=True expect=block | F:1F-WIN-N3_S | R:1F-WIN-N3_S
+1F/1F-W04 forward=block reverse=block floor=True expect=block | F:1F-WIN-N4_S | R:1F-WIN-N4_S
+1F/1F-W05 forward=block reverse=block floor=True expect=block | F:1F-WIN-E1_S | R:1F-WIN-E1_S
+1F/1F-W06 forward=block reverse=block floor=True expect=block | F:1F-WIN-S3_S | R:1F-WIN-S3_S
+1F/1F-W07 forward=block reverse=block floor=True expect=block | F:1F-WALL-S1 | R:1F-WALL-S1
+1F/1F-W08 forward=block reverse=block floor=True expect=block | F:1F-WIN-S5_S | R:1F-WIN-S5_S
+2F/2F-D01 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D02 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D03 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D04 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D05 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D06 forward=pass reverse=pass floor=True expect=pass
+2F/2F-D07 forward=pass reverse=pass floor=True expect=pass
+2F/2F-K01 forward=pass reverse=pass floor=True expect=pass
+2F/2F-W01 forward=block reverse=block floor=True expect=block | F:2F-WIN-N1_S | R:2F-WIN-N1_S
+2F/2F-W02 forward=block reverse=block floor=True expect=block | F:2F-WIN-N2_S | R:2F-WIN-N2_S
+2F/2F-W03 forward=block reverse=block floor=True expect=block | F:2F-WIN-N3_S | R:2F-WIN-N3_S
+2F/2F-W04 forward=block reverse=block floor=True expect=block | F:2F-WIN-N4_S | R:2F-WIN-N4_S
+2F/2F-W05 forward=block reverse=block floor=True expect=block | F:2F-WIN-W1_S | R:2F-WIN-W1_S
+2F/2F-W06 forward=block reverse=block floor=True expect=block | F:2F-WIN-E1_S | R:2F-WIN-E1_S
+2F/2F-W07 forward=block reverse=block floor=True expect=block | F:2F-WIN-S1_S | R:2F-WIN-S1_S

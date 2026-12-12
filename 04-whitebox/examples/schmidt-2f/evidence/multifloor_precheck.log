@@ -1,0 +1,341 @@
+# 两层白盒 2D 预检（纯 Python，不替代 Unity 实测）
+
+## 1. 接口 2D 通道自检（胶囊 r=300，扫掠 ±650）
+| 层 | id | 类型 | 期望 | 2D | 结论 | 碰撞体 |
+|---|---|---|---|---|---|---|
+| 1F | 1F-D01 | door | pass | pass | OK | - |
+| 1F | 1F-D02 | door | pass | pass | OK | - |
+| 1F | 1F-D03 | door | pass | pass | OK | - |
+| 1F | 1F-D04 | door | pass | pass | OK | - |
+| 1F | 1F-D05 | door | pass | pass | OK | - |
+| 1F | 1F-D06 | door | pass | pass | OK | - |
+| 1F | 1F-D07 | door | pass | pass | OK | - |
+| 1F | 1F-K01 | open | pass | pass | OK | - |
+| 1F | 1F-K02 | open | pass | pass | OK | - |
+| 1F | 1F-K03 | open | pass | pass | OK | - |
+| 1F | 1F-W01 | win | block | block | OK | 1F-WIN-N1 |
+| 1F | 1F-W02 | win | block | block | OK | 1F-WIN-N2 |
+| 1F | 1F-W03 | win | block | block | OK | 1F-WALL-N4, 1F-WIN-N3, 1F-WALL-N5 |
+| 1F | 1F-W04 | win | block | block | OK | 1F-WIN-N4 |
+| 1F | 1F-W05 | win | block | block | OK | 1F-WIN-E1 |
+| 1F | 1F-W06 | win | block | block | OK | 1F-WIN-S3 |
+| 1F | 1F-W07 | win | block | block | OK | 1F-WALL-S1 |
+| 1F | 1F-W08 | win | block | block | OK | 1F-WIN-S5 |
+| 1F | 1F-S01 | stair | pass | stair | OK | - |
+| 2F | 2F-D01 | door | pass | pass | OK | - |
+| 2F | 2F-D02 | door | pass | pass | OK | - |
+| 2F | 2F-D03 | door | pass | pass | OK | - |
+| 2F | 2F-D04 | door | pass | pass | OK | - |
+| 2F | 2F-D05 | door | pass | pass | OK | - |
+| 2F | 2F-D06 | door | pass | pass | OK | - |
+| 2F | 2F-D07 | door | pass | pass | OK | - |
+| 2F | 2F-K01 | open | pass | pass | OK | - |
+| 2F | 2F-W01 | win | block | block | OK | 2F-WIN-N1 |
+| 2F | 2F-W02 | win | block | block | OK | 2F-WIN-N2 |
+| 2F | 2F-W03 | win | block | block | OK | 2F-WIN-N3, 2F-WALL-N4 |
+| 2F | 2F-W04 | win | block | block | OK | 2F-WIN-N4 |
+| 2F | 2F-W05 | win | block | block | OK | 2F-WIN-W1 |
+| 2F | 2F-W06 | win | block | block | OK | 2F-WIN-E1 |
+| 2F | 2F-W07 | win | block | block | OK | 2F-WIN-S1, 2F-WALL-B2W |
+
+## 2. 走访路线逐段自检（是否穿墙 / 是否踩空）
+原始站点 70 个，门洞展开后路点 134 个（过渡点 ±450mm）
+| # | 从 | 到 | 距离 (m) | 穿墙 | 结论 |
+|---|---|---|---|---|---|
+| 0 | S-室外 | 1F-D01_in | 0.56 | - | OK |
+| 1 | 1F-D01_in | 1F-D01 | 0.45 | - | OK |
+| 2 | 1F-D01 | 1F-D01_out | 0.45 | - | OK |
+| 3 | 1F-D01_out | ENTRY | 2.30 | - | OK |
+| 4 | ENTRY | 1F-D06_in | 2.54 | - | OK |
+| 5 | 1F-D06_in | 1F-D06 | 0.45 | - | OK |
+| 6 | 1F-D06 | 1F-D06_out | 0.45 | - | OK |
+| 7 | 1F-D06_out | CARPORT | 2.48 | - | OK |
+| 8 | CARPORT | 1F-D06b_in | 2.48 | - | OK |
+| 9 | 1F-D06b_in | 1F-D06b | 0.45 | - | OK |
+| 10 | 1F-D06b | 1F-D06b_out | 0.45 | - | OK |
+| 11 | 1F-D06b_out | ENTRYb | 2.54 | - | OK |
+| 12 | ENTRYb | 1F-D05_in | 3.73 | - | OK |
+| 13 | 1F-D05_in | 1F-D05 | 0.45 | - | OK |
+| 14 | 1F-D05 | 1F-D05_out | 0.45 | - | OK |
+| 15 | 1F-D05_out | BED3 | 1.51 | - | OK |
+| 16 | BED3 | 1F-D05b_in | 1.51 | - | OK |
+| 17 | 1F-D05b_in | 1F-D05b | 0.45 | - | OK |
+| 18 | 1F-D05b | 1F-D05b_out | 0.45 | - | OK |
+| 19 | 1F-D05b_out | 1F-D04_in | 0.04 | - | OK |
+| 20 | 1F-D04_in | 1F-D04 | 0.45 | - | OK |
+| 21 | 1F-D04 | 1F-D04_out | 0.45 | - | OK |
+| 22 | 1F-D04_out | WC1 | 0.41 | - | OK |
+| 23 | WC1 | 1F-D04b_in | 0.41 | - | OK |
+| 24 | 1F-D04b_in | 1F-D04b | 0.45 | - | OK |
+| 25 | 1F-D04b | 1F-D04b_out | 0.45 | - | OK |
+| 26 | 1F-D04b_out | P-门厅北 | 1.31 | - | OK |
+| 27 | P-门厅北 | 1F-D03_in | 0.26 | - | OK |
+| 28 | 1F-D03_in | 1F-D03 | 0.45 | - | OK |
+| 29 | 1F-D03 | 1F-D03_out | 0.45 | - | OK |
+| 30 | 1F-D03_out | LAUNDRY | 1.90 | - | OK |
+| 31 | LAUNDRY | P-洗衣房西 | 0.95 | - | OK |
+| 32 | P-洗衣房西 | 1F-D02_in | 0.30 | - | OK |
+| 33 | 1F-D02_in | 1F-D02 | 0.45 | - | OK |
+| 34 | 1F-D02 | 1F-D02_out | 0.45 | - | OK |
+| 35 | 1F-D02_out | KITCHEN | 1.25 | - | OK |
+| 36 | KITCHEN | 1F-D02b_in | 1.25 | - | OK |
+| 37 | 1F-D02b_in | 1F-D02b | 0.45 | - | OK |
+| 38 | 1F-D02b | 1F-D02b_out | 0.45 | - | OK |
+| 39 | 1F-D02b_out | 1F-D03b_in | 1.64 | - | OK |
+| 40 | 1F-D03b_in | 1F-D03b | 0.45 | - | OK |
+| 41 | 1F-D03b | 1F-D03b_out | 0.45 | - | OK |
+| 42 | 1F-D03b_out | ENTRYc | 2.47 | - | OK |
+| 43 | ENTRYc | 1F-K02_in | 1.41 | - | OK |
+| 44 | 1F-K02_in | 1F-K02 | 0.45 | - | OK |
+| 45 | 1F-K02 | 1F-K02_out | 0.45 | - | OK |
+| 46 | 1F-K02_out | LIVING | 4.51 | - | OK |
+| 47 | LIVING | 1F-K01_in | 4.06 | - | OK |
+| 48 | 1F-K01_in | 1F-K01 | 0.45 | - | OK |
+| 49 | 1F-K01 | 1F-K01_out | 0.45 | - | OK |
+| 50 | 1F-K01_out | KITCHENb | 1.05 | - | OK |
+| 51 | KITCHENb | 1F-K01b_in | 1.05 | - | OK |
+| 52 | 1F-K01b_in | 1F-K01b | 0.45 | - | OK |
+| 53 | 1F-K01b | 1F-K01b_out | 0.45 | - | OK |
+| 54 | 1F-K01b_out | LIVINGb | 4.06 | - | OK |
+| 55 | LIVINGb | 1F-K02b_in | 4.51 | - | OK |
+| 56 | 1F-K02b_in | 1F-K02b | 0.45 | - | OK |
+| 57 | 1F-K02b | 1F-K02b_out | 0.45 | - | OK |
+| 58 | 1F-K02b_out | ENTRYd | 1.41 | - | OK |
+| 59 | ENTRYd | P-楼梯前 | 2.20 | - | OK |
+| 60 | P-楼梯前 | 1F-楼梯口 | 0.48 | - | OK |
+| 61 | 1F-楼梯口 | 2F-楼梯口 | 2.76 | - | OK |
+| 62 | 2F-楼梯口 | HALL | 1.51 | - | OK |
+| 63 | HALL | 2F-D01_in | 1.42 | - | OK |
+| 64 | 2F-D01_in | 2F-D01 | 0.45 | - | OK |
+| 65 | 2F-D01 | 2F-D01_out | 0.45 | - | OK |
+| 66 | 2F-D01_out | SLEEPOUT | 2.11 | - | OK |
+| 67 | SLEEPOUT | 2F-D01b_in | 2.11 | - | OK |
+| 68 | 2F-D01b_in | 2F-D01b | 0.45 | - | OK |
+| 69 | 2F-D01b | 2F-D01b_out | 0.45 | - | OK |
+| 70 | 2F-D01b_out | HALLb | 1.42 | - | OK |
+| 71 | HALLb | HALLa | 0.00 | - | OK |
+| 72 | HALLa | 2F-K01_in | 0.59 | - | OK |
+| 73 | 2F-K01_in | 2F-K01 | 0.45 | - | OK |
+| 74 | 2F-K01 | 2F-K01_out | 0.45 | - | OK |
+| 75 | 2F-K01_out | STUDY | 1.53 | - | OK |
+| 76 | STUDY | 2F-D06_in | 1.82 | - | OK |
+| 77 | 2F-D06_in | 2F-D06 | 0.45 | - | OK |
+| 78 | 2F-D06 | 2F-D06_out | 0.45 | - | OK |
+| 79 | 2F-D06_out | BALCONY | 1.06 | - | OK |
+| 80 | BALCONY | 2F-D06b_in | 1.06 | - | OK |
+| 81 | 2F-D06b_in | 2F-D06b | 0.45 | - | OK |
+| 82 | 2F-D06b | 2F-D06b_out | 0.45 | - | OK |
+| 83 | 2F-D06b_out | STUDYb | 1.82 | - | OK |
+| 84 | STUDYb | 2F-K01b_in | 1.53 | - | OK |
+| 85 | 2F-K01b_in | 2F-K01b | 0.45 | - | OK |
+| 86 | 2F-K01b | 2F-K01b_out | 0.45 | - | OK |
+| 87 | 2F-K01b_out | 2F-D02_in | 1.13 | - | OK |
+| 88 | 2F-D02_in | 2F-D02 | 0.45 | - | OK |
+| 89 | 2F-D02 | 2F-D02_out | 0.45 | - | OK |
+| 90 | 2F-D02_out | BATH | 1.27 | - | OK |
+| 91 | BATH | 2F-D02b_in | 1.27 | - | OK |
+| 92 | 2F-D02b_in | 2F-D02b | 0.45 | - | OK |
+| 93 | 2F-D02b | 2F-D02b_out | 0.45 | - | OK |
+| 94 | 2F-D02b_out | 2F-D03_in | 1.31 | - | OK |
+| 95 | 2F-D03_in | 2F-D03 | 0.45 | - | OK |
+| 96 | 2F-D03 | 2F-D03_out | 0.45 | - | OK |
+| 97 | 2F-D03_out | WC2 | 0.47 | - | OK |
+| 98 | WC2 | 2F-D03b_in | 0.47 | - | OK |
+| 99 | 2F-D03b_in | 2F-D03b | 0.45 | - | OK |
+| 100 | 2F-D03b | 2F-D03b_out | 0.45 | - | OK |
+| 101 | 2F-D03b_out | 2F-D04_in | 0.05 | - | OK |
+| 102 | 2F-D04_in | 2F-D04 | 0.45 | - | OK |
+| 103 | 2F-D04 | 2F-D04_out | 0.45 | - | OK |
+| 104 | 2F-D04_out | BED1 | 2.22 | - | OK |
+| 105 | BED1 | 2F-D04b_in | 2.22 | - | OK |
+| 106 | 2F-D04b_in | 2F-D04b | 0.45 | - | OK |
+| 107 | 2F-D04b | 2F-D04b_out | 0.45 | - | OK |
+| 108 | 2F-D04b_out | HALLc | 1.90 | - | OK |
+| 109 | HALLc | 2F-D05_in | 1.40 | - | OK |
+| 110 | 2F-D05_in | 2F-D05 | 0.45 | - | OK |
+| 111 | 2F-D05 | 2F-D05_out | 0.45 | - | OK |
+| 112 | 2F-D05_out | BED2 | 2.43 | - | OK |
+| 113 | BED2 | 2F-D07_in | 2.47 | - | OK |
+| 114 | 2F-D07_in | 2F-D07 | 0.45 | - | OK |
+| 115 | 2F-D07 | 2F-D07_out | 0.45 | - | OK |
+| 116 | 2F-D07_out | BALCONYb | 4.80 | - | OK |
+| 117 | BALCONYb | 2F-D07b_in | 4.80 | - | OK |
+| 118 | 2F-D07b_in | 2F-D07b | 0.45 | - | OK |
+| 119 | 2F-D07b | 2F-D07b_out | 0.45 | - | OK |
+| 120 | 2F-D07b_out | BED2b | 2.47 | - | OK |
+| 121 | BED2b | 2F-D05b_in | 2.43 | - | OK |
+| 122 | 2F-D05b_in | 2F-D05b | 0.45 | - | OK |
+| 123 | 2F-D05b | 2F-D05b_out | 0.45 | - | OK |
+| 124 | 2F-D05b_out | HALLd | 1.40 | - | OK |
+| 125 | HALLd | 2F-楼梯口b | 1.51 | - | OK |
+| 126 | 2F-楼梯口b | 1F-楼梯口b | 2.76 | - | OK |
+| 127 | 1F-楼梯口b | P-楼梯南 | 1.24 | - | OK |
+| 128 | P-楼梯南 | ENTRYe | 2.51 | - | OK |
+| 129 | ENTRYe | 1F-D01b_in | 2.30 | - | OK |
+| 130 | 1F-D01b_in | 1F-D01b | 0.45 | - | OK |
+| 131 | 1F-D01b | 1F-D01b_out | 0.45 | - | OK |
+| 132 | 1F-D01b_out | S-室外b | 0.56 | - | OK |
+
+## 3. 路点落脚面 / 不埋墙自检
+| # | 路点 | 层 | 有地面 | 板块 | 在墙内 | 结论 |
+|---|---|---|---|---|---|---|
+| 0 | S-室外 | 1F | True | 1F-SLAB-PORCH | - | OK |
+| 1 | 1F-D01_in | 1F | True | 1F-SLAB-PORCH | - | OK |
+| 2 | 1F-D01 | 1F | True | 1F-SLAB-S | - | OK |
+| 3 | 1F-D01_out | 1F | True | 1F-SLAB-S | - | OK |
+| 4 | ENTRY | 1F | True | 1F-SLAB-S | - | OK |
+| 5 | 1F-D06_in | 1F | True | 1F-SLAB-S | - | OK |
+| 6 | 1F-D06 | 1F | True | 1F-SLAB-S | - | OK |
+| 7 | 1F-D06_out | 1F | True | 1F-SLAB-S | - | OK |
+| 8 | CARPORT | 1F | True | 1F-SLAB-S | - | OK |
+| 9 | 1F-D06b_in | 1F | True | 1F-SLAB-S | - | OK |
+| 10 | 1F-D06b | 1F | True | 1F-SLAB-S | - | OK |
+| 11 | 1F-D06b_out | 1F | True | 1F-SLAB-S | - | OK |
+| 12 | ENTRYb | 1F | True | 1F-SLAB-S | - | OK |
+| 13 | 1F-D05_in | 1F | True | 1F-SLAB-N | - | OK |
+| 14 | 1F-D05 | 1F | True | 1F-SLAB-N | - | OK |
+| 15 | 1F-D05_out | 1F | True | 1F-SLAB-N | - | OK |
+| 16 | BED3 | 1F | True | 1F-SLAB-N | - | OK |
+| 17 | 1F-D05b_in | 1F | True | 1F-SLAB-N | - | OK |
+| 18 | 1F-D05b | 1F | True | 1F-SLAB-N | - | OK |
+| 19 | 1F-D05b_out | 1F | True | 1F-SLAB-N | - | OK |
+| 20 | 1F-D04_in | 1F | True | 1F-SLAB-N | - | OK |
+| 21 | 1F-D04 | 1F | True | 1F-SLAB-N | - | OK |
+| 22 | 1F-D04_out | 1F | True | 1F-SLAB-N | - | OK |
+| 23 | WC1 | 1F | True | 1F-SLAB-N | - | OK |
+| 24 | 1F-D04b_in | 1F | True | 1F-SLAB-N | - | OK |
+| 25 | 1F-D04b | 1F | True | 1F-SLAB-N | - | OK |
+| 26 | 1F-D04b_out | 1F | True | 1F-SLAB-N | - | OK |
+| 27 | P-门厅北 | 1F | True | 1F-SLAB-N | - | OK |
+| 28 | 1F-D03_in | 1F | True | 1F-SLAB-N | - | OK |
+| 29 | 1F-D03 | 1F | True | 1F-SLAB-N | - | OK |
+| 30 | 1F-D03_out | 1F | True | 1F-SLAB-N | - | OK |
+| 31 | LAUNDRY | 1F | True | 1F-SLAB-N | - | OK |
+| 32 | P-洗衣房西 | 1F | True | 1F-SLAB-N | - | OK |
+| 33 | 1F-D02_in | 1F | True | 1F-SLAB-N | - | OK |
+| 34 | 1F-D02 | 1F | True | 1F-SLAB-N | - | OK |
+| 35 | 1F-D02_out | 1F | True | 1F-SLAB-N | - | OK |
+| 36 | KITCHEN | 1F | True | 1F-SLAB-N | - | OK |
+| 37 | 1F-D02b_in | 1F | True | 1F-SLAB-N | - | OK |
+| 38 | 1F-D02b | 1F | True | 1F-SLAB-N | - | OK |
+| 39 | 1F-D02b_out | 1F | True | 1F-SLAB-N | - | OK |
+| 40 | 1F-D03b_in | 1F | True | 1F-SLAB-N | - | OK |
+| 41 | 1F-D03b | 1F | True | 1F-SLAB-N | - | OK |
+| 42 | 1F-D03b_out | 1F | True | 1F-SLAB-N | - | OK |
+| 43 | ENTRYc | 1F | True | 1F-SLAB-S | - | OK |
+| 44 | 1F-K02_in | 1F | True | 1F-SLAB-S | - | OK |
+| 45 | 1F-K02 | 1F | True | 1F-SLAB-S | - | OK |
+| 46 | 1F-K02_out | 1F | True | 1F-SLAB-S | - | OK |
+| 47 | LIVING | 1F | True | 1F-SLAB-SW | - | OK |
+| 48 | 1F-K01_in | 1F | True | 1F-SLAB-N | - | OK |
+| 49 | 1F-K01 | 1F | True | 1F-SLAB-N | - | OK |
+| 50 | 1F-K01_out | 1F | True | 1F-SLAB-N | - | OK |
+| 51 | KITCHENb | 1F | True | 1F-SLAB-N | - | OK |
+| 52 | 1F-K01b_in | 1F | True | 1F-SLAB-N | - | OK |
+| 53 | 1F-K01b | 1F | True | 1F-SLAB-N | - | OK |
+| 54 | 1F-K01b_out | 1F | True | 1F-SLAB-N | - | OK |
+| 55 | LIVINGb | 1F | True | 1F-SLAB-SW | - | OK |
+| 56 | 1F-K02b_in | 1F | True | 1F-SLAB-S | - | OK |
+| 57 | 1F-K02b | 1F | True | 1F-SLAB-S | - | OK |
+| 58 | 1F-K02b_out | 1F | True | 1F-SLAB-S | - | OK |
+| 59 | ENTRYd | 1F | True | 1F-SLAB-S | - | OK |
+| 60 | P-楼梯前 | 1F | True | 1F-SLAB-S | - | OK |
+| 61 | 1F-楼梯口 | 1F | True | 1F-SLAB-S | - | OK |
+| 62 | 2F-楼梯口 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 63 | HALL | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 64 | 2F-D01_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 65 | 2F-D01 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 66 | 2F-D01_out | 2F | True | 2F-SLAB-SLP | - | OK |
+| 67 | SLEEPOUT | 2F | True | 2F-SLAB-SLP | - | OK |
+| 68 | 2F-D01b_in | 2F | True | 2F-SLAB-SLP | - | OK |
+| 69 | 2F-D01b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 70 | 2F-D01b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 71 | HALLb | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 72 | HALLa | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 73 | 2F-K01_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 74 | 2F-K01 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 75 | 2F-K01_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 76 | STUDY | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 77 | 2F-D06_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 78 | 2F-D06 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 79 | 2F-D06_out | 2F | True | 2F-SLAB-BAL | - | OK |
+| 80 | BALCONY | 2F | True | 2F-SLAB-BAL | - | OK |
+| 81 | 2F-D06b_in | 2F | True | 2F-SLAB-BAL | - | OK |
+| 82 | 2F-D06b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 83 | 2F-D06b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 84 | STUDYb | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 85 | 2F-K01b_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 86 | 2F-K01b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 87 | 2F-K01b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 88 | 2F-D02_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 89 | 2F-D02 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 90 | 2F-D02_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 91 | BATH | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 92 | 2F-D02b_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 93 | 2F-D02b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 94 | 2F-D02b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 95 | 2F-D03_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 96 | 2F-D03 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 97 | 2F-D03_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 98 | WC2 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 99 | 2F-D03b_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 100 | 2F-D03b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 101 | 2F-D03b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 102 | 2F-D04_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 103 | 2F-D04 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 104 | 2F-D04_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 105 | BED1 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 106 | 2F-D04b_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 107 | 2F-D04b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 108 | 2F-D04b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 109 | HALLc | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 110 | 2F-D05_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 111 | 2F-D05 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 112 | 2F-D05_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 113 | BED2 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 114 | 2F-D07_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 115 | 2F-D07 | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 116 | 2F-D07_out | 2F | True | 2F-SLAB-BAL | - | OK |
+| 117 | BALCONYb | 2F | True | 2F-SLAB-BAL | - | OK |
+| 118 | 2F-D07b_in | 2F | True | 2F-SLAB-BAL | - | OK |
+| 119 | 2F-D07b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 120 | 2F-D07b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 121 | BED2b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 122 | 2F-D05b_in | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 123 | 2F-D05b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 124 | 2F-D05b_out | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 125 | HALLd | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 126 | 2F-楼梯口b | 2F | True | 2F-SLAB-MAIN | - | OK |
+| 127 | 1F-楼梯口b | 1F | True | 1F-SLAB-S | - | OK |
+| 128 | P-楼梯南 | 1F | True | 1F-SLAB-S | - | OK |
+| 129 | ENTRYe | 1F | True | 1F-SLAB-S | - | OK |
+| 130 | 1F-D01b_in | 1F | True | 1F-SLAB-S | - | OK |
+| 131 | 1F-D01b | 1F | True | 1F-SLAB-S | - | OK |
+| 132 | 1F-D01b_out | 1F | True | 1F-SLAB-PORCH | - | OK |
+| 133 | S-室外b | 1F | True | 1F-SLAB-PORCH | - | OK |
+
+## 4. 楼梯几何
+| 级 | Z 范围 (mm) | 台面高 (mm) |
+|---|---|---|
+| 1 | 1860~2089 | 225 |
+| 2 | 2089~2318 | 450 |
+| 3 | 2318~2547 | 675 |
+| 4 | 2547~2776 | 900 |
+| 5 | 2776~3005 | 1125 |
+| 6 | 3005~3235 | 1350 |
+| 7 | 3235~3464 | 1575 |
+| 8 | 3464~3693 | 1800 |
+| 9 | 3693~3922 | 2025 |
+| 10 | 3922~4151 | 2250 |
+| 11 | 4151~4380 | 2475 |
+| 12 | 4380~4609 | 2700 |
+
+总升高 **2700 mm / 层高 2700 mm**，每级 225 < 300 stepOffset，踏步进深 229.1 mm。
+
+
+## 结论
+
+- 检查项 316，问题 0
+- 结论：**全部通过**（可进入 Unity 实测）
+检查项 316，问题 0
+写出 evidence/multifloor_precheck.log / .json

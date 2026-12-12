@@ -34,6 +34,28 @@ case("无证据文件", PASS_PLAN, [{"level": "1F", "id": "D07", "forward": "pas
 case("非法输入", [{"level": "1F", "id": "D07", "source": "图A", "expect": "maybe"}], PASS_MEASURED, 2)
 
 
+MULTI_PLAN = {"floors": [
+    {"level": "1F", "interfaces": [
+        {"id": "D01", "connects": "a↔b", "source": "图A", "expect": "pass"},
+        {"id": "S01", "connects": "1F↔2F", "source": "楼梯", "expect": "pass"}]},
+    {"level": "2F", "interfaces": [
+        {"id": "D02", "connects": "c↔d", "source": "图B", "expect": "block"}]},
+]}
+MULTI_MEASURED = {"floors": [
+    {"level": "1F", "interfaces": [
+        {"id": "D01", "forward": "pass", "reverse": "pass", "floor": True, "evidence": "ev.txt"},
+        {"id": "S01", "forward": "pass", "reverse": "pass", "floor": True, "evidence": "ev.txt"}]},
+    {"level": "2F", "interfaces": [
+        {"id": "D02", "forward": "block", "reverse": "block", "floor": True, "evidence": "ev.txt"}]},
+]}
+case("多层嵌套-正常通过", MULTI_PLAN, MULTI_MEASURED, 0)
+case("多层嵌套-漏一层", MULTI_PLAN, {"floors": MULTI_MEASURED["floors"][:1]}, 1)
+case("多层嵌套-双向不符", MULTI_PLAN, {"floors": [
+    MULTI_MEASURED["floors"][0],
+    {"level": "2F", "interfaces": [
+        {"id": "D02", "forward": "pass", "reverse": "block", "floor": True, "evidence": "ev.txt"}]}]}, 1)
+
+
 def run_case(workdir: Path, name, plan, measured, expect_exit, evidence):
     (workdir / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
     (workdir / "measured.json").write_text(json.dumps(measured, ensure_ascii=False), encoding="utf-8")

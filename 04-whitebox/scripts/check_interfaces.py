@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""原图接口清单 与 Unity 实测清单 对账。
+"""原图接口清单 与 Unity 实测清单 对账（支持单层平铺与多层嵌套两种格式）。
 
 用法：
     python scripts/check_interfaces.py <原图.json> <实测.json>
+
+两种输入格式都接受：
+  · 单层（旧）：`[ {level,id,...}, ... ]`
+  · 多层：`{ "floors": [ {"level":"1F","interfaces":[...]}, ... ], ... }`
+    对账时按 (level,id) 展平；楼层级字段（rooms/walls/stairs/source/calibration）忽略。
 
 退出码：
     0 = 对账通过
@@ -24,10 +29,42 @@ from pathlib import Path
 VALID_EXPECT = ("pass", "block", "unknown")
 
 
+def _flatten_multi(data, path: Path):
+    """把 {"floors":[{level, interfaces:[...]}]} 展平成接口行数组。"""
+    floors = data.get("floors")
+    if not isinstance(floors, list) or not floors:
+        raise ValueError(f"{path.name} 的 floors 应为非空数组")
+    rows = []
+    for floor in floors:
+        if not isinstance(floor, dict):
+            raise ValueError(f"{path.name} 的 floors 项须为对象")
+        level = floor.get("level")
+        if not (isinstance(level, str) and level.strip()):
+            raise ValueError(f"{path.name} 的 floors 项缺少 level")
+        items = floor.get("interfaces")
+        if not isinstance(items, list) or not items:
+            raise ValueError(f"{path.name} 的 {level} 缺少非空 interfaces")
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError(f"{path.name} 的 {level} interfaces 项须为对象")
+            row = dict(item)
+            row.setdefault("level", level)
+            if row.get("level") != level:
+                raise ValueError(f"{path.name} 的 {level} 接口 {item.get('id')} level 字段不一致")
+            rows.append(row)
+    return rows
+
+
 def load_index(path: Path):
-    rows = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(rows, list) or not rows:
-        raise ValueError(f"{path.name} 应为非空数组")
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if isinstance(data, dict):
+        rows = _flatten_multi(data, path)
+    elif isinstance(data, list):
+        rows = data
+    else:
+        raise ValueError(f"{path.name} 应为数组或多层对象")
+    if not rows:
+        raise ValueError(f"{path.name} 没有接口")
     index = {}
     for row in rows:
         if not isinstance(row, dict):

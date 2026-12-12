@@ -1,0 +1,6 @@
+﻿1F-D03  (1F)  kind=opening
+probe: center=(15,0,6)mm dir=(0,1) clearance=650mm r=300mm y=900mm
+forward=pass  reverse=pass  floor=True (floorY=0.000)
+forward hit=-
+reverse hit=-
+expect=pass
