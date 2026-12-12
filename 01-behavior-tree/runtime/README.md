@@ -10,7 +10,8 @@ runtime/BtBuilder.cs   JSON → 节点树；BtRunner 驱动
 runtime/SkillTypes.cs  技能定义、阶段/事件、宿主与状态查询接口
 runtime/SkillRuntime.cs 技能推进器 SkillRuntime + 多技能簿 SkillBook（冷却记账）
 trees/demo.json        示例树
-tests/                 六套自测（共 113 条，mcs 编译、mono 直接跑）
+tests/                 七套自测（共 127 条，mcs 编译、mono 直接跑）
+（技能可视化编辑器在包根 editor/，见 editor/README.md；不属于 runtime）
 ```
 
 ## 树格式
@@ -61,12 +62,12 @@ python  scripts\run_tests.py       # Windows
 
 # 手动方式（macOS / Linux 用 python3，Windows 用 python 并调用 mcs.bat / mono.exe）
 MONO="$(python3 scripts/unity_env.py --mono)"
-for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest; do
+for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest EditorArtifactSelfTest; do
   "$MONO/mcs" -out:/tmp/$t.exe runtime/*.cs tests/$t.cs && "$MONO/mono" /tmp/$t.exe
 done
 ```
 
-六套共 113 条断言：行为树 30、技能 12、条件打断/黑板 8、巡逻/位移 9、多技能/冷却 34、animEnd 20。
+七套共 127 条断言：行为树 30、技能 12、条件打断/黑板 8、巡逻/位移 9、多技能/冷却 34、animEnd 20、编辑器产物加载 14。
 每套最后一行 `ALL PASS` 即通过（老的四套 59 条必须保持全绿）。
 
 ## 打包后加载（Resources）

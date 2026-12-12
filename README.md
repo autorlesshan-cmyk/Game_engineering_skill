@@ -27,7 +27,7 @@
 
 | # | Skill | 领域 | 版本 |
 |---|---|---|---|
-| [01-behavior-tree](01-behavior-tree/) | 行为树：设计 → JSON → 运行时 → 验收 | 怪物 AI | v2.10.1 |
+| [01-behavior-tree](01-behavior-tree/) | 行为树：设计 → JSON → 运行时 → 验收 | 怪物 AI | v2.11.0 |
 | [02-game-art](02-game-art/) | 美术资产：制作单 → 结构审计 → 引擎接入 | 美术资产 | v2.3.0 |
 | [03-migration](03-migration/) | 交付迁移：依赖清单 → 安装 → 回滚 → 三层拒绝 | 交付迁移 | v2.3.1 |
 | [04-whitebox](04-whitebox/) | 关卡白盒：图纸矢量解析 → 建 → 双向实测 → 走访 | 关卡 | v2.3.1 |

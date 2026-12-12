@@ -1,0 +1,67 @@
+# Unity 技能编辑器等价性 / 幂等性证据（batchmode，2026-12-13）
+# 命令：Unity -batchmode -nographics -quit -projectPath /tmp/unity-skill-editor \
+#       -executeMethod DSH.SkillEditor.SkillEditorBatchTests.Run -logFile /tmp/skill-editor-equivalence.log
+# 退出码：0
+# 编辑器生成文件：/tmp/unity-skill-editor/editor_output/editor_sword_dance.json
+# 手写基准文件：  /tmp/unity-skill-editor/skills/editor_sword_dance.json（= 包内 skills/editor_sword_dance.json）
+# 两者逐字节相同：True（生成 786 bytes / 基准 786 bytes，sha256=0837c4dd358a2630e78715d6518cc7cf375ed24ea6934fb11ff4a5903cca0e90）
+# 以下为测试程序自己写出的报告原文。
+Unity 2022.3.62f3c1（batchmode 技能编辑器验收）
+工程根： /private/tmp/unity-skill-editor
+技能目录：/private/tmp/unity-skill-editor/skills
+输出目录：/private/tmp/unity-skill-editor/editor_output
+编辑器程序集：Assembly-CSharp-Editor
+运行时程序集：Assembly-CSharp
+
+[PASS] T1.1 编辑器窗口类型已编译（SkillEditorWindow）  —— DSH.SkillEditor.SkillEditorWindow
+[PASS] T1.2 编辑器程序集能看到零依赖运行时（SkillBook/SkillDefinition）  —— Assembly-CSharp → Assembly-CSharp-Editor
+编辑器生成的 JSON 已写出：/private/tmp/unity-skill-editor/editor_output/editor_sword_dance.json
+生成文本 SHA256：0837c4dd358a2630e78715d6518cc7cf375ed24ea6934fb11ff4a5903cca0e90
+[PASS] T2.1 编辑器生成物非空且以换行收尾  —— 755 chars
+[PASS] T2.2 编辑器产物 ↔ 手写 JSON 除格式空白外逐 token 等价  —— sha256=0837c4dd358a2630e78715d6518cc7cf375ed24ea6934fb11ff4a5903cca0e90
+[PASS] T2.3 两者规范化后的 SHA256 一致  —— sha256=aedd4a6f3b72c00136e231ea8a3a54fdb81d64e7ab5ba64893f527b76651050b
+[PASS] T2.4 逐字段比对（ID/属性/阶段/事件/args）无差异  —— 0 diff
+[PASS] T2.5 运行时 SkillParser 解析两份 JSON 语义一致  —— 0 diff
+[PASS] T3.0 技能目录里找到 JSON 文件  —— 4 个
+[PASS] T3 幂等：editor_sword_dance.json 载入→保存逐 token 等价
+[PASS] T3 幂等：editor_sword_dance.json 保存后回读字段无变化  —— 0 diff
+[PASS] T3 幂等：melee_01.json 载入→保存逐 token 等价
+[PASS] T3 幂等：melee_01.json 保存后回读字段无变化  —— 0 diff
+[PASS] T3 幂等：skill_a.json 载入→保存逐 token 等价
+[PASS] T3 幂等：skill_a.json 保存后回读字段无变化  —— 0 diff
+[PASS] T3 幂等：skill_b.json 载入→保存逐 token 等价
+[PASS] T3 幂等：skill_b.json 保存后回读字段无变化  —— 0 diff
+[PASS] T4.1 合法技能校验通过  —— 0 error
+[PASS] T4.2 空技能 ID 被拦截
+[PASS] T4.3 animEnd 越界被拦截
+[PASS] T4.4 阶段时长为 0 被拦截
+[PASS] T4.5 负冷却被拦截
+[PASS] T4.6 事件时刻超出阶段被拦截
+[PASS] T4.7 零阶段被拦截
+[PASS] T4.8 空技能名被拦截
+[PASS] T4.9 阶段时间窗单调递增且总时长一致  —— 前摇[0→0.4], 判定[0.4→0.6], 收招[0.6→0.9]
+[PASS] T4.10 合法模型 CanSave=true
+[PASS] T4.11 非法模型 CanSave=false  —— 1 error
+[PASS] T4.12 非法模型 SaveFile 拒绝写盘且不产生文件
+[PASS] T5.1 SaveFile 写出的文件与序列化结果逐 token 等价
+[PASS] T5.2 Saved 文件可被编辑器回读且字段一致
+[PASS] T5.3 保存内容通过运行时一致性检查  —— 运行时 SkillBook 加载 OK：id=editor_sword_dance，阶段 3 个，总时长 0.9s，cooldown=2.5s，animEnd=0.4
+[PASS] T6.1 SkillBook.AddJson 加载编辑器产物成功  —— skills=1
+[PASS] T6.2 加载后 CanCast=true
+[PASS] T6.3 TryCast 成功
+[PASS] T6.4 技能按阶段跑完（正常结束）  —— events=playAnim,vfx,hitbox,playAnim
+[PASS] T6.5 命中事件 hitbox 在运行时触发
+[PASS] T6.6 施放动画事件在运行时触发  —— playAnim×2
+[PASS] T6.7 冷却从施放结束起算（2.5s，t=2.0s 时剩 1.4s）  —— remaining=1.4s
+[PASS] T6.8 TryLoadRuntime 只读校验通过  —— id=editor_sword_dance
+[PASS] T7.1 所有现有技能通过运行时一致性检查  —— 4 个技能
+[PASS] T7.2 异常内容被运行时一致性检查识别（不静默通过）
+[PASS] T8.1 CreateNew 生成默认技能且校验通过  —— phases=1 total=0.3s
+[PASS] T8.2 Clone 是深拷贝（改副本不影响原模型）
+[PASS] T8.3 阶段窗口计算（1.05+0.15+0.5=1.7s）  —— skill_a total=1.7s
+
+生成物：/private/tmp/unity-skill-editor/editor_output/editor_sword_dance.json
+手写基准：/private/tmp/unity-skill-editor/skills/editor_sword_dance.json
+通过 44 条；失败 0 条
+
+ALL PASS (44/44)

@@ -17,7 +17,7 @@
 |---|---|---|
 | 脚本语法 | `python3 -m py_compile scripts/*.py` | ✅ 通过 |
 | 制作单校验 | `python3 scripts/lint_recipe.py assets/recipe.example.json` | ✅ 通过（0 错误） |
-| 版本握手 | `python3 scripts/version_gate.py assets/recipe.example.json` | ✅ 通过（2.0.0 匹配） |
+| 版本握手 | `python3 scripts/version_gate.py assets/recipe.example.json` | ✅ 通过（2.11.0 匹配） |
 | 生成三模式 | `scripts/apply_recipe.py --mode skip/create/update` | ✅ 行为符合预期（skip 不覆盖、create 拒绝、update 留 .bak） |
 | 事务化写入 | 临时目录 + `os.replace` | ✅ 代码路径已跑通 |
 | 术语扫描 | `python3 scripts/check_banned_terms.py .` | ✅ 无命中 |
@@ -33,7 +33,7 @@
 | 项 | 方式 | 结果 |
 |---|---|---|
 | 编译（零依赖） | `mcs runtime/*.cs tests/BtSelfTest.cs` | ✅ 无错误 |
-| 自测 | 六套 `mcs` + `mono` | ✅ **113/113 通过**（本轮新增 animEnd 20 条） |
+| 自测 | 七套 `mcs` + `mono` | ✅ **127/127 通过**（113 + 编辑器产物加载 14 条） |
 | 覆盖 | 组合 3 类、装饰 2 类、基础 4 个、战斗/目标 7 个、中断传播、重入复用、非法输入、demo 整树 | — |
 
 ## Unity 接入（本次新增）
@@ -118,6 +118,23 @@
 | 多技能回归 | `BuildMultiSkill` + 12s 播放器 | ✅ A/B 命中 `lenMatch` / `clipMatch` 全 `true`，`ANIM MISMATCH` 0；A 第二次切回 0.400 |
 | 证据 | `evidence/unity_animend.log` | ✅ 原始日志摘录 |
 
+## 技能编辑器（2026-12-13，v2.11）
+
+| 项 | 方式 | 结果 |
+|---|---|---|
+| 编辑器编译 | Unity 2022.3.62f3c1 `-batchmode -executeMethod SkillEditorCompileProbe.Run` | ✅ **0 error**；`Assembly-CSharp-Editor` 7 个源文件；证据 `evidence/unity_skill_editor_compile.log` |
+| 编辑器 ↔ 手写 JSON 等价 | `SkillEditorBatchTests.Run`：从零生成 vs 手写基准 | ✅ 除格式空白外逐 token 等价，规范化 SHA256 一致，**逐字节相同**（786 bytes） |
+| 逐字段比对 | 模型 ID/属性/阶段/事件/args | ✅ 0 diff |
+| 运行时语义一致 | 运行时 `SkillParser` 分别解析两份文本 | ✅ 0 diff |
+| 幂等（载入→保存） | `melee_01` / `skill_a` / `skill_b` / `editor_sword_dance` 逐文件 | ✅ 4/4 逐 token 等价、回读字段无变化 |
+| 校验门禁 | 空 ID / animEnd 越界 / 时长为 0 / 负冷却 / 事件越界 / 零阶段 / 空名称 | ✅ 全部拦截；非法模型 `SaveFile` 拒绝写盘 |
+| 保存回读 | `SaveFile` → 文件 token 等价 → `LoadFile` 字段一致 | ✅ |
+| 运行时真实加载 | `SkillBook.AddJson` → `TryCast` → 事件 / 冷却 | ✅ 施放正常结束、hitbox 触发、冷却 1.4s（t=2.0s 时） |
+| 运行时一致性 | 所有现有技能逐字段对比 `SkillParser.Parse` | ✅ 4/4 |
+| 汇总 | `SkillEditorBatchTests` 44 条断言 | ✅ **ALL PASS (44/44)**，证据 `evidence/equivalence_test.log` |
+| `run_tests.py` | 新增 `EditorArtifactSelfTest` 14 条 | ✅ **127/127**（七套） |
+| 编辑器 UI 手动点选 | 需要人在 Unity 里点按钮 | ⏳ **未自动化**（batchmode 无 GUI；UI 只做编译验证与代码审查） |
+
 ## 三个静默失败
 
 见 `docs/silent-failures.md`：`anim.Play` 状态名、`SetDestination` 返回 false、Unity 假 null。
@@ -145,6 +162,8 @@
 | V6 | 对象池复用 | 销毁后再次生成 | 第二个实体行为正常 |
 | V7 | 整棵树调度 | 搭场景后点 Play | **部分通过**：编辑器 Play 日志确认 BD 调度执行到自定义节点（`[DSH] SelectTargetByThreat` 打出）；目标的选中/保持/失效由 `NodeSmoke` 9/9 覆盖。播放器构建中 BD 未把行为注册进 BehaviorManager（探针实测 trees=0），已定位为 BD 启动前提问题，非节点问题 |
 | V8 | `ReturnToSpawn` | 需要带 NavMesh 的场景 | 到达出生点返回 Success |
+| V9 | 技能编辑器手动流程 | 打开 `Tools → DSH → 技能编辑器`，新建技能 → 改字段 → 故意填错 → 校验阻止保存 → 修正后保存 | 错误字段红字高亮、不可保存；保存后重新打开内容一致 |
+| V10 | 技能编辑器运行时提示 | 选中 `skills/skill_a.json`，看底部「运行时 SkillBook 加载 OK」 | 显示 id/阶段数/总时长/cooldown/animEnd，无字段差异 |
 
 ## 不做的事（明确声明）
 

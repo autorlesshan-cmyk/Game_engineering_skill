@@ -15,7 +15,8 @@ Most behavior-tree resources give you a framework. This one gives you **a way to
 | **方法** | 节点契约五字段、生产者→消费者数据链审查、L1–L5 分层验收 |
 | **树格式** | 纯 JSON，程序可生成、可 diff、可 review |
 | **运行时** | 24 个节点、零外部依赖、Monorepo 内自带，`mcs` 编译 `mono` 直接跑 |
-| **测试** | 113 条自测：全部节点 + 中断传播 + 重入复用 + 非法输入 + 多技能冷却 + animEnd |
+| **测试** | 127 条自测：全部节点 + 中断传播 + 重入复用 + 非法输入 + 多技能冷却 + animEnd + 编辑器产物加载 |
+| **技能编辑器** | Unity 可视化编辑技能 JSON，产物与手写 JSON 等价（batchmode 等价性测试） |
 | **附录** | 如果目标项目用 Behavior Designer，`docs/bd-mapping.md` 给出映射 |
 
 它**不是**：另一个行为树编辑器、BD 替代品、或一套开箱即用的游戏逻辑。
@@ -24,7 +25,7 @@ Most behavior-tree resources give you a framework. This one gives you **a way to
 
 ```bash
 # macOS / Linux
-python3 scripts/run_tests.py   # 期望：六套 ALL PASS，共 113 条
+python3 scripts/run_tests.py   # 期望：七套 ALL PASS，共 127 条
 
 # Windows（PowerShell / cmd）
 python scripts\run_tests.py
@@ -34,7 +35,7 @@ python scripts\run_tests.py
 
 ```bash
 MONO="$(python3 scripts/unity_env.py --mono)"       # Windows: $Mono = python scripts\unity_env.py --mono
-for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest; do
+for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest EditorArtifactSelfTest; do
   "$MONO/mcs" -out:/tmp/$t.exe runtime/*.cs tests/$t.cs && "$MONO/mono" /tmp/$t.exe
 done
 # Windows 的 mcs 是 mcs.bat、mono 是 mono.exe，路径分隔符用反斜杠
@@ -57,13 +58,34 @@ done
 ]}
 ```
 
+## Skill editor / 技能编辑器（v2.11）
+
+技能表可以继续手写 JSON，也可以在 Unity 里可视化编辑——**两种方式产出的 JSON 完全等价**：
+
+```bash
+# 1) 工程里放好 runtime/ 与 editor/（editor/*.cs → Assets/Editor/），打开 Tools → DSH → 技能编辑器
+# 2) 编辑、校验（失败不允许保存）、保存 → 写回 skills/<id>.json
+# 3) 等价性 / 幂等 / 运行时加载由 batchmode 测试证明：
+UNITY="$(python3 scripts/unity_env.py --editor)"
+"$UNITY" -batchmode -nographics -projectPath /tmp/unity-skill-editor \
+  -executeMethod DSH.SkillEditor.SkillEditorBatchTests.Run -logFile /tmp/equivalence.log
+```
+
+- 功能：技能列表、ID/名称/冷却/`animClip`/`animEnd`/`cancelableFrom`、阶段（名称、开始/结束时间、时长）、
+  事件（`playAnim`/`hitbox`/`vfx`/`move`/自定义）、命中半径与伤害、新建/复制/删除；
+- 保存前校验：必填非空、阶段时间单调不重叠、事件时刻不越界、`animEnd ∈ [0,1]`、冷却非负——
+  校验失败**拒绝保存**并高亮字段；
+- 运行时一致性：每次载入/保存调用运行时 `SkillBook.AddJson` 实际加载，并逐字段提示差异；
+- 编辑器代码全部 `#if UNITY_EDITOR` 且必须放 `Assets/Editor/`，不污染零依赖运行时；
+- 细节与已知限制见 [`editor/README.md`](editor/README.md)，证据 `evidence/equivalence_test.log`。
+
 ## Scope / 范围
 
 | In scope | Out of scope |
 |---|---|
 | 设计、审查、生成、验收行为树 | 美术资源（见 `natural-language-game-art`） |
 | 节点契约与数据链审查 | 跨工程打包（见 `monster-complete-migration`） |
-| 最小运行时与测试 | 行为树编辑器 UI |
+| 最小运行时与测试、**Unity 技能编辑器** | 行为树编辑器 UI |
 | 引擎无关的树格式 | 替代具体项目的技能/伤害系统 |
 
 ## Requirements / 环境
@@ -72,6 +94,7 @@ done
 - 运行/测试：.NET/Mono（Unity 自带即可）
 - Python 3.9+（仅脚本；Windows 用 `python`，macOS / Linux 用 `python3`）
 - Unity 路径不写死：`python scripts/unity_env.py` 自动探测，或用 `UNITY_EDITOR_PATH` / `UNITY_HUB_EDITORS` 指定
+- 技能编辑器（可选）：需要 Unity 2022.3+ 编辑器；运行时本身不需要 Unity
 - Behavior Designer 仅附录映射，不是前提
 
 ## What is verified / 验证状态
@@ -80,7 +103,10 @@ done
 |---|---|
 | 文档自洽（内部链接） | ✅ 0 断链 |
 | 无公司内部术语 | ✅ `scripts/check_banned_terms.py` |
-| 运行时自测 | ✅ **113/113**（六套：行为树/技能/打断/巡逻/多技能/animEnd） |
+| 运行时自测 | ✅ **127/127**（七套：行为树/技能/打断/巡逻/多技能/animEnd/编辑器产物加载） |
+| **Unity 技能编辑器编译** | ✅ Unity 2022.3.62f3c1 batchmode，**0 error**（`evidence/unity_skill_editor_compile.log`） |
+| **编辑器产物 ↔ 手写 JSON 等价** | ✅ 逐 token 等价 + 逐字节一致；44/44 断言通过（`evidence/equivalence_test.log`） |
+| **编辑器产物运行时加载** | ✅ `run_tests.py` 新增 14 条断言，SkillBook 真实加载/施放/冷却全部通过 |
 | demo 整树 | ✅ `trees/demo.json` 跑通，日志 `cast:melee_01,hit` |
 | 技能运行时 | ✅ **12/12** 自测（阶段推进、事件时刻、可取消、打断、重入） |
 | 打断与黑板 | ✅ **8/8** 自测（Guard 中断复位、ReactiveSelector 抢占、黑板读写/$引用） |
@@ -95,7 +121,7 @@ done
 | **多怪同屏 30s** | ✅ 8 怪环 + 中心目标；56 次施放 / 48 次命中；0 异常/0 NaN/0 堆叠（`evidence/unity_swarm.log`）|
 | **animEnd 动画覆盖** | ✅ `animEnd=0.4` 时切回 Idle 的 Combo 归一化 0.395（目标 0.400，±0.05 内）|
 
-运行时是纯逻辑（113 条自测），Unity 适配层（`unity/`）已在真实播放器里跑通追击→命中、多技能冷却、8 怪同屏 30s 与 animEnd 动画覆盖。
+运行时是纯逻辑（127 条自测），Unity 适配层（`unity/`）已在真实播放器里跑通追击→命中、多技能冷却、8 怪同屏 30s 与 animEnd 动画覆盖。技能 JSON 可以在 Unity 里用 `editor/` 的技能编辑器可视化编辑，产物与手写 JSON 完全等价。
 
 ## Evidence policy / 证据规则
 
@@ -116,7 +142,8 @@ Behavior Designer 不在本仓库内，受其自身许可约束。
 SKILL.md                 入口：双模式、证据规则、流程
 runtime/                 树 JSON 格式 + 节点 + 构建器 + 驱动
 trees/                   示例树
-tests/                   113 条自测（mcs/mono，无需 Unity）
+tests/                   127 条自测（mcs/mono，无需 Unity；含编辑器产物加载）
+editor/                  Unity 技能编辑器（可选，仅编辑器程序集；见 editor/README.md）
 references/              节点契约方法、数据链审查、验收矩阵
 docs/                    分工、缺口分析、证据映射、BD 映射、验证清单
 appendix/bd-sample/      Behavior Designer 版示例（历史，仅对照）

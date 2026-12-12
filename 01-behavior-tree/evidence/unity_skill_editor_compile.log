@@ -1,0 +1,20 @@
+# Unity 技能编辑器编译证据（batchmode，2026-12-13）
+# 命令：Unity -batchmode -nographics -quit -projectPath /tmp/unity-skill-editor \
+#       -executeMethod DSH.SkillEditor.SkillEditorCompileProbe.Run -logFile /tmp/skill-editor-compile.log
+# 退出码：0
+# 全量日志中 "error CS" 命中数：0
+# 工程：/tmp/unity-skill-editor（Assets/Scripts/Runtime/ = runtime/*.cs，Assets/Editor/ = editor/*.cs，7 个编辑器源文件）
+# 以下为全量日志的相关行摘录（去掉 Unity/引擎噪声）。
+
+[102/105    2s] Csc Library/Bee/artifacts/200b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[103/105    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+Scripting: domain reloads=1, domain reload time=231 ms, compile time=2580 ms, other=1 ms
+[SKILL-EDITOR] Unity 2022.3.62f3c1 batchmode 编译探针
+[SKILL-EDITOR] 工程根：/private/tmp/unity-skill-editor
+[SKILL-EDITOR] 脚本编译状态：isCompiling=False scriptCompilationFailed=False
+[SKILL-EDITOR] 编辑器程序集：Assembly-CSharp-Editor
+[SKILL-EDITOR] 编译管线编辑器程序集：Assembly-CSharp-Editor，源文件 7 个
+[SKILL-EDITOR] 运行时类型可见：DSH.BT.SkillBook / DSH.BT.SkillParser
+[SKILL-EDITOR] 编辑器窗口类型：DSH.SkillEditor.SkillEditorWindow（菜单 Tools/DSH/技能编辑器）
+[SKILL-EDITOR] 编辑器源文件：/private/tmp/unity-skill-editor/Assets/Editor
+[SKILL-EDITOR] [PASS] COMPILE OK：编辑器扩展 + 零依赖运行时在 Unity 2022.3.62f3c1 下 0 error

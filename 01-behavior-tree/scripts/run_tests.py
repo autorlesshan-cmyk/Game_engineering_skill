@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""编译并运行行为树运行时的六套自测（跨平台，纯标准库）。
+"""编译并运行行为树运行时的七套自测（跨平台，纯标准库）。
 
 先用同目录的 unity_env.py 探测 Unity 自带的 Mono，再逐套：
     mcs -out:<临时目录>/<套件>.exe runtime/*.cs tests/<套件>.cs
@@ -12,7 +12,7 @@
     python scripts/run_tests.py --only BtSelfTest,SkillSelfTest
     python scripts/run_tests.py --json           # 机器可读汇总
 
-退出码：0 = 六套全部 ALL PASS 且断言数符合预期；1 = 有失败；2 = 找不到 Mono 工具链。
+退出码：0 = 七套全部 ALL PASS 且断言数符合预期；1 = 有失败；2 = 找不到 Mono 工具链。
 """
 
 import argparse
@@ -36,8 +36,10 @@ SUITES = [
     ("TodoSelfTest", 9),
     ("MultiSkillSelfTest", 34),
     ("AnimEndSelfTest", 20),
+    # 编辑器产物（Unity 技能编辑器生成的 skills/editor_sword_dance.json）能否被运行时加载
+    ("EditorArtifactSelfTest", 14),
 ]
-EXPECTED_TOTAL = sum(n for _, n in SUITES)  # 113
+EXPECTED_TOTAL = sum(n for _, n in SUITES)  # 127
 
 
 def _load_env_module():
@@ -106,7 +108,7 @@ def parse_counts(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="编译并运行六套行为树自测")
+    parser = argparse.ArgumentParser(description="编译并运行七套行为树自测")
     parser.add_argument("--keep", action="store_true", help="保留临时编译产物")
     parser.add_argument("--only", default="", help="只跑指定套件，逗号分隔")
     parser.add_argument("--json", action="store_true", help="输出 JSON 汇总")
@@ -229,7 +231,7 @@ def main(argv=None):
 
     ok = not failed_suites and total_pass == EXPECTED_TOTAL and total_fail == 0
     if ok:
-        print("结果: ALL PASS（六套共 %d 条）" % total_pass)
+        print("结果: ALL PASS（七套共 %d 条）" % total_pass)
     else:
         print("结果: FAIL（失败套件：%s）" % (", ".join(failed_suites) or "断言数不符"))
     if args.json:

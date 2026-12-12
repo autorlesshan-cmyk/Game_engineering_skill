@@ -1,3 +1,41 @@
+## 2.11.0 — 技能编辑器 UI 与编辑器/手写 JSON 等价性证明
+
+> 补上此前明确标注"未做（作者仍需手写 JSON）"的技能编辑器。
+> 目标不是"能改"，而是**编辑器产物与手写 JSON 完全等价，并有测试证明**。
+
+- 新增 `editor/`（随包分发的 Unity 编辑器扩展，仅编辑器程序集）：
+  - `SkillEditorWindow.cs`：列出 `skills/*.json`；编辑技能 ID、名称、`cooldown`、`animClip`、
+    `animEnd`（0~1）、`cancelableFrom`；阶段列表（名称、时长、自动计算的开始/结束时间、上移/下移/删除）；
+    事件（`playAnim`/`hitbox`/`vfx`/`move`/自定义；`hitbox` 暴露**命中半径 / 前向偏移 / 伤害 / 最大目标数**）；
+    「新建技能 / 复制技能 / 删除技能」；「用运行时重新校验」；
+  - 保存前校验：必填项非空、阶段时间单调递增且不重叠、事件 `at` 不越界、`animEnd ∈ [0,1]`、
+    `cooldown ≥ 0`；**有错误拒绝保存**，字段红字高亮并列表说明；
+  - 保存：写回 `skills/<id>.json`，字段顺序稳定、2 空格缩进、事件单行内联，原子写入；
+  - 运行时一致性：每次载入/保存调用运行时 `SkillBook.AddJson` 实际加载，与编辑器模型逐字段比对并提示差异；
+  - `SkillJson.cs`：零依赖有序 JSON 读写（不用 Newtonsoft / System.Text.Json），保留数字字面量，
+    未编辑字段原样写回，未知字段原样保留；
+  - 全部代码 `#if UNITY_EDITOR`，不污染 `runtime/` 零依赖。
+- 新增 Unity batchmode 验收 `editor/SkillEditorBatchTests.cs` / `SkillEditorCompileProbe.cs`：
+  - **编译**：Unity 2022.3.62f3c1 batchmode，`Assembly-CSharp-Editor` 7 个源文件，**0 error**；
+    证据 `evidence/unity_skill_editor_compile.log`；
+  - **等价**：编辑器从零生成的技能 JSON 与手写基准 `skills/editor_sword_dance.json`
+    除格式空白外逐 token 等价（规范化 SHA256 一致），且**逐字节相同**；运行时 `SkillParser`
+    解析两份 JSON 语义一致；
+  - **幂等**：`melee_01` / `skill_a` / `skill_b` / `editor_sword_dance` 逐文件"载入 → 不改动 → 保存"
+    与原文件逐 token 等价；
+  - **门禁**：空 ID / animEnd 越界 / 时长为 0 / 负冷却 / 事件越界 / 零阶段 / 空名称全部拦截，
+    非法模型 `SaveFile` 拒绝写盘；合法模型可保存回读；
+  - **运行时**：`SkillBook` 真实加载编辑器产物、施放、触发 hitbox、冷却从施放结束起算；
+    所有现有技能通过运行时一致性检查；
+  - 共 **44 条断言全部 PASS**，证据 `evidence/equivalence_test.log`。
+- 技能数据新增编辑器规范化产物 `skills/editor_sword_dance.json`（3 阶段、冷却 2.5s、animEnd 0.4）。
+- 新增 `tests/EditorArtifactSelfTest.cs` 14 条：验证"编辑器产物可被运行时加载"——
+  `run_tests.py` 由六套 113 条变为**七套 127 条**；原 113 条保持全绿。
+- 文档：`README.md` 新增「用编辑器编辑技能」章节与验证状态；`editor/README.md`（安装/功能/测试/限制）；
+  `SKILL.md` 制作流程补编辑器入口；`docs/verification-checklist.md` 补编辑器验收与待人工项。
+- 已知限制：手动 UI 点选流程未自动化（batchmode 无 GUI，UI 只做编译验证）；数值用 FloatField 编辑，
+  超 5 位小数的手写值若在 UI 里点过会按 5 位精度回写；自定义事件参数用通用 key/value 表。
+
 ## 2.10.1 — 双平台兼容修复与探测脚本
 
 # 变更记录

@@ -3,8 +3,8 @@ name: monster-behavior-design
 description: Design, review, generate and verify monster AI behavior trees. Trees are plain JSON and run on a bundled zero-dependency runtime, so no commercial plugin is required. Use when the user describes monster AI, aggro, target selection, patrol, chase, skills, buffs, wants a runnable tree, or says "the tree is built but the behavior is wrong". Also use for node contracts and acceptance matrices. Do NOT use for: art assets (use natural-language-game-art), packaging a monster for another project (use monster-complete-migration), or tuning unrelated gameplay numbers.
 compatibility: 无外部依赖。运行时只依赖 .NET/Mono 标准库，Unity 2022.3 或任何 .NET 环境均可；不需要 Behavior Designer。Behavior Designer 的映射见 docs/bd-mapping.md（附录，非地基）。
 metadata:
-  version: "2.10.1"
-  status: "runtime self-tests green (113/113); Unity multi-skill + 8-monster 30s + animEnd e2e verified"
+  version: "2.11.0"
+  status: "runtime self-tests green (127/127); Unity skill editor compiles (0 error) and its JSON is proven equivalent to hand-written JSON; Unity multi-skill + 8-monster 30s + animEnd e2e verified"
 ---
 
 # 怪物行为与行为树设计
@@ -112,6 +112,10 @@ metadata:
 
 1. **查重**：目标树文件是否已存在；冲突时按 `create / update / skip` 处理，**默认 skip**。
 2. **生成**：把需求写成树 JSON（格式见 `runtime/README.md`）；涉及技能的，同时写 `skills/<id>.json`（阶段 + 事件 + 可取消点 + 可选 `cooldown` 秒数；绑定长动画时用可选 `animEnd`（0~1）声明只使用剪辑的哪一段）。多技能优先用 `CastBestSkill`：`skills` 按优先级排序，节点自动跳过冷却中的技能；冷却由 `SkillBook` 记账（从施放结束起算，打断也计一次），不要用黑板手搓计时。先写临时文件 → 校验（`BtBuilder.Build` / `SkillParser.Parse` 能解析）→ 原子替换。
+   - 需要可视化编辑技能表时，用 `editor/` 里的 Unity 技能编辑器（`Tools → DSH → 技能编辑器`）：
+     保存的 `skills/<id>.json` 与手写 JSON **完全等价**（同一份内容除格式空白外逐 token 一致；
+     手写文件载入→不改动→保存保持幂等）；保存前强制校验，运行时用 `SkillBook.AddJson` 做一致性提示。
+     安装与限制见 `editor/README.md`，证据 `evidence/unity_skill_editor_compile.log` / `evidence/equivalence_test.log`。
 3. **跑通**：用 `tests/BtSelfTest.cs` 的方式跑一遍最小断言；节点行为不对就改树，不要改运行时来迁就树。
 4. **打断**：需要"条件一变就切"的地方用 `Guard` / `ReactiveSelector`，不要靠普通 `Selector` 等子节点自己结束。
 5. **黑板**：节点间要传状态（阶段、计数）用 `SetBlackboard` / `CheckBlackboard` / `$key` 引用，不要靠全局变量；冷却不要自己记，交给 `SkillBook`。
@@ -141,7 +145,9 @@ metadata:
 ## 7. 边界与已知限制
 
 - 本 skill 不含任何公司内部节点研究，也不含第三方资产源码。
-- 未安装 Behavior Designer 时，只能做设计与审查，不能生成资源。
+- 树的编辑仍以 JSON 为准（没有行为树编辑器 UI）；但**技能表**已提供 Unity 可视化编辑器
+  （`editor/`，v2.11 起），不再需要作者手写技能 JSON。编辑器需要 Unity 2022.3+，
+  且只支持运行时 schema 内的字段；手写 JSON 仍是完全等价的一等路径。
 - 官方文档没写的运行时细节，需要实测；本 skill 不会替你下结论。
 - 跨工程迁移、美术资源制作不在本 skill 范围，见 `docs/skill-routing.md`。
 
@@ -154,12 +160,15 @@ metadata:
 - `references/acceptance-matrix.md`：按需求生成验收项。
 - `references/recon.md`：在陌生工程里建立节点知识的方法。
 - `runtime/README.md`：树 JSON 格式与节点清单。
+- `editor/README.md`：Unity 技能编辑器（安装、功能、等价性测试与限制）。
 - `docs/animation-alignment.md`：判定帧如何从动画数据算出来（真实资产验证过）。
 - `docs/silent-failures.md`：三个不报错的坑（动画状态名、NavMesh、假 null）。
 - `docs/bd-mapping.md`：若目标项目用 Behavior Designer，怎么把方法映射过去。
 - `references/canvas-layout.md`：布局原则（数值见工具常量）。
 - `evidence/unity_animend.log`：animEnd 实测（切回时 Combo 归一化 0.395/0.400）。
 - `evidence/unity_swarm.log`：8 怪同屏 × 30s（帧时间、施放/命中、NaN/堆叠检查）。
+- `evidence/unity_skill_editor_compile.log`：技能编辑器 Unity 2022.3 batchmode 编译 0 error。
+- `evidence/equivalence_test.log`：编辑器产物 ↔ 手写 JSON 等价 / 幂等 / 运行时加载的 44 条断言。
 - `verification/README.md`：上述两组 E2E 的 Unity 脚手架与复现命令（可选，不属于运行时）。
 - `assets/verification-report.md`：交付模板。
 - `assets/recipe.example.json`：制作单示例。

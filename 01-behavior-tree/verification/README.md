@@ -61,3 +61,41 @@ cd /tmp/archer-packaged-run   # 工程外，避免任何 Assets/ 读取
 
 包内 `evidence/unity_animend.log`、`evidence/unity_swarm.log` 与 `evidence/unity_packaged.log`
 是对应播放器日志的原始摘录（只过滤引擎启动、Shader、内存行）。
+
+## 技能编辑器（v2.11，可选）
+
+编辑器扩展在包根 `editor/`，不属于运行时。验收工程：
+
+```bash
+UNITY="$(python3 scripts/unity_env.py --editor)"   # Windows: python scripts\unity_env.py --editor
+
+# 1) 最小工程（任意 2022.3 工程；这里新建 /tmp/unity-skill-editor）
+"$UNITY" -batchmode -nographics -quit -createProject /tmp/unity-skill-editor -logFile /tmp/unity-create.log
+
+# 2) 同步运行时 + 编辑器 + 技能 JSON
+mkdir -p /tmp/unity-skill-editor/Assets/Scripts/Runtime /tmp/unity-skill-editor/Assets/Editor /tmp/unity-skill-editor/skills
+cp runtime/*.cs /tmp/unity-skill-editor/Assets/Scripts/Runtime/
+cp editor/*.cs  /tmp/unity-skill-editor/Assets/Editor/
+cp skills/*.json /tmp/unity-skill-editor/skills/
+
+# 3) 编译探针：要求 0 error（日志落在 editor_output/compile_probe.log）
+"$UNITY" -batchmode -nographics -quit -projectPath /tmp/unity-skill-editor \
+  -executeMethod DSH.SkillEditor.SkillEditorCompileProbe.Run -logFile /tmp/skill-editor-compile.log
+
+# 4) 等价性 / 幂等 / 门禁 / 运行时加载（44 条，最后一行 ALL PASS）
+"$UNITY" -batchmode -nographics -quit -projectPath /tmp/unity-skill-editor \
+  -executeMethod DSH.SkillEditor.SkillEditorBatchTests.Run -logFile /tmp/skill-editor-equivalence.log
+```
+
+判据：
+
+- 编译日志 `error CS` 命中 0，探针打印 `[PASS] COMPILE OK`；
+- `editor_output/equivalence_test.log` 打印 `ALL PASS (44/44)`；
+- 生成物 `editor_output/editor_sword_dance.json` 与 `skills/editor_sword_dance.json`
+  除格式空白外逐 token 等价（实测逐字节相同，786 bytes，sha256
+  `0837c4dd358a2630e78715d6518cc7cf375ed24ea6934fb11ff4a5903cca0e90`）；
+- 手写 JSON 载入→不改动→保存保持幂等（4 个现有技能全部通过）；
+- `python3 scripts/run_tests.py` 七套 **127/127**（含新增 `EditorArtifactSelfTest` 14 条）。
+
+证据：`evidence/unity_skill_editor_compile.log`、`evidence/equivalence_test.log`。
+手动 UI 点选流程见 `docs/verification-checklist.md` 的 V9/V10（未自动化）。
