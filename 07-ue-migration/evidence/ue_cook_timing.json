@@ -1,0 +1,36 @@
+{
+  "engine": "/Users/Shared/Epic Games/UE_5.8",
+  "editor": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+  "runuat": "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh",
+  "platform": "Mac",
+  "timeout_seconds": 1200,
+  "runs": {
+    "success": {
+      "target": "/Users/hanzijian/Documents/ue-mig-cook/success",
+      "command": "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/success/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output",
+      "timestamp": "2026-12-13 01:19:48",
+      "seconds": 49.7,
+      "exit": 0,
+      "timed_out": false,
+      "log": "evidence/ue_cook_success.log"
+    },
+    "missing-asset": {
+      "target": "/Users/hanzijian/Documents/ue-mig-cook/broken",
+      "command": "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output",
+      "timestamp": "2026-12-13 01:20:46",
+      "seconds": 50.2,
+      "exit": 0,
+      "timed_out": false,
+      "log": "evidence/ue_cook_missing_asset.log"
+    },
+    "corrupt-asset": {
+      "target": "/Users/hanzijian/Documents/ue-mig-cook/bad-bb",
+      "command": "/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output",
+      "timestamp": "2026-12-13 01:22:21",
+      "seconds": 86.9,
+      "exit": 25,
+      "timed_out": false,
+      "log": "evidence/ue_cook_corrupt_asset.log"
+    }
+  }
+}

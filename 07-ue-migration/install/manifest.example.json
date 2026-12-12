@@ -9,10 +9,22 @@
     "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
   },
   "files": [
-    {"path": "Content/AI/BT_MonsterFull.uasset", "sha256": "<sha256>"},
-    {"path": "Source/UETasks/UETasks.Build.cs", "sha256": "<sha256>"},
-    {"path": "Config/DefaultGame.ini", "sha256": "<sha256>"},
-    {"path": "Config/DefaultEngine.ini", "sha256": "<sha256>"}
+    {
+      "path": "Content/AI/BT_MonsterFull.uasset",
+      "sha256": "<sha256>"
+    },
+    {
+      "path": "Source/UETasks/UETasks.Build.cs",
+      "sha256": "<sha256>"
+    },
+    {
+      "path": "Config/DefaultGame.ini",
+      "sha256": "<sha256>"
+    },
+    {
+      "path": "Config/DefaultEngine.ini",
+      "sha256": "<sha256>"
+    }
   ],
   "asset_requires": [
     "Content/AI/BT_MonsterFull_BB.uasset",
@@ -22,21 +34,55 @@
     {
       "name": "UETasks",
       "build_cs": "Source/UETasks/UETasks.Build.cs",
-      "build_deps": ["Core", "CoreUObject", "Engine", "AIModule", "GameplayTasks", "NavigationSystem"],
+      "build_deps": [
+        "Core",
+        "CoreUObject",
+        "Engine",
+        "AIModule",
+        "GameplayTasks",
+        "NavigationSystem"
+      ],
       "registration": [
-        {"file": "Source/UETasks/Private/UETasksModule.cpp", "contains": "IMPLEMENT_PRIMARY_GAME_MODULE"}
+        {
+          "file": "Source/UETasks/Private/UETasksModule.cpp",
+          "contains": "IMPLEMENT_PRIMARY_GAME_MODULE"
+        }
       ],
       "bt_tasks": {
-        "required": ["BTTask_CastSkill", "BTTask_MoveToTarget", "BTTask_SelectTarget"]
+        "required": [
+          "BTTask_CastSkill",
+          "BTTask_MoveToTarget",
+          "BTTask_SelectTarget"
+        ]
       }
     }
   ],
+  "cook_requires": [
+    {
+      "type": "config_contains",
+      "path": "Config/DefaultGame.ini",
+      "contains": "+DirectoriesToAlwaysCook=(Path=\"/Game/AI\")",
+      "refuse_kind": "cook-config",
+      "why": "运行期用字符串路径加载的资产不是关卡硬引用；缺这行 cook 不报错但资产不进 pak"
+    }
+  ],
   "dependencies": [
-    {"id": "project-file", "required": true,
-     "check": {"type": "file_exists", "path": "UETasks.uproject"},
-     "why": "目标必须有自己的 .uproject（模块声明所在）"},
-    {"id": "editor", "required": false,
-     "check": {"type": "ue_editor"},
-     "why": "文件级预检不需要编辑器；安装后的 Asset Registry / -game 验收需要"}
+    {
+      "id": "project-file",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "UETasks.uproject"
+      },
+      "why": "目标必须有自己的 .uproject（模块声明所在）"
+    },
+    {
+      "id": "editor",
+      "required": false,
+      "check": {
+        "type": "ue_editor"
+      },
+      "why": "文件级预检不需要编辑器；安装后的 Asset Registry / -game 验收需要"
+    }
   ]
 }

@@ -1,0 +1,2 @@
+REFUSE[cook-config] Config/DefaultGame.ini: 目标 Config/DefaultGame.ini 缺少 cook 前置配置 '+DirectoriesToAlwaysCook=(Path="/Game/AI")'（运行期用字符串路径加载 /Game/AI 行为树，资产不是关卡硬引用；不写进 cook 列表时 cook 不会打包 AI 资产（cook 退出码仍为 0），打包产物里缺树）——该配置缺失时 cook 可能仍成功，但对应资产不会进 pak，问题会拖到打包产物运行期才暴露
+PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改

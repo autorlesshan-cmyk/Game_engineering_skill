@@ -1,10 +1,10 @@
 {
   "command": "install",
   "ok": true,
-  "target": "/tmp/ue-mig-b",
+  "target": "/var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-mig-b",
   "backup_dir": "/var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-verify-stash/backup-1",
-  "written": 4,
-  "unchanged": 77,
+  "written": 10,
+  "unchanged": 71,
   "total": 81,
   "problems": [],
   "exit": 0

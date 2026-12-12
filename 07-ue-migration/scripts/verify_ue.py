@@ -10,14 +10,26 @@
   place+game          headless -game 跑行为树，日志 [BT]/[TEST] 判定
   deps-report         Asset Registry 依赖报告：完整时 independent=true；
                       删黑板后 missing 命中、independent=false
+  cook-precheck       cook 前置：RunUAT/UnrealPak 工具探测、+DirectoriesToAlwaysCook
+                      配置检查（缺配置 → install_ue 预检必须 REFUSE[cook-config]）
+  cook-success        BuildCookRun -cook -stage -pak 成功路径：BUILD SUCCESSFUL、
+                      pak/utoc 生成、pack 列表含 BT_MonsterFull
+  cook-missing-asset  删掉被引用黑板资产后直接 cook：日志点名缺失依赖（UE 5.8 实测
+                      LogCook Display 级、退出码 0——cook 通过 ≠ 依赖闭合）
+  cook-corrupt-asset  被引用资产内容损坏（文件存在，文件级预检放行）→ cook 硬失败
+                      并点名文件（证明 cook 是比文件级预检更强的内容检查）
 
 用法：
     python3 scripts/verify_ue.py                 # 全流程
-    python3 scripts/verify_ue.py --only NAME     # 只跑某阶段（名称见 --list）
+    python3 scripts/verify_ue.py --only NAME[,NAME...]   # 只跑某阶段（名称见 --list）
+    python3 scripts/verify_ue.py --only cook-precheck,cook-success,cook-missing-asset,cook-corrupt-asset
 环境变量：
     UE_SOURCE    源工程（默认 ~/Documents/ue-cpp）
     UE_TARGET    目标工程（默认 /tmp/ue-mig-b）
+    UE_COOK_ROOT cook 目标根目录（默认 ~/Documents/ue-mig-cook，
+                 目标 = 该目录下的 success / broken / bad-bb）
     UE_BIN       直接指定 UnrealEditor-Cmd
+    UE_RUNUAT    直接指定 RunUAT.sh（默认从引擎根推导）
 证据输出：evidence/verify_ue.log（全量）+ evidence/ 下各阶段原始日志。
 退出码：0 = 全 PASS；1 = 有 FAIL；2 = 环境问题。
 """
@@ -65,6 +77,34 @@ GAME_RUN_SECONDS = "8"
 DEP_ASSET = "/Game/AI/BT_MonsterFull"                      # deps_report 对象
 DEP_BB = "/Game/AI/BT_MonsterFull_BB"                      # 依赖报告里的黑板
 
+# ---------------------------------------------------------------- cook 验收常数
+# 引擎根：优先 ue_env 给出的 root，否则从 UnrealEditor-Cmd 路径反推（.../Engine/Binaries/<平台>/）
+_ue_root = (_ue or {}).get("root")
+if not _ue_root and EDITOR:
+    _ue_root = os.path.dirname(os.path.dirname(os.path.dirname(EDITOR)))
+ENGINE_ROOT = _ue_root or ""
+RUNUAT = os.environ.get("UE_RUNUAT") or os.path.join(
+    ENGINE_ROOT, "Engine", "Build", "BatchFiles",
+    "RunUAT.bat" if os.name == "nt" else "RunUAT.sh")
+UNREALPAK = os.environ.get("UE_UNREALPAK") or os.path.join(
+    ENGINE_ROOT, "Engine", "Binaries", "Win64" if os.name == "nt" else "Mac",
+    "UnrealPak.exe" if os.name == "nt" else "UnrealPak")
+COOK_PLATFORM = "Mac" if sys.platform == "darwin" else ("Win64" if os.name == "nt" else "Linux")
+
+COOK_ROOT = os.path.abspath(os.path.expanduser(
+    os.environ.get("UE_COOK_ROOT", "~/Documents/ue-mig-cook")))
+COOK_OK_TARGET = os.path.join(COOK_ROOT, "success")       # 成功路径目标
+COOK_BAD_TARGET = os.path.join(COOK_ROOT, "broken")       # 删资产（缺失依赖）目标
+COOK_CORRUPT_TARGET = os.path.join(COOK_ROOT, "bad-bb")   # 内容损坏目标
+COOK_MAP = "/Game/Maps/TestMap"
+COOK_BB = "Content/AI/BT_MonsterFull_BB.uasset"
+COOK_TREE_NAME = "BT_MonsterFull"
+DIRS_TO_COOK = '+DirectoriesToAlwaysCook=(Path="/Game/AI")'
+COOK_TIMEOUT = 1200          # cook 硬超时（秒）；实测单次 25–75s，慢机器留足余量
+COOK_SUCCESS_MAX = 600       # 成功路径耗时的记录上限（秒）
+COOK_RESULTS = {}            # 每次 cook 的耗时/退出码，收尾写 evidence/ue_cook_timing.json
+_PREPARED = set()            # 本进程内已复制+安装的 cook 目标，避免重复复制
+
 ASSERTS = []
 PHASE = "init"
 
@@ -105,15 +145,16 @@ def run_editor(args, log_path, timeout=900, env=None):
                    log_path, timeout=timeout, env=env)
 
 
-def copy_tree(src, dst, log_path, timeout=900):
+def copy_tree(src, dst, log_path, timeout=900, extra_excludes=()):
     """源工程 A → 目标 B 全量复制（--delete 语义）。
 
     macOS/Linux 用 rsync；Windows 默认没有 rsync，退回 shutil.copytree（同样
     排除 Library/Intermediate/Saved 等生成目录）。两种路径的行为一致。
+    extra_excludes 用于 cook 目标：Build/ 里是历史打包产物，不属于干净源码副本。
     """
     if os.path.isdir(dst):
         shutil.rmtree(dst, ignore_errors=True)
-    excludes = ("Library", "Intermediate", "Saved", ".DS_Store", ".migration")
+    excludes = ("Library", "Intermediate", "Saved", ".DS_Store", ".migration") + tuple(extra_excludes)
     if shutil.which("rsync"):
         argv = ["rsync", "-a"]
         for name in excludes:
@@ -184,18 +225,20 @@ def managed_hashes():
     return out
 
 
-def preflight(log_path, report_path=None):
+def preflight(log_path, report_path=None, target=None):
+    target = target or TARGET
     argv = [sys.executable, os.path.join(SCRIPTS, "install_ue.py"), "preflight",
-            "--package", PKG, "--target", TARGET]
+            "--package", PKG, "--target", target]
     if report_path:
         argv += ["--report", report_path]
     rc = run_cmd(argv, log_path)
     return rc, read(log_path)
 
 
-def install(backup_dir, log_path, report_path):
+def install(backup_dir, log_path, report_path, target=None):
+    target = target or TARGET
     argv = [sys.executable, os.path.join(SCRIPTS, "install_ue.py"), "install",
-            "--package", PKG, "--target", TARGET, "--backup-dir", backup_dir,
+            "--package", PKG, "--target", target, "--backup-dir", backup_dir,
             "--report", report_path]
     rc = run_cmd(argv, log_path)
     return rc, read(log_path)
@@ -591,6 +634,265 @@ def phase_final():
                                                       if f["path"] == k][0]["sha256"]][:3])
 
 
+# ---------------------------------------------------------------- cook 阶段
+
+def project_file(target):
+    if not os.path.isdir(target):
+        return None
+    for name in sorted(os.listdir(target)):
+        if name.endswith(".uproject"):
+            return os.path.join(target, name)
+    return None
+
+
+def cook_command(target):
+    uproject = project_file(target)
+    if not uproject:
+        raise RuntimeError("cook 目标缺 .uproject：%s" % target)
+    argv = [RUNUAT, "BuildCookRun", "-project=" + uproject, "-noP4",
+            "-platform=" + COOK_PLATFORM, "-clientconfig=Development",
+            "-cook", "-stage", "-pak", "-map=" + COOK_MAP, "-utf8output"]
+    if os.name == "nt":            # .bat 需要 cmd /c
+        argv = ["cmd", "/c"] + argv
+    return argv
+
+
+def find_pak_files(target):
+    """staged 产物里的 pak / IoStore 容器（.pak/.utoc/.ucas）。"""
+    root = os.path.join(target, "Saved", "StagedBuilds")
+    found = []
+    for dirpath, _, files in os.walk(root):
+        for f in files:
+            if f.endswith((".pak", ".utoc", ".ucas")):
+                found.append(os.path.join(dirpath, f))
+    return sorted(found)
+
+
+def find_pack_response_file(uat_text):
+    """从 UAT 日志还原 UnrealPak 的 pack 列表文件（IoStore 用 -ResponseFile）。
+
+    UE5 默认 IoStore：资产在 .ucas/.utoc，.pak 里只有配置文件——所以"pak 列表里
+    有没有某资产"要看 UAT 交给 UnrealPak 的响应文件，而不是 .pak 的 -List。
+    """
+    for m in re.finditer(r'-Commands="([^"]+IoStoreCommands[^"]*\.txt)"', uat_text):
+        cmd_file = m.group(1)
+        for m2 in re.finditer(r'-ResponseFile="([^"]+)"', read(cmd_file)):
+            if os.path.isfile(m2.group(1)):
+                return m2.group(1)
+    m = re.search(r'-ResponseFile="([^"]+)"', uat_text)
+    if m and os.path.isfile(m.group(1)):
+        return m.group(1)
+    m = re.search(r'-CreateMultiple="([^"]+PakCommands[^"]*\.txt)"', uat_text)
+    if m and os.path.isfile(m.group(1)):
+        for m2 in re.finditer(r'-ResponseFile="([^"]+)"', read(m.group(1))):
+            if os.path.isfile(m2.group(1)):
+                return m2.group(1)
+        return m.group(1)
+    return None
+
+
+def collect_pack_list(uat_text, evidence_name):
+    """取 pack 列表（UAT 给 UnrealPak 的响应文件），落到 evidence/ 供断言与审计。"""
+    rf = find_pack_response_file(uat_text)
+    text = read(rf) if rf else ""
+    if text:
+        with open(os.path.join(EVIDENCE, evidence_name), "w", encoding="utf-8") as fh:
+            fh.write("# UAT UnrealPak pack 列表（-ResponseFile）\n")
+            fh.write("# source=%s\n" % rf)
+            fh.write(text)
+    return rf, text
+
+
+def prepare_cook_target(target, tag):
+    """干净目标：源工程 rsync（排除 Library/Intermediate/Saved/Build）→ 完整安装。"""
+    if target in _PREPARED:
+        return True, "本进程内已准备"
+    os.makedirs(STASH, exist_ok=True)
+    os.makedirs(EVIDENCE, exist_ok=True)
+    rc = copy_tree(SOURCE, target, os.path.join(EVIDENCE, "cook_setup_%s.log" % tag),
+                   timeout=900, extra_excludes=("Build",))
+    if rc != 0:
+        return False, "rsync/copytree 失败 rc=%d" % rc
+    for d in ("Library", "Intermediate", "Saved"):
+        shutil.rmtree(os.path.join(target, d), ignore_errors=True)
+    backup = os.path.join(STASH, "cook-backup-" + tag)
+    shutil.rmtree(backup, ignore_errors=True)
+    rc2, out = install(backup, os.path.join(EVIDENCE, "cook_install_%s.log" % tag),
+                       os.path.join(EVIDENCE, "cook_install_%s.json" % tag), target=target)
+    if rc2 != 0:
+        return False, out[-500:]
+    _PREPARED.add(target)
+    return True, "复制+安装完成"
+
+
+def run_cook(target, log_path, tag):
+    """跑一次 BuildCookRun（-cook -stage -pak），记录耗时/退出码到 evidence。"""
+    argv = cook_command(target)
+    t0 = time.time()
+    timed_out = False
+    try:
+        rc = run_cmd(argv, log_path, timeout=COOK_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        rc = None
+        timed_out = True
+    seconds = time.time() - t0
+    COOK_RESULTS[tag] = {
+        "target": target,
+        "command": " ".join(argv),
+        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "seconds": round(seconds, 1),
+        "exit": rc,
+        "timed_out": timed_out,
+        "log": os.path.relpath(log_path, PKG),
+    }
+    log("[cook:%s] 用时 %.1fs exit=%s timeout=%s log=%s"
+        % (tag, seconds, rc, timed_out, os.path.relpath(log_path, PKG)))
+    return rc, seconds, timed_out, read(log_path)
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def phase_cook_precheck():
+    phase("cook-precheck", "cook 前置：工具探测 + 目标配置（缺配置预检必须提前拒绝）")
+    check("引擎根目录可定位", bool(ENGINE_ROOT), ENGINE_ROOT)
+    check("RunUAT 存在（cook 入口）", os.path.isfile(RUNUAT), RUNUAT)
+    check("UnrealPak 存在（pack 列表取证用）", os.path.isfile(UNREALPAK), UNREALPAK)
+    check("编辑器存在（cook 用 UnrealEditor-Cmd）", os.path.isfile(EDITOR), EDITOR)
+    check("源工程地图存在：%s" % COOK_MAP,
+          os.path.isfile(os.path.join(SOURCE, "Content/Maps/TestMap.umap")))
+    manifest = install_ue.load_manifest(PKG)
+    check("manifest 声明 cook_requires（cook 前置进预检）",
+          bool(manifest.get("cook_requires")), manifest.get("cook_requires"))
+
+    ok, detail = prepare_cook_target(COOK_OK_TARGET, "success")
+    check("cook 目标复制 + 完整安装成功（success）", ok, detail)
+    ini = os.path.join(COOK_OK_TARGET, "Config/DefaultGame.ini")
+    saved = read(ini)
+    check("目标 DefaultGame.ini 含 %s" % DIRS_TO_COOK, DIRS_TO_COOK in saved)
+
+    # 负例：删掉 cook 前置配置 → install_ue 预检必须在安装阶段就拒绝（不等 cook）
+    stripped = "\n".join(line for line in saved.splitlines()
+                         if "DirectoriesToAlwaysCook" not in line).rstrip() + "\n"
+    write_text(ini, stripped)
+    rc, out = preflight(os.path.join(EVIDENCE, "cook_precheck_missing_config.log"),
+                        target=COOK_OK_TARGET)
+    check("缺 cook 前置配置时预检退出码 = 3", rc == 3, "rc=%d" % rc)
+    check("拒绝信号 REFUSE[cook-config]",
+          "REFUSE[cook-config] Config/DefaultGame.ini" in out)
+    check("拒绝理由点名 +DirectoriesToAlwaysCook", "DirectoriesToAlwaysCook" in out)
+    write_text(ini, saved)
+    rc2, out2 = preflight(os.path.join(EVIDENCE, "cook_precheck_restore.log"),
+                          target=COOK_OK_TARGET)
+    check("恢复 cook 前置配置后预检通过", rc2 == 0, "rc=%d" % rc2)
+
+
+def phase_cook_success():
+    phase("cook-success", "BuildCookRun -cook -stage -pak 成功路径（BT 必须进 pack 列表）")
+    ok, detail = prepare_cook_target(COOK_OK_TARGET, "success")
+    check("cook 目标就绪（干净副本 + 完整安装）", ok, detail)
+    log_path = os.path.join(EVIDENCE, "ue_cook_success.log")
+    rc, seconds, timed_out, out = run_cook(COOK_OK_TARGET, log_path, "success")
+    check("cook 未超时（硬超时 %ds，如实记录耗时）" % COOK_TIMEOUT,
+          not timed_out, "%.1fs" % seconds)
+    check("cook 退出码 0", rc == 0, "rc=%s" % rc)
+    check("UAT 输出 BUILD SUCCESSFUL", "BUILD SUCCESSFUL" in out)
+    check("cook 成功关键字：Packages Cooked", "Packages Cooked:" in out)
+    m = re.search(r"Packages Cooked: (\d+)", out)
+    check("cook 包数 > 400（含 AI 目录）", m and int(m.group(1)) > 400,
+          m.group(1) if m else "未解析到")
+    check("stage 完成：STAGE COMMAND COMPLETED", "STAGE COMMAND COMPLETED" in out)
+    check("成功路径耗时 < %ds（如实记录）" % COOK_SUCCESS_MAX,
+          seconds < COOK_SUCCESS_MAX, "%.1fs" % seconds)
+
+    paks = find_pak_files(COOK_OK_TARGET)
+    pak = [p for p in paks if p.endswith(".pak")]
+    utoc = [p for p in paks if p.endswith(".utoc")]
+    check("staged pak 文件生成且非空", bool(pak) and os.path.getsize(pak[0]) > 0,
+          [os.path.relpath(p, COOK_OK_TARGET) for p in pak][:3])
+    check("IoStore 容器生成（.utoc/.ucas）",
+          bool(utoc) and os.path.getsize(utoc[0]) > 0,
+          [os.path.relpath(p, COOK_OK_TARGET) for p in utoc][:3])
+
+    rf, pack_list = collect_pack_list(out, "ue_cook_pak_list.txt")
+    check("找到 UnrealPak 的 pack 列表文件", bool(rf), rf)
+    check("pack 列表含行为树 %s.uasset" % COOK_TREE_NAME,
+          (COOK_TREE_NAME + ".uasset") in pack_list)
+    check("pack 列表含黑板 %s_BB.uasset" % COOK_TREE_NAME,
+          (COOK_TREE_NAME + "_BB.uasset") in pack_list)
+    bt_names = set(re.findall(r"BT_[A-Za-z0-9_]+", pack_list))
+    check("pack 列表含全部行为树资产（>= 30 个 BT_*）", len(bt_names) >= 30,
+          "count=%d" % len(bt_names))
+
+
+def phase_cook_missing_asset():
+    phase("cook-missing-asset", "删掉被引用黑板资产 → 预检拒绝；cook 日志点名缺失依赖")
+    ok, detail = prepare_cook_target(COOK_BAD_TARGET, "broken")
+    check("cook 目标就绪（干净副本 + 完整安装）", ok, detail)
+    bb = os.path.join(COOK_BAD_TARGET, COOK_BB)
+    check("黑板资产存在（删除前）", os.path.isfile(bb), COOK_BB)
+    stash = os.path.join(STASH, "cook_bb.uasset")
+    shutil.copy2(bb, stash)
+    os.remove(bb)
+
+    # 文件级预检挡得住"文件没了"（这是它该做的）
+    rc, pout = preflight(os.path.join(EVIDENCE, "ue_cook_missing_asset_preflight.log"),
+                         target=COOK_BAD_TARGET)
+    check("文件级预检拒绝该目标（rc=3）", rc == 3, "rc=%d" % rc)
+    check("REFUSE[asset] 点名缺失黑板", ("REFUSE[asset] " + COOK_BB) in pout)
+
+    # 绕过预检直接 cook：观察引用断裂在 cook 阶段的表现（UE 5.8 实测为 LogCook Display）
+    log_path = os.path.join(EVIDENCE, "ue_cook_missing_asset.log")
+    rc, seconds, timed_out, out = run_cook(COOK_BAD_TARGET, log_path, "missing-asset")
+    check("cook 未超时", not timed_out, "%.1fs" % seconds)
+    dep_line = ("Package /Game/AI/BT_MonsterFull has a dependency on package "
+                "/Game/AI/BT_MonsterFull_BB which does not exist.")
+    check("cook 日志点名缺失依赖（引用断裂在 cook 现形）", dep_line in out,
+          dep_line if dep_line in out else "未命中依赖缺失行")
+    check("cook 日志点名引用方 /Game/AI/BT_MonsterFull",
+          "Package /Game/AI/BT_MonsterFull has a dependency" in out)
+    # 如实记录引擎行为：missing package 是 Display 级，不会让 cook 失败 → 不能只看退出码
+    check("UE 5.8 实测：缺失依赖为 LogCook Display、cook 退出码=0（不失败）",
+          rc == 0, "rc=%s（因此 cook 通过 ≠ 依赖闭合，必须扫日志）" % rc)
+    check("缺失依赖场景 stage 仍完成", "STAGE COMMAND COMPLETED" in out)
+    rf, pack_list = collect_pack_list(out, "ue_cook_missing_asset_pack_list.txt")
+    check("产物列表仍含树（cook 成功不代表交付完整）",
+          (COOK_TREE_NAME + ".uasset") in pack_list)
+    check("产物列表缺黑板（依赖已断）", (COOK_TREE_NAME + "_BB.uasset") not in pack_list)
+
+
+def phase_cook_corrupt_asset():
+    phase("cook-corrupt-asset", "被引用资产内容损坏（预检放行）→ cook 硬失败并点名文件")
+    ok, detail = prepare_cook_target(COOK_CORRUPT_TARGET, "bad-bb")
+    check("cook 目标就绪（干净副本 + 完整安装）", ok, detail)
+    bb = os.path.join(COOK_CORRUPT_TARGET, COOK_BB)
+    check("黑板资产存在（损坏前）", os.path.isfile(bb), COOK_BB)
+    # 文件保留且非空：exist 尺寸检查放行，但二进制内容已坏（截断）
+    blob = open(bb, "rb").read()
+    write_bytes = blob[:300]
+    with open(bb, "wb") as fh:
+        fh.write(write_bytes)
+    check("资产被截断为 300 字节（存在、非空）",
+          os.path.getsize(bb) == 300 and 300 < len(blob), "before=%d" % len(blob))
+
+    rc, pout = preflight(os.path.join(EVIDENCE, "ue_cook_corrupt_asset_preflight.log"),
+                         target=COOK_CORRUPT_TARGET)
+    check("文件级预检放行内容损坏（只查存在性/大小）", rc == 0, "rc=%d" % rc)
+
+    log_path = os.path.join(EVIDENCE, "ue_cook_corrupt_asset.log")
+    rc, seconds, timed_out, out = run_cook(COOK_CORRUPT_TARGET, log_path, "corrupt-asset")
+    check("cook 未超时", not timed_out, "%.1fs" % seconds)
+    check("cook 失败（退出码非 0）", rc not in (0, None), "rc=%s" % rc)
+    check("错误点名被损坏资产 Content/AI/BT_MonsterFull_BB.uasset",
+          "Content/AI/BT_MonsterFull_BB.uasset" in out)
+    check("错误含损坏证据（Requested read / most likely corrupt）",
+          ("Requested read" in out) or ("most likely corrupt" in out))
+    check("UAT 输出 Cook failed / BUILD FAILED",
+          ("Cook failed." in out) or ("BUILD FAILED" in out))
+
+
 PHASES = [
     ("setup", phase_setup),
     ("refuse-asset", phase_refuse_asset),
@@ -601,20 +903,34 @@ PHASES = [
     ("game-run", phase_game_run),
     ("deps-report", phase_deps_report),
     ("final", phase_final),
+    ("cook-precheck", phase_cook_precheck),
+    ("cook-success", phase_cook_success),
+    ("cook-missing-asset", phase_cook_missing_asset),
+    ("cook-corrupt-asset", phase_cook_corrupt_asset),
 ]
 
 
 def main(argv):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only")
+    parser.add_argument("--only", help="阶段名，逗号分隔（名称见 --list）")
+    parser.add_argument("--log", help="验收日志路径（默认 evidence/verify_ue.log）")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args(argv)
     if args.list:
         print(" ".join(n for n, _ in PHASES))
         return 0
-    names = [args.only] if args.only else [n for n, _ in PHASES]
+    if args.only:
+        names = [n.strip() for n in args.only.split(",") if n.strip()]
+        unknown = [n for n in names if n not in [x for x, _ in PHASES]]
+        if unknown:
+            print("未知阶段：%s（可用：%s）" % (",".join(unknown),
+                                               ",".join(n for n, _ in PHASES)))
+            return 2
+    else:
+        names = [n for n, _ in PHASES]
 
-    log_path = os.path.join(EVIDENCE, "verify_ue.log")
+    log_path = os.path.abspath(args.log) if args.log else os.path.join(EVIDENCE, "verify_ue.log")
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
     os.makedirs(EVIDENCE, exist_ok=True)
 
     class Tee:
@@ -647,6 +963,14 @@ def main(argv):
                     fn()
                 except Exception as exc:
                     check("阶段 %s 无异常" % name, False, repr(exc))
+        if COOK_RESULTS:
+            timing = os.path.join(EVIDENCE, "ue_cook_timing.json")
+            with open(timing, "w", encoding="utf-8") as fh:
+                json.dump({"engine": ENGINE_ROOT, "editor": EDITOR, "runuat": RUNUAT,
+                           "platform": COOK_PLATFORM, "timeout_seconds": COOK_TIMEOUT,
+                           "runs": COOK_RESULTS}, fh, ensure_ascii=False, indent=2)
+                fh.write("\n")
+            log("cook 耗时记录：%s" % os.path.relpath(timing, PKG))
         passed = sum(1 for a in ASSERTS if a["ok"])
         failed = [a for a in ASSERTS if not a["ok"]]
         phase("summary", "断言总览")

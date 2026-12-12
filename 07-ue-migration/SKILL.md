@@ -3,8 +3,8 @@ name: ue-migration
 description: 把一套 UE 交付单元（行为树资产 + C++ 模块 + 配置）从一个工程搬到另一个工程，并证明它在目标上真的跑起来。Use when the user wants to migrate/pack a UE behavior tree, monster, or gameplay module to another project, check why a migrated asset does not run, or verify that a UE delivery is actually complete. Treats .uasset/.umap binary assets, C++ modules, config, and packaged/cooked output as one delivery unit; separates "files copied" from "capability runs in the target". Do NOT use for: designing the behavior itself, authoring art, or generic engine build tasks.
 compatibility: 引擎无关的方法；示例以 Unreal Engine 5.8 为准。不依赖任何商业插件；无目标工程时可交付"源端候选包 + 适配契约"，但不得声称"目标可运行"。资产侧检查用 Asset Registry（AssetRegistryHelpers + get_dependencies，经 Python），不用 grep——.uasset/.umap 是二进制。
 metadata:
-  version: "1.0.0"
-  status: "method complete; one real cross-project migration reproduced end-to-end (2026-12-12, UE 5.8 macOS)"
+  version: "1.1.0"
+  status: "method complete; two real migration reproductions end-to-end incl. Cook success/failure evidence (2026-12-12/13, UE 5.8 macOS)"
 ---
 
 # UE 交付迁移
@@ -19,8 +19,11 @@ metadata:
 - `Build.sh` 编译通过；
 - 编辑器里资产能打开、能截图。
 
-这些只说明"文件到了"，不说明"能力到了"。UE 侧多一层硬事实：**引用断裂在
-cook / 加载时才报错**——磁盘上一切正常、编译零警告，一 cook 就炸，是最常见的假迁移。
+这些只说明"文件到了"，不说明"能力到了"。UE 侧多一层硬事实：**引用断裂要等
+cook / 加载时才现形**——磁盘上一切正常、编译零警告，一 cook 就暴露，是最常见的假迁移。
+但"现形"的强度分三种，v1.1.0 已实测：内容坏/包无法加载 → cook **硬失败**并点名文件；
+缺失依赖 → cook 只打 `LogCook: Display`、退出码仍 0；缺 cook 配置 → cook 成功但资产不进包。
+所以"跑过 cook/BUILD SUCCESSFUL"不是证据，**看清这三类输出**才是。
 
 ---
 
@@ -67,8 +70,8 @@ UE 的依赖有四类，用四套完全不同的工具查，**互相不能替代
 |---|---|---|
 | **资产** | 树/黑板/关卡引用的 .uasset/.umap；硬引用、软引用（SoftObjectPath）、子对象引用；Redirector 是否指向存在目标 | **Asset Registry**：`AssetRegistryHelpers.get_asset_registry()` + `get_dependencies(...)`（Python 可用，见 `scripts/deps_report.py`）。`.uasset` 是二进制，**不能 grep**，文本扫描会漏掉几乎全部引用 |
 | **代码模块** | 不是"程序集名"，是**模块**：`.uproject` 的 Modules 段、`Source/<Module>/<Module>.Build.cs` 的依赖模块、模块注册入口（`IMPLEMENT_PRIMARY_GAME_MODULE`、GameFeatureAction、GameInstance 子系统、BT 任务 `UCLASS` 注册）、LoadingPhase | 读 .uproject / Build.cs / 模块源码；Build.cs 里 `PublicDependencyModuleNames` 列出的每个模块（如 `AIModule`、`GameplayTasks`、`NavigationSystem`）都要在目标能解析 |
-| **配置** | `Config/DefaultGame.ini`、`DefaultEngine.ini` 等分段设置 | 逐段核对。典型踩坑：`DefaultGame.ini` 的 `+DirectoriesToAlwaysCook=(Path="/Game/AI")`——运行时用字符串路径加载的资产不是关卡硬引用，不写这行 cook 会漏掉，**打包产物里缺树**（本仓库真实踩过，见 `references/case-real-migration.md`） |
-| **打包** | 目标工程能否 Cook + Build 通过 | `Build.sh <Target>Editor Mac Development -project=<.uproject>` 编译；Cook 是最强依赖检查——**引用断裂在 cook 时报错**，软引用断裂、redirector 悬空、目录没进 cook 列表都会在这里现形 |
+| **配置** | `Config/DefaultGame.ini`、`DefaultEngine.ini` 等分段设置 | 逐段核对。典型踩坑：`DefaultGame.ini` 的 `+DirectoriesToAlwaysCook=(Path="/Game/AI")`——运行时用字符串路径加载的资产不是关卡硬引用，不写这行 cook 会漏掉，**打包产物里缺树**（本仓库真实踩过，见 `references/case-real-migration.md`）。这行已进 install 预检：缺了报 `REFUSE[cook-config]`，不让用户跑到 cook 后才发现 |
+| **打包** | 目标工程能否 Cook + Build 通过 | `RunUAT.sh BuildCookRun -cook -stage -pak -map=<map>`；Cook 会逐包加载并序列化，能抓**内容坏 / 无法加载**——硬失败（退出码非 0）且错误点名文件；但**缺失依赖**在 UE 5.8 只打 `LogCook: Display: Package X has a dependency on package Y which does not exist.`，cook **不失败**。所以 cook 判定必须同时看三样：退出码、日志关键字、pak/utoc 清单。实测命令、耗时与日志原文见 `references/case-real-migration.md`「Cook 实测」 |
 
 每个依赖标一个状态：
 
@@ -76,20 +79,23 @@ UE 的依赖有四类，用四套完全不同的工具查，**互相不能替代
 
 **必须依赖**与**可选依赖**分开记；可选的要写清"为什么不影响本次约定的行为"，不能一句"可选"带过。
 
-安装前的预检把依赖分成三类，拒绝信号各不相同（实测原文见 `references/case-real-migration.md`）：
+安装前的预检把依赖分成四类，拒绝信号各不相同（实测原文见 `references/case-real-migration.md`）：
 
 | 类别 | 检查什么 | 拒绝信号 |
 |---|---|---|
 | **asset** | 目标里行为树引用的 .uasset/.umap（如黑板资产）是否还在 | `REFUSE[asset] <资产路径>` |
 | **module** | 目标 .uproject 是否声明模块、Build.cs 是否存在且依赖模块齐全、注册入口是否在 | `REFUSE[module] <模块名/文件>` |
 | **redirector** | 目标 Content 里是否有指向缺失目标的悬空 Redirector（移动/改名后留下的重定向器，目标被删后引用悬空） | `REFUSE[redirector] <重定向器路径> -> <目标路径>` |
+| **cook-config** | 目标 `Config/DefaultGame.ini` 的 cook 前置（`+DirectoriesToAlwaysCook` 等，manifest 的 `cook_requires`） | `REFUSE[cook-config] <配置文件>` |
 
-三类的共同点是**写入前拒绝**：预检失败不创建备份、不改目标文件。asset 检查的是
+四类的共同点是**写入前拒绝**：预检失败不创建备份、不改目标文件。asset 检查的是
 目标**磁盘上的二进制资产存在性**（Authority 判定在 Asset Registry 侧，见第 5 节闸门 4）；
 module 检查的是**目标源码结构**而不是目标 `Binaries/` 里的 dylib——后者是上一次编译的
 缓存，源码删了 dylib 里往往还留着符号，用它当依据正好会放过"装完再编译/加载才炸"。
 redirector 检查扫目标 Content 的 uasset 字节（识别 `ObjectRedirector` 导出类 + 提取目标
 路径），因为 redirector 也是一个 uasset，肉眼和 grep 都看不出它是不是悬空。
+cook-config 检查的是"cook 未必报错、但打不进包"的前置配置——这类问题用退出码看不出来，
+只能靠预检兜住。
 
 ---
 
@@ -120,8 +126,18 @@ redirector 检查扫目标 Content 的 uasset 字节（识别 `ObjectRedirector`
 - `DefaultGame.ini` / `DefaultEngine.ini` 的分段**逐段核对**；cook 相关段
   （`+DirectoriesToAlwaysCook`、`+MapsToCook`、插件白名单）最容易漏。
 - 磁盘更新成功不能证明进程已重载：editor 缓存、cook 进程启动时刻的 ini 都要单独确认。
-- 打包验证 = Cook + Build + 在产物里**实际加载**资产（`-game` 或 packaged 运行），
-  三者缺一不可；Cook 通过只说明"引用能解析"，不代表"运行时能加载成功"。
+- **Cook 实测判读（UE 5.8）**：`BuildCookRun -cook -stage -pak` 一次干净目标实测 46 秒
+  （526 packages cooked）。它抓两类问题，但强度不同：
+  - **内容坏 / 包无法加载** → cook **硬失败**（退出码非 0，日志 `LogFileManager: Error:
+    Requested read ...` / `Cook failed.`，错误里带资产绝对路径）；文件级预检只查存在性
+    和大小，**这一层只有 cook 能抓**。
+  - **缺失依赖包** → cook 只打 `LogCook: Display: Package X has a dependency on package Y
+    which does not exist.`，**退出码仍为 0**，产物里带着断引用继续打包。所以"BUILD
+    SUCCESSFUL"不能单独当依赖闭合证据，必须扫日志关键字。
+  - 目录没进 cook 列表（如漏了 `+DirectoriesToAlwaysCook`）→ cook 成功但产物里**没有该资产**；
+    用 UAT 交给 UnrealPak 的 pack 列表（IoStore 是 `-ResponseFile`）核对关键资产是否在包内。
+- 打包验证 = Cook + 在产物里**实际加载**资产（`-game` 或 packaged 运行），缺一不可；
+  Cook 通过只说明"能进包"，不代表"运行时能加载成功"。
 
 ### 联网项目（可选，不默认）
 
@@ -167,7 +183,7 @@ redirector 检查扫目标 Content 的 uasset 字节（识别 `ObjectRedirector`
 | 4 | 导入并加载 | 在清洁目标（删 Library/Intermediate/Saved 后的副本）安装；目标上跑 `deps_report.py` 依赖全解析、无悬空 redirector；查目标日志的加载错误与双方加载版本 |
 | 5 | 完整行为 | headless `-game` 跑行为树，日志逐阶段核对：`[BT] SelectTarget`、`[BT] MoveToTarget`、`[BT] skill start`、hit 数值；用日志区分"正常等待"与"中断" |
 | 6 | 生命周期（适用时） | 死亡、销毁、对象池复用、重复生成、切场景、中断清理；联网再查权威状态与重连 |
-| 7 | 独立交付 | 目标不依赖来源工程的绝对路径、偶然缓存、`Saved/` 或 DDC 里的脏数据；重复安装、回滚可复现；缺 asset / module / redirector 三类依赖时预检拒绝而非静默安装；目标 Cook 通过（引用断裂会在这里现形） |
+| 7 | 独立交付 | 目标不依赖来源工程的绝对路径、偶然缓存、`Saved/` 或 DDC 里的脏数据；重复安装、回滚可复现；缺 asset / module / redirector / cook-config 时预检拒绝而非静默安装；**目标 Cook 已实测**（`BuildCookRun -cook -stage -pak` 成功、pak/IoStore 产物生成、pack 列表含关键资产；被引用资产内容损坏时 cook 硬失败并点名文件；缺失依赖时 cook 日志点名——退出码可能仍为 0，见 `references/case-real-migration.md`） |
 
 ---
 
@@ -190,6 +206,9 @@ redirector 检查扫目标 Content 的 uasset 字节（识别 `ObjectRedirector`
 - 历史复盘只用于识别问题类别，不复用历史资产路径、重定向器或旧结论当当前事实。
 - Cooked 产物（pak/uexp）不代替源 Content 作为交付物；目标侧能跑的证明必须是
   **在目标上**跑出来的日志，不是源工程的日志。
+- **`BUILD SUCCESSFUL` 不等于依赖闭合**：UE 5.8 的 cook 对缺失依赖只打 Display 日志、
+  退出码仍为 0；判定 cook 必须同时看退出码、日志关键字与 pak/IoStore 清单（见第 3 节
+  「Cook 实测判读」）。
 
 ---
 
@@ -197,13 +216,16 @@ redirector 检查扫目标 Content 的 uasset 字节（识别 `ObjectRedirector`
 
 - `references/case-real-migration.md`：真实 A→B 迁移实测（删除黑板资产 → REFUSE[asset]、
   删 Build.cs → REFUSE[module]、悬空 redirector → REFUSE[redirector]、安装/回滚/`-game`
-  行为树日志、deps_report 的 independent 判定）。
-- `install/manifest.example.json`：受管文件（sha256）+ asset_requires + module_requires 清单模板。
-- `scripts/install_ue.py`：安装器——预检（payload / asset / module / redirector / dependency）
-  → 备份 → 幂等安装 → 回滚。
+  行为树日志、deps_report 的 independent 判定；**Cook 成功/失败路径实测**：命令、46 秒耗时、
+  pack 列表、缺失依赖与内容损坏的日志原文）。
+- `install/manifest.example.json`：受管文件（sha256）+ asset_requires + module_requires +
+  cook_requires 清单模板。
+- `scripts/install_ue.py`：安装器——预检（payload / asset / module / redirector / cook-config /
+  dependency）→ 备份 → 幂等安装 → 回滚。
 - `scripts/deps_report.py`：资产依赖报告——Asset Registry `get_dependencies` + 缺失引用 +
   悬空 redirector + `independent` 判定（在引擎内用 Python 跑）。
-- `scripts/verify_ue.py`：端到端验收（断言全部写死，机器可判；输出 `evidence/verify_ue.log`）。
+- `scripts/verify_ue.py`：端到端验收（断言全部写死，机器可判；输出 `evidence/verify_ue.log`，
+  cook 专项输出 `evidence/verify_ue_cook.log`）。
 - `scripts/ue_env.py`：UnrealEditor-Cmd 探测（不写死引擎路径）。
 - `scripts/ue_place_runner.py`：把运行期验收 runner 放进目标关卡（闸门 5 的准备步骤）。
 - `scripts/make_manifest.py`：从源工程采集 payload + 清单快照（四个基线里"源工程磁盘"的取证方式）。

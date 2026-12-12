@@ -1,0 +1,11 @@
+{
+  "command": "install",
+  "ok": true,
+  "target": "/Users/hanzijian/Documents/ue-mig-cook/broken",
+  "backup_dir": "/var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-verify-stash/cook-backup-broken",
+  "written": 8,
+  "unchanged": 73,
+  "total": 81,
+  "problems": [],
+  "exit": 0
+}

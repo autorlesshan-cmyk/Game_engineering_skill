@@ -13,7 +13,14 @@
   * module      目标缺模块（.uproject 声明 / Build.cs 及依赖 / 注册入口 / BT 任务类）
                                                         → REFUSE[module] <模块名/文件>
   * redirector  目标存在指向缺失目标的悬空 Redirector   → REFUSE[redirector] <路径> -> <目标>
+  * cook-config 目标缺 cook 前置配置（DefaultGame.ini 的 +DirectoriesToAlwaysCook 等）
+                                                        → REFUSE[cook-config] <配置文件>
   * dependency  其它必需依赖（工程文件、编辑器等）      → REFUSE[dependency] <依赖 id>
+
+cook-config 来自 manifest 的 cook_requires：这类配置缺失时 cook 不一定报错（退出码仍 0），
+但资产不会进 pak，问题会被拖到打包产物运行期才暴露。写在预检里，让用户安装阶段就知道。
+实测（UE 5.8）：缺失 +DirectoriesToAlwaysCook=(Path="/Game/AI") 时 cook 成功但 pak 里
+没有 Behavior Tree 资产，见 references/case-real-migration.md「Cook 实测」。
 
 注意（UE 与 Unity 的关键差异）：
   * .uasset/.umap 是二进制，不能 grep。asset 预检做"目标磁盘存在性 + 非空"判定；
@@ -307,6 +314,50 @@ def check_redirectors(target):
     return problems
 
 
+# ---------------------------------------------------------------- 预检：cook 前置
+
+def check_cook_requirements(target, manifest):
+    """cook / 打包前置检查（cook_requires）。
+
+    这类前置的共同点：文件级预检期就能判，但缺了以后 cook 未必报错——会一路带病
+    打包到运行期才炸。目前支持：
+
+      * config_contains：目标配置文件里必须出现的行。
+        典型：DefaultGame.ini 的 +DirectoriesToAlwaysCook=(Path="/Game/AI")。
+        运行期用字符串路径加载的资产不是关卡硬引用，不写这行 cook 不会打包它们，
+        且 cook 自身返回成功（本仓库真实踩坑，见 references/case-real-migration.md）。
+      * tool_exists：cook 工具存在性（可选，路径可用 ${VAR} 展开）。
+    """
+    problems = []
+    for req in manifest.get("cook_requires", []):
+        kind = req.get("type")
+        rel = req.get("path", "")
+        path = expand(rel) if os.path.isabs(expand(rel)) else os.path.join(target, expand(rel))
+        if kind == "config_contains":
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
+            except OSError:
+                text = ""
+            needle = req.get("contains", "")
+            if not needle or needle not in text:
+                problems.append({
+                    "kind": req.get("refuse_kind", "cook-config"),
+                    "id": rel,
+                    "message": f"目标 {rel} 缺少 cook 前置配置 {needle!r}"
+                               f"（{req.get('why', '')}）——该配置缺失时 cook 可能仍成功，"
+                               f"但对应资产不会进 pak，问题会拖到打包产物运行期才暴露",
+                })
+        elif kind == "tool_exists":
+            if not os.path.exists(path):
+                problems.append({
+                    "kind": "cook-tool",
+                    "id": req.get("id", rel),
+                    "message": f"缺少 cook 工具 {path}（{req.get('why', '')}）",
+                })
+    return problems
+
+
 # ---------------------------------------------------------------- 预检：其它依赖
 
 def check_dependency(target, dep):
@@ -358,6 +409,7 @@ def preflight(pkg, target, manifest):
     problems += check_assets(target, manifest)
     problems += check_modules(target, manifest)
     problems += check_redirectors(target)
+    problems += check_cook_requirements(target, manifest)
 
     for dep in manifest.get("dependencies", []):
         ok, detail = check_dependency(target, dep)
@@ -465,7 +517,8 @@ def cmd_preflight(args, manifest):
         result = {"command": "preflight", "ok": False, "problems": problems}
     else:
         print(f"PREFLIGHT OK files={len(manifest['files'])} assets={len(manifest['asset_requires'])} "
-              f"modules={len(manifest['module_requires'])} redirectors=0")
+              f"modules={len(manifest['module_requires'])} "
+              f"cook_requires={len(manifest.get('cook_requires', []))} redirectors=0")
         result = {"command": "preflight", "ok": True, "problems": []}
     return result, (EXIT_OK if not problems else EXIT_REFUSED)
 

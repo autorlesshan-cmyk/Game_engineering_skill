@@ -1,0 +1,2 @@
+REFUSE[asset] Content/AI/BT_MonsterFull_BB.uasset: 目标缺少资源 Content/AI/BT_MonsterFull_BB.uasset（行为树/任务引用的 .uasset/.umap，装完会在加载或 cook 时报引用丢失）
+PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改

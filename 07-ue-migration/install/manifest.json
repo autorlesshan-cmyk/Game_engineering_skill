@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "ue-bt-monster",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "engine": "5.8",
     "source_project": "UETasks",
     "baseline_note": "2026-12-12 从 ~/Documents/ue-cpp 采集（UETasks 模块 + Content/AI 行为树快照；黑板为目标侧契约）",
@@ -374,6 +374,15 @@
           "BTTask_SelectTarget"
         ]
       }
+    }
+  ],
+  "cook_requires": [
+    {
+      "type": "config_contains",
+      "path": "Config/DefaultGame.ini",
+      "contains": "+DirectoriesToAlwaysCook=(Path=\"/Game/AI\")",
+      "refuse_kind": "cook-config",
+      "why": "运行期用字符串路径加载 /Game/AI 行为树，资产不是关卡硬引用；不写进 cook 列表时 cook 不会打包 AI 资产（cook 退出码仍为 0），打包产物里缺树"
     }
   ],
   "dependencies": [

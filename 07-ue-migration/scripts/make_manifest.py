@@ -5,6 +5,7 @@
   * 资产层   Content/AI/*.uasset（行为树；黑板 *_BB.uasset 是目标侧契约 → asset_requires）
   * 模块层   Source/** 全部文件（.uproject 的模块声明属于目标，不采集）
   * 配置层   Config/DefaultGame.ini + DefaultEngine.ini（含 +DirectoriesToAlwaysCook）
+  * 打包层   cook_requires：cook 前置配置（缺了 cook 不报错但资产不进 pak）
 
 用法：
     python3 scripts/make_manifest.py --source ~/Documents/ue-cpp [--note "快照说明"]
@@ -52,6 +53,20 @@ DEPENDENCIES = [
     {"id": "editor", "required": False,
      "check": {"type": "ue_editor"},
      "why": "文件级预检不需要编辑器；安装后的 Asset Registry / -game 验收需要"},
+]
+
+# cook 前置：缺了以后 cook 不一定报错，但资产不进 pak（真实踩坑：AI 树按字符串路径加载，
+# 不是关卡硬引用；没有这行 cook 会跳过 Content/AI，打包产物运行期 BT asset not found）。
+COOK_REQUIRES = [
+    {
+        "type": "config_contains",
+        "path": "Config/DefaultGame.ini",
+        "contains": '+DirectoriesToAlwaysCook=(Path="/Game/AI")',
+        "refuse_kind": "cook-config",
+        "why": "运行期用字符串路径加载 /Game/AI 行为树，资产不是关卡硬引用；"
+               "不写进 cook 列表时 cook 不会打包 AI 资产（cook 退出码仍为 0），"
+               "打包产物里缺树",
+    }
 ]
 
 
@@ -110,7 +125,7 @@ def main(argv):
     manifest = {
         "meta": {
             "name": "ue-bt-monster",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "engine": "5.8",
             "source_project": "UETasks",
             "baseline_note": args.note,
@@ -119,6 +134,7 @@ def main(argv):
         "files": entries,
         "asset_requires": [b.replace(os.sep, "/") for b in blackboards],
         "module_requires": MODULE_REQUIRES,
+        "cook_requires": COOK_REQUIRES,
         "dependencies": DEPENDENCIES,
     }
     out = os.path.join(PKG, "install", "manifest.json")
@@ -126,8 +142,8 @@ def main(argv):
         json.dump(manifest, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
     print("MANIFEST %s" % out)
-    print("files=%d asset_requires=%d module_requires=%d" % (
-        len(entries), len(blackboards), len(MODULE_REQUIRES)))
+    print("files=%d asset_requires=%d module_requires=%d cook_requires=%d" % (
+        len(entries), len(blackboards), len(MODULE_REQUIRES), len(COOK_REQUIRES)))
     for b in blackboards:
         print("  asset_requires: %s" % b)
     return 0

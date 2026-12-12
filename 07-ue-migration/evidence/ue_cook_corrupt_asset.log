@@ -1,0 +1,302 @@
+
+Running AutomationTool...
+
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Start UAT Interactively: dotnet AutomationTool.dll BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64/dotnet
+Starting AutomationTool...
+Parsing command line: BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output
+Initializing script modules...
+Total script module initialization time: 0.41 s.
+Using /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64/dotnet
+Executing commands...
+Setting up ProjectParams for /Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject
+********** COOK COMMAND STARTED **********
+HasMapsToCook /Game/Maps/TestMap
+Params.HasMapsToCook /Game/Maps/TestMap
+Running UnrealEditor Cook for project /Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject
+Commandlet log file is /Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.20.57.txt
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject" -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac  -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.20.57.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+Opening shared memory
+Existing instance is the same age or newer
+LogInit: Display: Running engine for game: UETasks
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-58902052"
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.4-58902052+++UE5+Release-5.8"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.4"
+LogCsvProfiler: Display: Metadata set : os="macOS 27.2.1 26B131"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M5"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.20.57.txt" -stdout -CrashForUAT -unattended -NoLogTimes""
+LogTrace: Display: Control listening on port 35636
+LogCsvProfiler: Display: Metadata set : loginid="318685762441960eb040ac9a52095e60"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/UETasks.uproject -log=/Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogAssetRegistry: Display: FindShardedCacheFiles: 0 via .ref, 0 via migration fallback, 0 total
+LogConfig: Display: Loading TVOS ini files took 0.15 seconds
+Log file: /Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt
+LogConfig: Display: Loading Mac ini files took 0.20 seconds
+LogConfig: Display: Loading VulkanPC ini files took 0.20 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.20 seconds
+LogConfig: Display: Loading Unix ini files took 0.20 seconds
+LogConfig: Display: Loading Linux ini files took 0.19 seconds
+LogConfig: Display: Loading IOS ini files took 0.22 seconds
+.zshrc is missing. Falling back to .bash_profile.
+LogConfig: Display: Loading Android ini files took 0.11 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.07 seconds
+LogConfig: Display: Loading Windows ini files took 0.08 seconds
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 327b
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=480995MiB, MaxMemoryAvailable=16384MiB
+2026-12-13 01:20:59.681 UnrealEditor-Cmd[28219:392245] [UE4] Shutdown handler: initialize.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+LogTargetPlatformManager: Display: Building Assets For Mac
+LogTemp: Display: /Applications/Xcode.app/Contents/Developer
+
+LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+LogCsvProfiler: Display: Metadata set : gpu=""
+LogCsvProfiler: Display: Metadata set : gpudriver=""
+LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
+LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+LogZenServiceInstance: Display: Zen utility process has been running for 2.0 seconds without completing, still waiting...
+LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 28219  --child-id Zen_28219_Startup --detach'
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=385.60MBs, RandomWriteSpeed=244.60MBs. Assigned SpeedClass 'Local'
+LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+LogShaderCompilers: Display: No distributed shader compiler controller found
+LogShaderCompilers: Display: Using 7 local workers for shader compilation
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Failed to delete old shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Shader autogen file written: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogEditorDomain: Display: EditorDomain is Disabled
+LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/CachedAssetRegistry.
+LogFileManager: Error: Requested read of 18 bytes when 6 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 8 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 8 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogFileManager: Error: Requested read of 4 bytes when 0 bytes remain (file=/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset, size=300)
+LogAssetRegistry: Error: Package is unloadable: /Users/hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset. Reason: Invalid value for PACKAGE_FILE_TAG at start of file.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+LogMeshReduction: Display: No automatic mesh merging module available
+LogMeshReduction: Display: No distributed automatic mesh merging module available
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Failed to delete old shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Shader autogen file written: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.535 ms
+LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+LogAudio: Display: Registering Engine Module Parameter Interfaces...
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+LogCsvProfiler: Display: Metadata set : raytracing="0"
+LogCook: Display: CookProcessCount=1. CookMultiprocess is disabled and the cooker is running as a single process.
+LogCook: Display: CookSettings for Memory:
+	MemoryMaxUsedVirtual 0MiB
+	MemoryMaxUsedPhysical 0MiB
+	MemoryMinFreeVirtual 2048MiB
+	MemoryMinFreePhysical 2048MiB
+	MemoryTriggerGCAtPressureLevel None
+	SoftGCMemoryUseTrigger disabled
+	SoftGCTimeBudgetTrigger enabled (0.05 budget, 30s min period)
+LogCook: Display: SkipOnlyEditorOnly is enabled, unsolicited packages will not be cooked unless they are referenced from the cooked version of the instigator package.
+LogCook: Display: ---- Pre Content Initialisation: End ----
+LogCook: Display: ---- Post Content Initialisation: Start ----
+LogEditorDomain: Display: Cycle detected in parents of class /Script/RigVMDeveloper.RigVMUnitNode. Allow flags for editordomain and incremental cooking will be invalid.
+LogZenStore: Display: Establishing oplog 'UETasks.038486fb/EditorDomain'
+LogZenStore: Display: Zen project 'UETasks.038486fb' already exists
+LogZenStore: Display: Zen oplog 'UETasks.038486fb/EditorDomain' already exists
+LogCook: Display: Waiting for Asset Registry
+LogAssetRegistry: Display: Starting OnFilesLoaded.Broadcast
+LogAssetRegistry: Display: Completed OnFilesLoaded.Broadcast: 0.011s
+LogAssetRegistry: Display: Asset registry cache written as 118.6 MiB to ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Intermediate/CachedAssetRegistry/CachedAssetRegistry_*.ref
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogCook: Display: INCREMENTAL COOK DEPENDENCIES: Enabled. Incremental Cook Dependencies are enabled in Editor.ini:[CookSettings]:LegacyIterative=false.
+LogZenStore: Display: Establishing oplog 'UETasks.038486fb/Mac'
+LogZenStore: Display: Zen project 'UETasks.038486fb' already exists
+LogStorageServerPlatformFile: Display: Found '/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Saved/Cooked/Mac/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using connection settings from ue.projectstore: HostAddrs='[::1]+192.168.124.6' and HostPort='8558'
+LogStorageServerPlatformFile: Display: Found '/Users/hanzijian/Documents/ue-mig-cook/bad-bb/Saved/Cooked/Mac/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using password authentication from ue.projectstore
+LogStorageServerPlatformFile: Display: Using settings from ue.projectstore: ServerProject='UETasks.038486fb' and ServerPlatform='Mac'
+LogStorageServerConnection: Display: Creating zen store connection to [::1]:8558 ("::1").
+LogStorageServerConnection: Display: Zen store connection established to [::1]:8558.
+LogCook: Display: CalculateGlobalDependenciesHash(Mac):
+LogCook: Display: 	FGuid CookIncrementalVersion = ffa12fdc-c822-1fe2-7757-627a12f1d3a7
+LogCook: Display: 	[Editor]:CookSettings.ProjectCookIncrementalVersion = 00000000-0000-0000-0000-000000000000
+LogCook: Display: 	[Engine]:Core.System.CanStripEditorOnlyExportsAndImports = True
+LogCook: Display: 	[Engine]:Core.System.CanSkipEditorReferencedPackagesWhenCooking = False
+LogCook: Display: 	CanUseUnversionedPropertySerialization = True
+LogCook: Display: 	[Editor]:CookSettings.AutomaticOptionalInclusionAssetType = /Script/Niagara.NiagaraScript, /Script/Niagara.NiagaraEmitter, /Script/Niagara.NiagaraSystem, /Script/NiagaraEditor.NiagaraParameterDefinitions, /Script/Niagara.NiagaraEffectType, /Script/Niagara.NiagaraValidationRuleSet, /Script/OptimusCore.OptimusDeformer
+LogCook: Display: 	IsCookFlagSet(ECookInitializationFlags::Unversioned) = True
+LogCook: Display: 	FCoreRedirects::AppendHashOfGlobalRedirects = 02c9fd35aac3c00095df0219fc925d7070b41f449d3b97578d818a4016ee6805
+LogCook: Display: 	GlobalDependenciesHash(Mac) = 2de5b37f143f8e25d634acd39f60ca4c07ed1761ed763f60105e89ce30e27192
+LogCook: Display: FULL COOK: Incremental Cooks are disabled by default in Editor.ini:[CookSettings]:CookIncrementalDefaultIncremental=false, and commandline did not specify -forcerecook=false. Deleting previously cooked packages for platform Mac and recooking all packages discovered in the current cook.
+LogZenStore: Display: Deleting oplog 'UETasks.038486fb/Mac' if it exists
+LogZenStoreWriter: Display: Deleting /Users/hanzijian/Documents/ue-mig-cook/bad-bb/Saved/Cooked/Mac/...
+LogZenStore: Display: Zen oplog 'UETasks.038486fb/Mac' created
+LogCook: Display: Sandbox cleanup took 0.009 seconds for platforms Mac
+LogCook: Display: Compiling global changed shaders for platform 'Mac'
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (SF_METAL_SM5-METAL_SM5) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 354 (35400.00%)
+LogShaderLibrary: Display: Total Shaders: 5115, Unique Shaders: 5112 (99.94%)
+LogShaderLibrary: Display: Total Shader Size: 54.22mb, Unique Shaders Size: 54.21mb (99.98%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 3
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 528
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     2, 2, 2, 1, 1, 1, 1, 1, 1, 1
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 3284 shaders (64.24%), compressed size: 34.70 MB (10.82 KB avg per shader), uncompressed size: 46.00 MB (14.34 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 1707 shaders (33.39%), compressed size: 19.04 MB (11.42 KB avg per shader), uncompressed size: 25.46 MB (15.27 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 121 shaders (2.37%), compressed size: 0.47 MB (3.94 KB avg per shader), uncompressed size: 0.56 MB (4.76 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Saved/Shaders/SF_METAL_SM5-METAL_SM5/ShaderDebug-Global-SF_METAL_SM5-METAL_SM5/Dump.txt'
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (SF_METAL_SM6-METAL_SM6) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 469 (46900.00%)
+LogShaderLibrary: Display: Total Shaders: 9285, Unique Shaders: 9285 (100.00%)
+LogShaderLibrary: Display: Total Shader Size: 148.15mb, Unique Shaders Size: 148.15mb (100.00%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 3
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 544
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 7138 shaders (76.88%), compressed size: 117.73 MB (16.89 KB avg per shader), uncompressed size: 166.13 MB (23.83 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 2011 shaders (21.66%), compressed size: 29.61 MB (15.08 KB avg per shader), uncompressed size: 41.79 MB (21.28 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 136 shaders (1.46%), compressed size: 0.82 MB (6.14 KB avg per shader), uncompressed size: 1.18 MB (8.87 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Saved/Shaders/SF_METAL_SM6-METAL_SM6/ShaderDebug-Global-SF_METAL_SM6-METAL_SM6/Dump.txt'
+LogShaderLibrary: Display: =================
+LogCook: Warning: Unable to find package for cooking /Game/AI/BT_MonsterFull_BB. Instigator: { ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI -> CommandLineDirectory }.
+LogCook: Display: Discovering localized assets for cultures: en
+LogCook: Display: Found 0 localized assets
+LogCook: Display: ---- Post Content Initialisation: End ----
+LogCook: Display: Cooked packages 0 Packages Remain 478 Total 478
+LogCook: Display: Cook Diagnostics: OpenFileHandles=190, VirtualMemory=483738MiB, VirtualMemoryAvailable=6514MiB
+LogCook: Display: Package /Game/AI/BT_MonsterFull has a dependency on package /Game/AI/BT_MonsterFull_BB which does not exist.
+LogCook: Display: Garbage collection triggered (Soft). Triggered by conditions:
+  CookSettings.SoftGCTimeTrigger: Periodic triggering of SoftGC: No duration data.
+LogCookCommandlet: Display: GarbageCollection... (Periodic GC)
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Mask but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Blend but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Transmission but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Opaque but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Mask but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Blend but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Opaque_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Mask_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Blend_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Transmission_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Opaque_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Mask_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Blend_DS but never used. This is wasteful and bad for cook performance.
+LogStaticMesh: Display: 正在等待静态网格体就绪10/54（/ControlRig/Controls/ControlRig_Box_1mm）……
+LogOutputDevice: Warning:
+
+Script Stack (0 frames) :
+
+LogMac: Error: appError called: Assertion failed: InPos <= Size [File:./Runtime/Core/Private/HAL/FileManagerGeneric.cpp] [Line: 688]
+Attempted to seek past the end of file (312/300), file: ../../../../../../hanzijian/Documents/ue-mig-cook/bad-bb/Content/AI/BT_MonsterFull_BB.uasset. The file is most likely corrupt.
+
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: true, Async Post Load: true, Multithreaded: false
+LogAnalytics: Display: [CrashReporter.Release] AnalyticsET::StartSession ( APIServer = https://datarouter.ol.epicgames.com/datarouter/api/v1/public/data. AppVersion = ++UE5+Release-5.8-CL-58902052 )
+CrashReportCoreLog: Display: Applying project settings from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Crashes/CrashReport-UE-UETasks-pid-28219-9C8D48A4714F3F4DBA90C0BB06346C2A/CrashReportClient.ini'.
+LogAnalytics: Display: [CrashReporter.Release] AnalyticsET::EndSession
+Waited for 60.02s for output of /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd, some output may be missing; we gave up. Now waiting 5 minutes for process to exit.
+Took 84.08s to run UnrealEditor-Cmd, ExitCode=1
+Cook failed.
+(see /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/Log.txt for full exception trace)
+AutomationTool executed for 0h 1m 26s
+AutomationTool exiting with ExitCode=25 (Error_UnknownCookFailure)
+RunUAT ERROR: AutomationTool was unable to run successfully. Exited with code: 25

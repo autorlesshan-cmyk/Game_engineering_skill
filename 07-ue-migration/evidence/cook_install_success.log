@@ -1,0 +1,4 @@
+BACKUP /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-verify-stash/cook-backup-success entries=81 existing=81
+INSTALL written=8 unchanged=73 total=81
+INVARIANTS OK hashes=81/81 redirectors=0
+RESULT ok command=install written=8 unchanged=73

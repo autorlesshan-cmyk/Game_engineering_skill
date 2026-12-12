@@ -1,13 +1,13 @@
 UE 迁移端到端验收（verify_ue.py）
-源工程 : /tmp/ue-verify-kit-18818/project
-目标工程: /tmp/ue-mig-b
+源工程 : /Users/hanzijian/Documents/ue-cpp
+目标工程: /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-mig-b
 编辑器 : /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd
-时间   : 2026-12-12 22:37:31
+时间   : 2026-12-13 01:17:19
 
 ==============================================================================
 PHASE setup              A → B 复制（rsync，Windows 退回 copytree），删 Library/Intermediate/Saved
 ==============================================================================
-ASSERT PASS  源工程存在  (/tmp/ue-verify-kit-18818/project)
+ASSERT PASS  源工程存在  (/Users/hanzijian/Documents/ue-cpp)
 ASSERT PASS  源 .uproject 存在
 ASSERT PASS  编辑器存在  (/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd)
 ASSERT PASS  工程复制成功  (rc=0)
@@ -15,8 +15,8 @@ ASSERT PASS  目标无 Library
 ASSERT PASS  目标无 Intermediate
 ASSERT PASS  目标无 Saved
 ASSERT PASS  目标 .uproject 存在
-ASSERT PASS  目标模块编译产物已就位（复制自源工程的 Binaries）  (/tmp/ue-mig-b/Binaries/Mac/libUnrealEditor-UETasks.dylib)
-ASSERT PASS  Content/AI 资产数一致  (源=34 目标=34)
+ASSERT PASS  目标模块编译产物已就位（复制自源工程的 Binaries）  (/var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/ue-mig-b/Binaries/Mac/libUnrealEditor-UETasks.dylib)
+ASSERT PASS  Content/AI 资产数一致  (源=32 目标=32)
 ASSERT PASS  目标已具备全部受管文件  (缺失=[])
 setup 完成，基线哈希 81 个受管文件
 
@@ -66,7 +66,7 @@ PHASE install-rollback   漂移安装（written>0）→ 幂等重装（written=0
 ==============================================================================
 ASSERT PASS  漂移后受管哈希与清单不一致
 ASSERT PASS  install #1 退出码 0  (rc=0)
-ASSERT PASS  install #1 覆盖了漂移文件  (written=4 unchanged=77)
+ASSERT PASS  install #1 覆盖了漂移文件  (written=10 unchanged=71)
 ASSERT PASS  install #1 不变式通过
 ASSERT PASS  install #1 备份已创建
 ASSERT PASS  安装后受管哈希 == 清单
@@ -123,8 +123,74 @@ ASSERT PASS  最终预检通过  (rc=0)
 ASSERT PASS  最终受管哈希 == 清单  (不一致=[])
 
 ==============================================================================
+PHASE cook-precheck      cook 前置：工具探测 + 目标配置（缺配置预检必须提前拒绝）
+==============================================================================
+ASSERT PASS  引擎根目录可定位  (/Users/Shared/Epic Games/UE_5.8)
+ASSERT PASS  RunUAT 存在（cook 入口）  (/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh)
+ASSERT PASS  UnrealPak 存在（pack 列表取证用）  (/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealPak)
+ASSERT PASS  编辑器存在（cook 用 UnrealEditor-Cmd）  (/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd)
+ASSERT PASS  源工程地图存在：/Game/Maps/TestMap
+ASSERT PASS  manifest 声明 cook_requires（cook 前置进预检）  ([{'type': 'config_contains', 'path': 'Config/DefaultGame.ini', 'contains': '+DirectoriesToAlwaysCook=(Path="/Game/AI")', 'refuse_kind': 'cook-config', 'why': '运行期用字符串路径加载 /Game/AI 行为树，资产不是关卡硬引用；不写进 cook 列表时 cook 不会打包 AI 资产（cook 退出码仍为 0），打包产物里缺树'}])
+ASSERT PASS  cook 目标复制 + 完整安装成功（success）  (复制+安装完成)
+ASSERT PASS  目标 DefaultGame.ini 含 +DirectoriesToAlwaysCook=(Path="/Game/AI")
+ASSERT PASS  缺 cook 前置配置时预检退出码 = 3  (rc=3)
+ASSERT PASS  拒绝信号 REFUSE[cook-config]
+ASSERT PASS  拒绝理由点名 +DirectoriesToAlwaysCook
+ASSERT PASS  恢复 cook 前置配置后预检通过  (rc=0)
+
+==============================================================================
+PHASE cook-success       BuildCookRun -cook -stage -pak 成功路径（BT 必须进 pack 列表）
+==============================================================================
+ASSERT PASS  cook 目标就绪（干净副本 + 完整安装）  (本进程内已准备)
+[cook:success] 用时 49.7s exit=0 timeout=False log=evidence/ue_cook_success.log
+ASSERT PASS  cook 未超时（硬超时 1200s，如实记录耗时）  (49.7s)
+ASSERT PASS  cook 退出码 0  (rc=0)
+ASSERT PASS  UAT 输出 BUILD SUCCESSFUL
+ASSERT PASS  cook 成功关键字：Packages Cooked
+ASSERT PASS  cook 包数 > 400（含 AI 目录）  (526)
+ASSERT PASS  stage 完成：STAGE COMMAND COMPLETED
+ASSERT PASS  成功路径耗时 < 600s（如实记录）  (49.7s)
+ASSERT PASS  staged pak 文件生成且非空  (['Saved/StagedBuilds/Mac/UETasks.app/Contents/UE/UETasks/Content/Paks/UETasks-Mac.pak', 'Saved/StagedBuilds/Mac/UETasks/Content/Paks/UETasks-Mac.pak'])
+ASSERT PASS  IoStore 容器生成（.utoc/.ucas）  (['Saved/StagedBuilds/Mac/UETasks.app/Contents/UE/UETasks/Content/Paks/UETasks-Mac.utoc', 'Saved/StagedBuilds/Mac/UETasks.app/Contents/UE/UETasks/Content/Paks/global.utoc', 'Saved/StagedBuilds/Mac/UETasks/Content/Paks/UETasks-Mac.utoc'])
+ASSERT PASS  找到 UnrealPak 的 pack 列表文件  (/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/ResponseFiles/PakListIoStore_UETasks-Mac.txt)
+ASSERT PASS  pack 列表含行为树 BT_MonsterFull.uasset
+ASSERT PASS  pack 列表含黑板 BT_MonsterFull_BB.uasset
+ASSERT PASS  pack 列表含全部行为树资产（>= 30 个 BT_*）  (count=31)
+
+==============================================================================
+PHASE cook-missing-asset 删掉被引用黑板资产 → 预检拒绝；cook 日志点名缺失依赖
+==============================================================================
+ASSERT PASS  cook 目标就绪（干净副本 + 完整安装）  (复制+安装完成)
+ASSERT PASS  黑板资产存在（删除前）  (Content/AI/BT_MonsterFull_BB.uasset)
+ASSERT PASS  文件级预检拒绝该目标（rc=3）  (rc=3)
+ASSERT PASS  REFUSE[asset] 点名缺失黑板
+[cook:missing-asset] 用时 50.2s exit=0 timeout=False log=evidence/ue_cook_missing_asset.log
+ASSERT PASS  cook 未超时  (50.2s)
+ASSERT PASS  cook 日志点名缺失依赖（引用断裂在 cook 现形）  (Package /Game/AI/BT_MonsterFull has a dependency on package /Game/AI/BT_MonsterFull_BB which does not exist.)
+ASSERT PASS  cook 日志点名引用方 /Game/AI/BT_MonsterFull
+ASSERT PASS  UE 5.8 实测：缺失依赖为 LogCook Display、cook 退出码=0（不失败）  (rc=0（因此 cook 通过 ≠ 依赖闭合，必须扫日志）)
+ASSERT PASS  缺失依赖场景 stage 仍完成
+ASSERT PASS  产物列表仍含树（cook 成功不代表交付完整）
+ASSERT PASS  产物列表缺黑板（依赖已断）
+
+==============================================================================
+PHASE cook-corrupt-asset 被引用资产内容损坏（预检放行）→ cook 硬失败并点名文件
+==============================================================================
+ASSERT PASS  cook 目标就绪（干净副本 + 完整安装）  (复制+安装完成)
+ASSERT PASS  黑板资产存在（损坏前）  (Content/AI/BT_MonsterFull_BB.uasset)
+ASSERT PASS  资产被截断为 300 字节（存在、非空）  (before=2675)
+ASSERT PASS  文件级预检放行内容损坏（只查存在性/大小）  (rc=0)
+[cook:corrupt-asset] 用时 86.9s exit=25 timeout=False log=evidence/ue_cook_corrupt_asset.log
+ASSERT PASS  cook 未超时  (86.9s)
+ASSERT PASS  cook 失败（退出码非 0）  (rc=25)
+ASSERT PASS  错误点名被损坏资产 Content/AI/BT_MonsterFull_BB.uasset
+ASSERT PASS  错误含损坏证据（Requested read / most likely corrupt）
+ASSERT PASS  UAT 输出 Cook failed / BUILD FAILED
+cook 耗时记录：evidence/ue_cook_timing.json
+
+==============================================================================
 PHASE summary            断言总览
 ==============================================================================
-总断言: PASS=80 FAIL=0  用时 76 秒
+总断言: PASS=126 FAIL=0  用时 302 秒
 OVERALL PASS
 日志: /Users/hanzijian/Desktop/ue-migration-skill/evidence/verify_ue.log

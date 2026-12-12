@@ -33,7 +33,7 @@
 | [04-whitebox](04-whitebox/) | 关卡白盒：图纸矢量解析 → 建 → 双向实测 → 走访 | 关卡 | v2.3.1 |
 | [05-ue-toolkit](05-ue-toolkit/) | Unreal 工具：JSON → 行为树资产 + C++ 任务 | 跨引擎 | v1.9.0 |
 | [06-env-isolation](06-env-isolation/) | 实验环境隔离：六道闸门 + 单向同步 | 工程环境安全 | v1.2.0 |
-| [07-ue-migration](07-ue-migration/) | UE 交付迁移：Asset Registry 依赖 → 三类拒绝 → 安装/回滚 → `-game` 实跑 | 交付迁移 | v1.0.0 |
+| [07-ue-migration](07-ue-migration/) | UE 交付迁移：Asset Registry 依赖 → 三类拒绝 → 安装/回滚 → `-game` 实跑 | 交付迁移 | v1.1.0 |
 | [08-ue-art](08-ue-art/) | UE 美术验收：Socket 挂点 → 可见性时序 → Data Validation → 真实骨骼动画/骨骼 Socket | UE 美术验收 | v1.1.0 |
 | [09-ue-whitebox](09-ue-whitebox/) | UE 关卡白盒：同一图纸 → 建层 → 双向实测 → 引擎无关对账 | UE 关卡白盒 | v1.0.0 |
 | [10-ue-verify](10-ue-verify/) | UE 一键验收：探测引擎 → 准备工程 → 四条 UE skill 逐条验证 | 基础设施 | — |

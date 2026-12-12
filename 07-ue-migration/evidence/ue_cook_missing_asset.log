@@ -1,0 +1,1027 @@
+
+Running AutomationTool...
+
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Start UAT Interactively: dotnet AutomationTool.dll BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64/dotnet
+Starting AutomationTool...
+Parsing command line: BuildCookRun -project=/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -noP4 -platform=Mac -clientconfig=Development -cook -stage -pak -map=/Game/Maps/TestMap -utf8output
+Initializing script modules...
+Total script module initialization time: 0.37 s.
+Using /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64/dotnet
+Executing commands...
+Setting up ProjectParams for /Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject
+********** COOK COMMAND STARTED **********
+HasMapsToCook /Game/Maps/TestMap
+Params.HasMapsToCook /Game/Maps/TestMap
+Running UnrealEditor Cook for project /Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject
+Commandlet log file is /Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.19.59.txt
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd "/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject" -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac  -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.19.59.txt" -stdout -CrashForUAT -unattended -NoLogTimes
+Opening shared memory
+Existing instance is the same age or newer
+LogInit: Display: Running engine for game: UETasks
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-58902052"
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.4-58902052+++UE5+Release-5.8"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.4"
+LogCsvProfiler: Display: Metadata set : os="macOS 27.2.1 26B131"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M5"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -run=Cook -Map=/Game/Maps/TestMap -TargetPlatform=Mac -unversioned -fileopenlog -abslog="/Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/Cook-2026.12.13-01.19.59.txt" -stdout -CrashForUAT -unattended -NoLogTimes""
+LogCsvProfiler: Display: Metadata set : loginid="318685762441960eb040ac9a52095e60"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogTrace: Display: Control listening on port 38902
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -log=/Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogAssetRegistry: Display: FindShardedCacheFiles: 0 via .ref, 0 via migration fallback, 0 total
+LogConfig: Display: Loading LinuxArm64 ini files took 0.14 seconds
+LogConfig: Display: Loading VulkanPC ini files took 0.18 seconds
+Log file: /Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt
+LogConfig: Display: Loading Unix ini files took 0.16 seconds
+LogConfig: Display: Loading Linux ini files took 0.20 seconds
+LogConfig: Display: Loading IOS ini files took 0.18 seconds
+LogConfig: Display: Loading Mac ini files took 0.18 seconds
+LogConfig: Display: Loading TVOS ini files took 0.18 seconds
+.zshrc is missing. Falling back to .bash_profile.
+LogConfig: Display: Loading Windows ini files took 0.05 seconds
+LogConfig: Display: Loading Android ini files took 0.09 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.05 seconds
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 328b
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=480988MiB, MaxMemoryAvailable=16384MiB
+2026-12-13 01:20:01.664 UnrealEditor-Cmd[28071:390596] [UE4] Shutdown handler: initialize.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+LogTargetPlatformManager: Display: Building Assets For Mac
+LogTemp: Display: /Applications/Xcode.app/Contents/Developer
+
+LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+LogCsvProfiler: Display: Metadata set : gpu=""
+LogCsvProfiler: Display: Metadata set : gpudriver=""
+LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
+LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 28071  --child-id Zen_28071_Startup --detach'
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=413.80MBs, RandomWriteSpeed=291.91MBs. Assigned SpeedClass 'Local'
+LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+LogShaderCompilers: Display: No distributed shader compiler controller found
+LogShaderCompilers: Display: Using 7 local workers for shader compilation
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Failed to delete old shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Shader autogen file written: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogEditorDomain: Display: EditorDomain is Disabled
+LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/CachedAssetRegistry.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+LogMeshReduction: Display: No automatic mesh merging module available
+LogMeshReduction: Display: No distributed automatic mesh merging module available
+LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Failed to delete old shader autogen file: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Shader autogen file written: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.592 ms
+LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+LogAudio: Display: Registering Engine Module Parameter Interfaces...
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+LogCsvProfiler: Display: Metadata set : raytracing="0"
+LogCook: Display: CookProcessCount=1. CookMultiprocess is disabled and the cooker is running as a single process.
+LogCook: Display: CookSettings for Memory:
+	MemoryMaxUsedVirtual 0MiB
+	MemoryMaxUsedPhysical 0MiB
+	MemoryMinFreeVirtual 2048MiB
+	MemoryMinFreePhysical 2048MiB
+	MemoryTriggerGCAtPressureLevel None
+	SoftGCMemoryUseTrigger disabled
+	SoftGCTimeBudgetTrigger enabled (0.05 budget, 30s min period)
+LogCook: Display: SkipOnlyEditorOnly is enabled, unsolicited packages will not be cooked unless they are referenced from the cooked version of the instigator package.
+LogCook: Display: ---- Pre Content Initialisation: End ----
+LogCook: Display: ---- Post Content Initialisation: Start ----
+LogEditorDomain: Display: Cycle detected in parents of class /Script/RigVMDeveloper.RigVMUnitNode. Allow flags for editordomain and incremental cooking will be invalid.
+LogZenStore: Display: Establishing oplog 'UETasks.b714f5b4/EditorDomain'
+LogZenStore: Display: Zen project 'UETasks.b714f5b4' already exists
+LogZenStore: Display: Zen oplog 'UETasks.b714f5b4/EditorDomain' already exists
+LogCook: Display: Waiting for Asset Registry
+LogAssetRegistry: Display: Starting OnFilesLoaded.Broadcast
+LogAssetRegistry: Display: Completed OnFilesLoaded.Broadcast: 0.009s
+LogAssetRegistry: Display: Asset registry cache written as 118.6 MiB to ../../../../../../hanzijian/Documents/ue-mig-cook/broken/Intermediate/CachedAssetRegistry/CachedAssetRegistry_*.ref
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogCook: Display: INCREMENTAL COOK DEPENDENCIES: Enabled. Incremental Cook Dependencies are enabled in Editor.ini:[CookSettings]:LegacyIterative=false.
+LogZenStore: Display: Establishing oplog 'UETasks.b714f5b4/Mac'
+LogZenStore: Display: Zen project 'UETasks.b714f5b4' already exists
+LogStorageServerPlatformFile: Display: Found '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using connection settings from ue.projectstore: HostAddrs='[::1]+192.168.124.6' and HostPort='8558'
+LogStorageServerPlatformFile: Display: Found '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore'
+LogStorageServerPlatformFile: Display: Using password authentication from ue.projectstore
+LogStorageServerPlatformFile: Display: Using settings from ue.projectstore: ServerProject='UETasks.b714f5b4' and ServerPlatform='Mac'
+LogStorageServerConnection: Display: Creating zen store connection to [::1]:8558 ("::1").
+LogStorageServerConnection: Display: Zen store connection established to [::1]:8558.
+LogCook: Display: CalculateGlobalDependenciesHash(Mac):
+LogCook: Display: 	FGuid CookIncrementalVersion = ffa12fdc-c822-1fe2-7757-627a12f1d3a7
+LogCook: Display: 	[Editor]:CookSettings.ProjectCookIncrementalVersion = 00000000-0000-0000-0000-000000000000
+LogCook: Display: 	[Engine]:Core.System.CanStripEditorOnlyExportsAndImports = True
+LogCook: Display: 	[Engine]:Core.System.CanSkipEditorReferencedPackagesWhenCooking = False
+LogCook: Display: 	CanUseUnversionedPropertySerialization = True
+LogCook: Display: 	[Editor]:CookSettings.AutomaticOptionalInclusionAssetType = /Script/Niagara.NiagaraScript, /Script/Niagara.NiagaraEmitter, /Script/Niagara.NiagaraSystem, /Script/NiagaraEditor.NiagaraParameterDefinitions, /Script/Niagara.NiagaraEffectType, /Script/Niagara.NiagaraValidationRuleSet, /Script/OptimusCore.OptimusDeformer
+LogCook: Display: 	IsCookFlagSet(ECookInitializationFlags::Unversioned) = True
+LogCook: Display: 	FCoreRedirects::AppendHashOfGlobalRedirects = 02c9fd35aac3c00095df0219fc925d7070b41f449d3b97578d818a4016ee6805
+LogCook: Display: 	GlobalDependenciesHash(Mac) = 2de5b37f143f8e25d634acd39f60ca4c07ed1761ed763f60105e89ce30e27192
+LogCook: Display: FULL COOK: Incremental Cooks are disabled by default in Editor.ini:[CookSettings]:CookIncrementalDefaultIncremental=false, and commandline did not specify -forcerecook=false. Deleting previously cooked packages for platform Mac and recooking all packages discovered in the current cook.
+LogZenStore: Display: Deleting oplog 'UETasks.b714f5b4/Mac' if it exists
+LogZenStoreWriter: Display: Deleting /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/...
+LogZenStore: Display: Zen oplog 'UETasks.b714f5b4/Mac' created
+LogCook: Display: Sandbox cleanup took 0.006 seconds for platforms Mac
+LogCook: Display: Compiling global changed shaders for platform 'Mac'
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (SF_METAL_SM5-METAL_SM5) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 354 (35400.00%)
+LogShaderLibrary: Display: Total Shaders: 5115, Unique Shaders: 5112 (99.94%)
+LogShaderLibrary: Display: Total Shader Size: 54.22mb, Unique Shaders Size: 54.21mb (99.98%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 3
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 528
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     2, 2, 2, 1, 1, 1, 1, 1, 1, 1
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 3284 shaders (64.24%), compressed size: 34.70 MB (10.82 KB avg per shader), uncompressed size: 46.00 MB (14.34 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 1707 shaders (33.39%), compressed size: 19.04 MB (11.42 KB avg per shader), uncompressed size: 25.46 MB (15.27 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 121 shaders (2.37%), compressed size: 0.47 MB (3.94 KB avg per shader), uncompressed size: 0.56 MB (4.76 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/broken/Saved/Shaders/SF_METAL_SM5-METAL_SM5/ShaderDebug-Global-SF_METAL_SM5-METAL_SM5/Dump.txt'
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'Global' (SF_METAL_SM6-METAL_SM6) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 1, Unique Shadermaps: 469 (46900.00%)
+LogShaderLibrary: Display: Total Shaders: 9285, Unique Shaders: 9285 (100.00%)
+LogShaderLibrary: Display: Total Shader Size: 148.15mb, Unique Shaders Size: 148.15mb (100.00%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 3
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 544
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Compute: 7138 shaders (76.88%), compressed size: 117.73 MB (16.89 KB avg per shader), uncompressed size: 166.13 MB (23.83 KB avg per shader)
+LogShaderLibrary: Display: SF_Pixel: 2011 shaders (21.66%), compressed size: 29.61 MB (15.08 KB avg per shader), uncompressed size: 41.79 MB (21.28 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 136 shaders (1.46%), compressed size: 0.82 MB (6.14 KB avg per shader), uncompressed size: 1.18 MB (8.87 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/broken/Saved/Shaders/SF_METAL_SM6-METAL_SM6/ShaderDebug-Global-SF_METAL_SM6-METAL_SM6/Dump.txt'
+LogShaderLibrary: Display: =================
+LogCook: Display: Discovering localized assets for cultures: en
+LogCook: Display: Found 0 localized assets
+LogCook: Display: ---- Post Content Initialisation: End ----
+LogCook: Display: Cooked packages 0 Packages Remain 478 Total 478
+LogCook: Display: Cook Diagnostics: OpenFileHandles=189, VirtualMemory=483697MiB, VirtualMemoryAvailable=6534MiB
+LogCook: Display: Package /Game/AI/BT_MonsterFull has a dependency on package /Game/AI/BT_MonsterFull_BB which does not exist.
+LogCook: Display: Garbage collection triggered (Soft). Triggered by conditions:
+  CookSettings.SoftGCTimeTrigger: Periodic triggering of SoftGC: No duration data.
+LogCookCommandlet: Display: GarbageCollection... (Periodic GC)
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Mask but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Blend but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Transmission but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Opaque but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Mask but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Blend but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Opaque_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Mask_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Sheen_Blend_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_Transmission_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Opaque_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Mask_DS but never used. This is wasteful and bad for cook performance.
+LogCook: Display: PreloadableFile was created for /InterchangeAssets/gltf/MaterialInstances/MI_SpecularGlossiness_Blend_DS but never used. This is wasteful and bad for cook performance.
+LogStaticMesh: Display: 正在等待静态网格体就绪16/54（/ControlRig/Controls/ControlRig_Circle_3mm）……
+2026-12-13 01:20:24.408 UnrealEditor-Cmd[28071:390596] 2026-12-13 01:20:24.408721 [W:onnxruntime:, cpuid_info.cc:95 LogEarlyWarning] Unknown CPU vendor. cpuinfo_vendor value: 0
+LogCook: Display: Cooked packages 302 Packages Remain 230 Total 532
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.11.dylib
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.12.dylib
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.15.dylib
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.13.dylib
+LogCook: Display: Cooked packages 532 Packages Remain 0 Total 532
+LogCook: Display: Cook Diagnostics: OpenFileHandles=193, VirtualMemory=484313MiB, VirtualMemoryAvailable=6013MiB
+LogCook: Display: ---- Finalisation: Start ----
+LogCook: Display: CookArtifact '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/ValidationCookArtifact.json' saved.
+LogAssetRegistryGenerator: Display: Saving asset registry v24.
+LogAssetRegistryGenerator: Display: Generated development asset registry /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/DevelopmentAssetRegistry.bin num assets 534, size is 415.19kb, XxHash64[LE] = 0xBBB23F341F2CD705, waited on hash 0.00 seconds
+LogAssetRegistryGenerator: Display: Generated asset registry num assets 527, size is 144.54kb
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'UETasks' (SF_METAL_SM5-METAL_SM5) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 102, Unique Shadermaps: 101 (99.02%)
+LogShaderLibrary: Display: Total Shaders: 1941, Unique Shaders: 1264 (65.12%)
+LogShaderLibrary: Display: Total Shader Size: 17.89mb, Unique Shaders Size: 12.65mb (70.71%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 13
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 411
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     35, 26, 22, 17, 17, 17, 16, 16, 15, 14
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Pixel: 689 shaders (54.51%), compressed size: 7.56 MB (11.24 KB avg per shader), uncompressed size: 10.28 MB (15.28 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 482 shaders (38.13%), compressed size: 4.24 MB (9.00 KB avg per shader), uncompressed size: 5.45 MB (11.57 KB avg per shader)
+LogShaderLibrary: Display: SF_Compute: 93 shaders (7.36%), compressed size: 0.85 MB (9.41 KB avg per shader), uncompressed size: 1.15 MB (12.70 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/broken/Saved/Shaders/SF_METAL_SM5-METAL_SM5/ShaderDebug-UETasks-SF_METAL_SM5-METAL_SM5/Dump.txt'
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display:
+LogShaderLibrary: Display: Shader Library 'UETasks' (SF_METAL_SM6-METAL_SM6) Stats:
+LogShaderLibrary: Display: =================
+LogShaderLibrary: Display: Assets: 102, Unique Shadermaps: 101 (99.02%)
+LogShaderLibrary: Display: Total Shaders: 2738, Unique Shaders: 1919 (70.09%)
+LogShaderLibrary: Display: Total Shader Size: 32.10mb, Unique Shaders Size: 24.35mb (75.87%)
+LogShaderLibrary: Display: === Extended info:
+LogShaderLibrary: Display: Minimum number of shaders in shadermap: 1
+LogShaderLibrary: Display: Median number of shaders in shadermap: 15
+LogShaderLibrary: Display: Maximum number of shaders in shadermap: 839
+LogShaderLibrary: Display: Number of shadermaps referencing top 10 most shared shaders:
+LogShaderLibrary: Display:     89, 26, 25, 17, 17, 17, 16, 16, 16, 14
+LogShaderLibrary: Display: Unique shaders itemization (sorted by compressed size):
+LogShaderLibrary: Display: SF_Pixel: 923 shaders (48.10%), compressed size: 10.86 MB (12.05 KB avg per shader), uncompressed size: 15.26 MB (16.92 KB avg per shader)
+LogShaderLibrary: Display: SF_Compute: 423 shaders (22.04%), compressed size: 7.30 MB (17.67 KB avg per shader), uncompressed size: 10.34 MB (25.03 KB avg per shader)
+LogShaderLibrary: Display: SF_Vertex: 573 shaders (29.86%), compressed size: 6.19 MB (11.07 KB avg per shader), uncompressed size: 9.16 MB (16.37 KB avg per shader)
+LogShaderLibrary: Display: Textual dump saved to '../../../../../../hanzijian/Documents/ue-mig-cook/broken/Saved/Shaders/SF_METAL_SM6-METAL_SM6/ShaderDebug-UETasks-SF_METAL_SM6-METAL_SM6/Dump.txt'
+LogShaderLibrary: Display: =================
+LogCook: Display: Dependent plugin "UAF" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "UAFAnimGraph" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Dependent plugin "SteamShared" referenced by "EOS Shared" wasn't found in enabled plugins list when creating cook metadata file... skipping
+LogCook: Display: Finalize package store(s)...
+LogZenStoreWriter: Display: Flushing...
+LogZenStoreWriter: Display: Saving Zen filesystem manifest '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/zenfs.manifest'
+LogZenStoreWriter: Display: Output:	48821 Public runtime script objects
+LogCook: Display: Cook by the book total time in tick 2.609562s total time 10.220046
+LogCook: Display: Peak Used virtual 484373 MiB Peak Used physical 2157 MiB
+LogCook: Display: Packages Cooked: 525, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 532
+LogCookStats: Display: Hierarchy Timer Information:
+LogCookStats: Display:   Root: 0.000s (0)
+LogCookStats: Display:     CleanSandbox: 0.006s (1)
+LogCookStats: Display:     CollectFilesToCook: 0.005s (1)
+LogCookStats: Display:       CookModificationDelegate: 0.000s (1)
+LogCookStats: Display:     GenerateLongPackageName: 0.000s (1)
+LogCookStats: Display:     TickMainCookLoop: 2.610s (2)
+LogCookStats: Display:       PumpPollables: 0.000s (2)
+LogCookStats: Display:       PumpRequests: 0.009s (17)
+LogCookStats: Display:       LoadPackageForCooking: 0.543s (532)
+LogCookStats: Display:       ValidateSourcePackage: 0.000s (532)
+LogCookStats: Display:       SavingPackages: 1.847s (85)
+LogCookStats: Display:         PollPendingCookedPlatformDatas: 0.153s (3465)
+LogCookStats: Display:         PrepareSave: 0.464s (3002)
+LogCookStats: Display:         PrecachePlatformDataForNextPackage: 0.375s (531)
+LogCookStats: Display:           PrepareSave: 0.375s (676)
+LogCookStats: Display:         SaveCookedPackage: 0.848s (532)
+LogCookStats: Display:           GEditorSavePackage: 0.766s (532)
+LogCookStats: Display:             VerifyCanCookPackage: 0.001s (525)
+LogCookStats: Display:           TargetDomainDependencies: 0.059s (532)
+LogCookStats: Display:         ClearAllCachedCookedPlatformData: 0.004s (532)
+LogCookStats: Display:       PostLoadPackageFixup: 0.000s (2)
+LogCookStats: Display:       WaitForAsync: 0.190s (16)
+LogCookStats: Display:     CookByTheBookFinished: 0.209s (1)
+LogCookStats: Display:       SavingCurrentIniSettings: 0.019s (1)
+LogCookStats: Display:         ProcessingAccessedStrings: 0.001s (1)
+LogCookStats: Display:       ChunkGeneration: 0.008s (1)
+LogCookStats: Display:       FinishPopulateShaderLibrary: 0.000s (1)
+LogCookStats: Display:       CalculateReferencedSet: 0.000s (1)
+LogCookStats: Display:       CookArtifacts.UpdateOplogPackages: 0.003s (1)
+LogCookStats: Display:       PruneShaderLibrary: 0.000s (1)
+LogCookStats: Display:       GeneratorPreSave: 0.000s (1)
+LogCookStats: Display:       BuildChunkManifest: 0.005s (1)
+LogCookStats: Display:         FixupPackageDependenciesForChunks: 0.003s (1)
+LogCookStats: Display:       SaveManifests: 0.000s (1)
+LogCookStats: Display:       SaveAssetRegistry: 0.014s (1)
+LogCookStats: Display:       WriteCookerOpenOrder: 0.003s (1)
+LogCookStats: Display:       WriteCookMetadata: 0.001s (1)
+LogCookStats: Display:       WriteReferencedSet: 0.001s (1)
+LogCookStats: Display:       FinalizePackageStore: 0.077s (1)
+LogCookStats: Display: Misc Cook Stats
+LogCookStats: Display: ===============
+LogCookStats: Display: Validation
+LogCookStats: Display:     Stats=[]
+LogCookStats: Display: Niagara
+LogCookStats: Display:     NiagaraScriptTranslationCount=0
+LogCookStats: Display:     NiagaraCpuScriptCompileCount=0
+LogCookStats: Display:     NiagaraCpuScriptDdcCacheHitCount=0
+LogCookStats: Display:     NiagaraCpuScriptDdcCacheMissCount=0
+LogCookStats: Display:     NiagaraGpuScriptCompileCount=0
+LogCookStats: Display:     NiagaraGpuScriptDdcCacheHitCount=0
+LogCookStats: Display:     NiagaraGpuScriptDdcCacheMissCount=0
+LogCookStats: Display:     NiagaraSystemWaitForCompilationCompleteTime=0.000000
+LogCookStats: Display: ComputeKernelShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: NiagaraShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: ShaderCompiler
+LogCookStats: Display:     BlockingTimeSec=0.000073
+LogCookStats: Display:     AsyncCompileTimeSec=0.000000
+LogCookStats: Display:     GlobalBeginCompileShaderTimeSec=0.000000
+LogCookStats: Display:     GlobalBeginCompileShaderCalls=0
+LogCookStats: Display:     ProcessAsyncResultsTimeSec=0.000087
+LogCookStats: Display: GlobalShader.Misc
+LogCookStats: Display:     ShadersCompiled=0
+LogCookStats: Display: Material
+LogCookStats: Display:     FinishCacheShadersSec=0.165071
+LogCookStats: Display: Cook.Profile.Params
+LogCookStats: Display:     CookProject=UETasks
+LogCookStats: Display:     CookCultures=
+LogCookStats: Display:     CookLabel=
+LogCookStats: Display:     TargetPlatforms=Mac
+LogCookStats: Display:     IsCookAll=false
+LogCookStats: Display:     IsCookOnTheFly=false
+LogCookStats: Display:     IsIncrementalCook=false
+LogCookStats: Display:     IsIterativeCook=false
+LogCookStats: Display:     IsFastCook=false
+LogCookStats: Display:     IsUnversioned=true
+LogCookStats: Display: CookOnTheFlyServer.Package.Load
+LogCookStats: Display:     NumRequestedLoads=190
+LogCookStats: Display:     NumPackagesLoaded=3345
+LogCookStats: Display:     NumInlineLoads=3155
+LogCookStats: Display: CookOnTheFlyServer.Package.Save
+LogCookStats: Display:     NumPackagesIncrementallySkipped=0
+LogCookStats: Display: CookOnTheFlyServer.QueueSize
+LogCookStats: Display:     PeakRequest=531
+LogCookStats: Display:     PeakLoad=56
+LogCookStats: Display:     PeakSave=123
+LogCookStats: Display: Package.Load
+LogCookStats: Display:     LoadPackageTimeSec=0.655794
+LogCookStats: Display: Package.Save
+LogCookStats: Display:     NumPackagesSaved=532
+LogCookStats: Display:     SavePackageTimeSec=0.758693
+LogCookStats: Display:     TagPackageExportsPresaveTimeSec=0.000000
+LogCookStats: Display:     TagPackageExportsTimeSec=0.000000
+LogCookStats: Display:     FullyLoadLoadersTimeSec=0.000000
+LogCookStats: Display:     ResetLoadersTimeSec=0.000000
+LogCookStats: Display:     TagPackageExportsGetObjectsWithOuter=0.000000
+LogCookStats: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
+LogCookStats: Display:     SerializeImportsTimeSec=0.000000
+LogCookStats: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
+LogCookStats: Display:     SerializeExportsTimeSec=0.000000
+LogCookStats: Display:     SerializeBulkDataTimeSec=0.001493
+LogCookStats: Display:     AsyncWriteTimeSec=0.000000
+LogCookStats: Display:     MBWritten=0.000000
+LogCookStats: Display: Package.DifferentPackagesSizeMBPerAsset
+LogCookStats: Display: Package.NumberOfDifferencesInPackagesPerAsset
+LogCookStats: Display: Package.PackageDifferencesSizeMBPerAsset
+LogCookStats: Display: Package.DiffTotal
+LogCookStats: Display:     NumberOfDifferentPackages=0
+LogCookStats: Display:     DifferentPackagesSizeMB=0.000000
+LogCookStats: Display:     NumberOfDifferencesInPackages=0
+LogCookStats: Display:     PackageDifferencesSizeMB=0.000000
+LogCookStats: Display: UnversionedProperties
+LogCookStats: Display:     SavedStructs=0
+LogCookStats: Display:     SavedMB=0
+LogCookStats: Display:     EquivalentTaggedMB=0
+LogCookStats: Display:     CompressionRatio=nan
+LogCookStats: Display:     BitfieldWasteKB=0
+LogCookStats: Display:
+LogCookStats: Display: Cook Profile
+LogCookStats: Display: ============
+LogCookStats: Display:  0.CookWallTimeSec=25.259057
+LogCookStats: Display:  0. 0.StartupWallTimeSec=14.832348
+LogCookStats: Display:  0. 1.CookProcessingTime=10.426708
+LogCookStats: Display:  0. 1. 1.StartCookByTheBookTimeSec=7.582470
+LogCookStats: Display:  0. 1. 1. 0.BlockOnAssetRegistryTimeSec=1.156074
+LogCookStats: Display:  0. 1. 1. 1.GameCookModificationDelegateTimeSec=0.000038
+LogCookStats: Display:  0. 1. 2.TickCookOnTheSideTimeSec=0.229620
+LogCookStats: Display:  0. 1. 2. 0.TickCookOnTheSideLoadPackagesTimeSec=0.543459
+LogCookStats: Display:  0. 1. 2. 1.TickCookOnTheSideSaveCookedPackageTimeSec=0.848025
+LogCookStats: Display:  0. 1. 2. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
+LogCookStats: Display:  0. 1. 2. 2.TickCookOnTheSidePrepareSaveTimeSec=0.838994
+LogCookStats: Display:  0. 1. 3.TickLoopGCTimeSec=0.022910
+LogCookStats: Display:  0. 1. 4.TickLoopRecompileShaderRequestsTimeSec=0.000000
+LogCookStats: Display:  0. 1. 5.TickLoopShaderProcessAsyncResultsTimeSec=0.000002
+LogCookStats: Display:  0. 1. 6.TickLoopProcessDeferredCommandsTimeSec=0.000005
+LogCookStats: Display:  0. 1. 7.TickLoopTickCommandletStatsTimeSec=0.000000
+LogCookStats: Display:  0. 1. 8.TickLoopFlushRenderingCommandsTimeSec=0.000085
+LogCookStats: Display:  0. 1. 9.ShaderFlushTimeSec=0.000000
+LogCookStats: Display:  0. 1. 10.ValidationTimeSec=0.000036
+LogCookStats: Display:
+LogCookStats: Display: DDC Summary Stats
+LogCookStats: Display: =================
+LogCookStats: Display: BackEnd         = Installed
+LogCookStats: Display: HasLocalCache   =      true
+LogCookStats: Display: HasSharedCache  =     false
+LogCookStats: Display: HasCloudCache   =     false
+LogCookStats: Display: HasZenCache     =      true
+LogCookStats: Display: TotalGetHits    =      4590
+LogCookStats: Display: TotalGetMisses  =         0
+LogCookStats: Display: TotalGets       =      4590
+LogCookStats: Display: TotalGetHitPct  =  1.000000
+LogCookStats: Display: GetMissPct      =  0.000000
+LogCookStats: Display: TotalPutHits    =         0
+LogCookStats: Display: TotalPutMisses  =         0
+LogCookStats: Display: TotalPuts       =         0
+LogCookStats: Display: TotalPutHitPct  =  0.000000
+LogCookStats: Display: PutMissPct      =  0.000000
+LogCookStats: Display: LocalGetHits    =      3746
+LogCookStats: Display: LocalGetMisses  =         0
+LogCookStats: Display: LocalGetTotal   =      3746
+LogCookStats: Display: LocalGetHitPct  =  1.000000
+LogCookStats: Display: SharedGetHits   =         0
+LogCookStats: Display: SharedGetTotal  =         0
+LogCookStats: Display: SharedGetHitPct =  0.000000
+LogCookStats: Display: ZenLocalGetHits =      3746
+LogCookStats: Display: ZenLocalGetTotal=      3746
+LogCookStats: Display: ZenLocalGetHitPct=  1.000000
+LogCookStats: Display: ZenRemoteGetHits=         0
+LogCookStats: Display: ZenRemoteGetTotal=         0
+LogCookStats: Display: ZenRemoteGetHitPct=  0.000000
+LogCookStats: Display: ZenRemoteReadSpeed=  0.000000
+LogCookStats: Display: ZenRemoteWriteSpeed=  0.000000
+LogCookStats: Display: ZenRemoteLatency=  0.000000
+LogCookStats: Display: CloudGetHits    =         0
+LogCookStats: Display: CloudGetTotal   =         0
+LogCookStats: Display: CloudGetHitPct  =  0.000000
+LogCookStats: Display: LocalLatency    =  1.623293
+LogCookStats: Display: LocalReadSpeed  = 41.764098
+LogCookStats: Display: LocalWriteSpeed =  0.000000
+LogCookStats: Display: SharedLatency   =  0.000000
+LogCookStats: Display: SharedReadSpeed =  0.000000
+LogCookStats: Display: SharedWriteSpeed=  0.000000
+LogCookStats: Display: CloudLatency    =  0.000000
+LogCookStats: Display: CloudReadSpeed  =  0.000000
+LogCookStats: Display: CloudWriteSpeed =  0.000000
+LogCookStats: Display:
+LogCookStats: Display: DDC Resource Stats
+LogCookStats: Display: =======================================================================================================
+LogCookStats: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
+LogCookStats: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
+LogCookStats: Display: GlobalShader                                    1.98                   1.98             0        198.44
+LogCookStats: Display: BulkDataList                                    1.16                   0.00             0          0.57
+LogCookStats: Display: MaterialShader                                  0.84                   0.14             0         52.16
+LogCookStats: Display: Texture                                         0.13                   0.00             0         10.67
+LogCookStats: Display: StaticMesh                                      0.03                   0.00             0          1.28
+LogCookStats: Display: NavCollision                                    0.02                   0.00             0          0.04
+LogCookStats: Display: CardRepresentation                              0.02                   0.00             0          0.02
+LogCookStats: Display: STREAMEDAUDIO                                   0.01                   0.00             0          0.09
+LogCookStats: Display: Audio                                           0.00                   0.00             0          0.08
+LogCookStats: Display: CKERSM                                          0.00                   0.00             0          0.25
+LogCookStats: Display: BodySetup                                       0.00                   0.00             0          0.42
+LogCookStats: Display:
+LogCookStats: Display: Accumulated DDC Resource Stats Per Asset Type
+LogCookStats: Display: =======================================================================================================
+LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.00
+LogCookStats: Display: Audio                                           0.00                   0.00             0          0.08
+LogCookStats: Display: CardRepresentation                              0.02                   0.00             0          0.02
+LogCookStats: Display: DistanceField                                   0.00                   0.00             0          0.00
+LogCookStats: Display: MaterialShader                                  0.84                   0.14             0         52.16
+LogCookStats: Display: MaterialTranslation                             0.00                   0.00             0          0.00
+LogCookStats: Display: NiagaraScript                                   0.00                   0.00             0          0.00
+LogCookStats: Display: SkeletalMesh                                    0.00                   0.00             0          0.00
+LogCookStats: Display: StaticMesh                                      0.03                   0.00             0          1.28
+LogCookStats: Display: Texture                                         0.13                   0.00             0         10.67
+LogCookStats: Display: Other                                           3.17                   1.99             0        199.80
+LogPackageBuildDependencyTracker: Display: Package Accesses (238 referencing packages with a total of 1740 unique accesses)
+LogConfigBuildDependencyTracker: Display: Config Accesses (307 referencing packages with a total of 1405 unique accesses). 1633 unique accesses that were not associated with a package.
+LogCook: Display: ---- Finalisation: End ----
+LogCook: Display: Done!
+LogSavePackage: Display: Took 0.000354s to verify the EDL loading graph.
+LogInit: Display:
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+LogInit: Display:
+Execution of commandlet took:  10.43 seconds, PeakPhysMemoryMB=2157 MB, PeakVirtMemoryMB=484373 MB
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogStreaming: Display: ============ Loader Stats ============
+LogStreaming: Display: Unique Partial Flushes: 0
+LogStreaming: Display: ============ Loader Stats End ============
+LogShaderCompilers: Display: Exiting ShaderCompilingThread
+2026-12-13 01:20:26.306 UnrealEditor-Cmd[28071:390519] [UE4] Shutdown handler: cleanup.
+Took 27.24s to run UnrealEditor-Cmd, ExitCode=0
+Cook command time: 27.29 s
+********** COOK COMMAND COMPLETED **********
+********** STAGE COMMAND STARTED **********
+Creating UECommandLine.txt
+Creating Staging Manifest...
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/PortableObjectImport.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/Category.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/Keywords.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/Engine.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseEditorPerProjectUserSettings.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseEditorKeyBindings.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BasePakFileRules.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseLightmass.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/WordCount.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/PropertyNames.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/RepairData.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/Editor.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/PortableObjectExport.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Localization/ToolTips.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseEditorSettings.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseEditor.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Mac/MacEditorPerProjectUserSettings.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseSourceControlSettings.ini
+Excluding config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseUnrealInsightsSettings.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseRuntimeOptions.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseHardware.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseEngine.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/ConfigRedirects.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseInstallBundle.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseInput.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/ConsoleVariables.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Layouts/UE4ClassicLayout.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Layouts/DefaultLayout.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Mac/DataDrivenPlatformInfo.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/VulkanPC/DataDrivenPlatformInfo.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseCompat.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseDeviceProfiles.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseMaterialExpressions.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Base.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseScalability.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseGameUserSettings.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/BaseGame.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Mac/MacGame.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Mac/BaseMacEngine.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/Mac/BaseMacInput.ini
+Including config file /Users/Shared/Epic Games/UE_5.8/Engine/Config/PluginBase.ini
+Including config file /Users/hanzijian/Documents/ue-mig-cook/broken/Config/DefaultInput.ini
+Including config file /Users/hanzijian/Documents/ue-mig-cook/broken/Config/DefaultEngine.ini
+Including config file /Users/hanzijian/Documents/ue-mig-cook/broken/Config/DefaultGame.ini
+Reading oplog from Zen...
+Reading oplog from http://[::1]:8558/prj/UETasks.b714f5b4/oplog/Mac/entries?trim_by_referencedset=true
+Parsed 527 package entries from oplog.
+Cleaning Stage Directory: /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+Creating pak using staging manifest.
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/PrePak_Mac_NonUFSFiles.txt, NumItems: 23
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/PrePak_Mac_NonUFSFilesDebug.txt, NumItems: 5
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/PrePak_Mac_UFSFiles.txt, NumItems: 2378
+No matching platform for PakFileRules for Section ExcludeContentForMobile : Mac
+Using 0 pak order files:
+Running UnrealPak with arguments: "/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject"  -cryptokeys="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/Crypto.json" -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore" -platform=Mac  -CreateMultiple="/Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/PakCommands.txt"
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealPak "/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject"  -cryptokeys="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/Crypto.json" -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken  -ProjectStore="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore" -platform=Mac  -CreateMultiple="/Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/PakCommands.txt"
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/
+LogPakFile: Display: Parsing crypto keys from a crypto key cache file
+LogPakFile: Display: CompressionFormats in priority order: Oodle, Zlib
+LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+LogZenServiceInstance: Warning: Found locked valid lock file '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data/.lock' but can't find registered process (Pid: 28099), will attempt shut down
+LogZenServiceInstance: Warning: Found locked but invalid lock file at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data/.lock', attempting shut down of zenserver process with pid 28099
+LogZenServiceInstance: Display: No longer any active process with pid 28099
+LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 28114  --child-id Zen_28114_Startup --detach'
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog UETasks.b714f5b4 / Mac
+LogIoStore: Display: Fetched 528 oplog items from Zen in 2.01 seconds
+LogIoStore: Display: Parsed 528 oplog items 0.01 seconds, 3434 chunks
+LogIoStore: Display: Loaded 644 chunk hashes from Zen in 0.00 seconds, 644 hashes updated in 0.00 seconds
+LogPakFile: Display: Oodle enabled on 'NoPluginCompression' files
+LogPakFile: Display: Loading response file /Users/Shared/Epic Games/UE_5.8/Engine/Programs/AutomationTool/Saved/ResponseFiles/PakList_UETasks-Mac.txt
+LogPakFile: Display: Added 1730 entries to add to pak file.
+LogPakFile: Display: Collecting files to add to pak file...
+LogPakFile: Display: Collected 1730 files in 0.01s.
+LogPakFile: Display: Creating pak /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks/Content/Paks/UETasks-Mac.pak.
+LogPakFile: Display: Created pak file: /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks/Content/Paks/UETasks-Mac.pak
+LogPakFile: Display: CompressionFormat 0 [Oodle] : 387 files, 28348134 -> 9836007 bytes
+LogPakFile: Display: CompressionFormat 2 [None] : 1343 files, 787479 -> 787479 bytes
+LogPakFile: Display: Added 1730 files, 10863979 bytes total
+LogPakFile: Display: PrimaryIndex size: 24058 bytes
+LogPakFile: Display: PathHashIndex size: 53734 bytes
+LogPakFile: Display: FullDirectoryIndex size: 57082 bytes
+LogPakFile: Display: Compression summary: 34.70% of original size. Compressed Size 9836007 bytes, Original Size 28348134 bytes.
+LogPakFile: Display: Encryption - DISABLED
+LogPakFile: Display:
+LogPakFile: Display: Writer and Compression Threads exited.
+LogPakFile: Display: UnrealPak executed in 2.316554 seconds
+Took 3.07s to run UnrealPak, ExitCode=0
+Running UnrealPak with arguments: "/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject" /Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -CreateGlobalContainer="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks/Content/Paks/global.utoc" -ProjectStore="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore" -CookedDirectory="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac" -Commands="/Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/IoStoreCommands.txt" -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Mac 
+Running: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealPak "/Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject" /Users/hanzijian/Documents/ue-mig-cook/broken/UETasks.uproject -CreateGlobalContainer="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks/Content/Paks/global.utoc" -ProjectStore="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/ue.projectstore" -CookedDirectory="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac" -Commands="/Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/IoStoreCommands.txt" -compressionformats=Oodle -compresslevel=4 -compressmethod=Kraken   -cryptokeys="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled -platform=Mac
+LogTrace: Display: Control listening on port 40400
+OodleDataCompression: Display: Oodle v2.9.16 format for pak/iostore with method=Kraken, level=4=Normal
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../../../../hanzijian/Documents/ue-mig-cook/broken/
+LogIoStore: Display: ==================== IoStore Utils ====================
+LogIoStore: Display: Parsing crypto keys from a crypto key cache file '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Metadata/Crypto.json'
+LogIoStore: Display: Container signing - DISABLED
+LogIoStore: Display: Directory index - ENABLED
+LogIoStore: Display: Using compression format 'Oodle'
+LogConfig: Display: Read in platform Mac ini files took 0.01 seconds
+LogIoStore: Display: Using memory mapping alignment '16384'
+LogIoStore: Display: Using compression block size '65536'
+LogIoStore: Display: Using compression block alignment '65536'
+LogIoStore: Display: Using compression min bytes saved '1024'
+LogIoStore: Display: Using compression min percent saved '5'
+LogIoStore: Display: Using max partition size '0'
+LogIoStore: Display: Not using DDC for compression
+LogIoStore: Display: Container metadata disabled
+LogIoStore: Display: Using command list file: '/Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/IoStoreCommands.txt'
+LogIoStore: Display: Selected Oodle level 4 (Normal) from command line for shaders
+LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+LogZenStore: Display: Opening oplog UETasks.b714f5b4 / Mac
+LogIoStore: Display: Fetched 528 oplog items from Zen in 1.38 seconds
+LogIoStore: Display: Parsed 528 oplog items 0.01 seconds, 3434 chunks
+LogIoStore: Display: Loaded 644 chunk hashes from Zen in 0.00 seconds, 644 hashes updated in 0.00 seconds
+LogIoStore: Display: Searching for cooked assets in folder '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac'
+LogIoStore: Display: Found '8' files
+LogIoStore: Display: Creating container targets...
+LogIoStore: Display: Processing shader libraries, compressing with Oodle Mermaid, level 4 (Normal)
+LogIoStore: Display: Shader library chunk override is disabled
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 628 groups (178 of them didn't need new indices), average uncompressed size 349123 bytes, min 3871 bytes, max 1052039 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-SF_METAL_SM6(METAL_SM6): Recompressed 9285 shaders as 628 groups. Library size changed from 151709 KB (1.41 : 1 ratio) to 92484 KB (2.32 : 1 ratio), 60.96% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-SF_METAL_SM6-METAL_SM6' with ChunkId 'f150c46002ec7d9b00000008' for target file '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Content/ShaderArchive-Global-SF_METAL_SM6-METAL_SM6.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 201 groups (60 of them didn't need new indices), average uncompressed size 181312 bytes, min 6083 bytes, max 982777 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: UETasks-SF_METAL_SM6(METAL_SM6): Recompressed 1919 shaders as 201 groups. Library size changed from 24939 KB (1.43 : 1 ratio) to 15281 KB (2.33 : 1 ratio), 61.28% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'UETasks-SF_METAL_SM6-METAL_SM6' with ChunkId '5be5662816a1d99900000008' for target file '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Content/ShaderArchive-UETasks-SF_METAL_SM6-METAL_SM6.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 398 groups (156 of them didn't need new indices), average uncompressed size 189739 bytes, min 3235 bytes, max 1052608 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: Global-SF_METAL_SM5(METAL_SM5): Recompressed 5112 shaders as 398 groups. Library size changed from 55510 KB (1.33 : 1 ratio) to 25645 KB (2.88 : 1 ratio), 46.20% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'Global-SF_METAL_SM5-METAL_SM5' with ChunkId 'e3aad1ffc91986a400000008' for target file '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Content/ShaderArchive-Global-SF_METAL_SM5-METAL_SM5.ushaderbytecode'
+LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 185 groups (66 of them didn't need new indices), average uncompressed size 95672 bytes, min 3219 bytes, max 863969 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
+LogIoStore: Display: UETasks-SF_METAL_SM5(METAL_SM5): Recompressed 1264 shaders as 185 groups. Library size changed from 12955 KB (1.33 : 1 ratio) to 7260 KB (2.38 : 1 ratio), 56.04% of previous.
+LogIoStore: Display: Save IoStoreShaderCodeArchive 'UETasks-SF_METAL_SM5-METAL_SM5' with ChunkId '8c3fc03cd588d0f200000008' for target file '/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/Cooked/Mac/UETasks/Content/ShaderArchive-UETasks-SF_METAL_SM5-METAL_SM5.ushaderbytecode'
+LogIoStore: Display: Shaders processed in 2.29 seconds
+LogIoStore: Display: Initialized WriteRequestManager with MaxConcurrentSourceReads=5 (10 cores), MaxSourceBufferMemory=3072MiB
+LogIoStore: Display: Processing redirects...
+LogIoStore: Display: Creating disk layout...
+LogIoStore: Display: Ordered 525 packages using fallback bundle order
+LogIoStore: Display: Disabled WriteRequestManager memory throttling, MaxConcurrentSourceReads=5 (10 cores)
+LogIoStore: Display: Writing container(s)...
+LogIoStore: Display: Writing and compressing took 1.06 seconds, writes to disk took 0.11 seconds for 281,697,072 bytes @ 2,538,507,071 bytes per second.
+LogIoStore: Display: global: Found perfect hashmap for 1 items.
+LogIoStore: Display: UETasks-Mac: Found perfect hashmap for 2061 items.
+LogIoStore: Display: Finalize took 0.0 seconds for 2 writers to write 206,177 bytes, 24,957,495 bytes per second
+LogIoStore: Display: Writing tocs... [Physical: 1005 MiB, Virtual: 481487 MiB]
+LogIoStore: Display: 644 / 2,062 hashes were loaded from the hash database, by type:
+LogIoStore: Display:     ExportBundleData           525
+LogIoStore: Display:     BulkData                   119
+LogIoStore: Display: 644 / 2,062 chunks attempted to compress, by type:
+LogIoStore: Display:     ExportBundleData           525 / 525
+LogIoStore: Display:     BulkData                   119 / 119
+LogIoStore: Display:     ScriptObjects              0 / 1
+LogIoStore: Display:     ContainerHeader            0 / 1
+LogIoStore: Display:     ShaderCodeLibrary          0 / 4
+LogIoStore: Display:     ShaderCode                 0 / 1,412
+LogIoStore: Display: Source bytes read:
+LogIoStore: Display:     Zen:                        158,067,947
+LogIoStore: Display:         ExportBundleData        151,357,039 bytes over 525 reads
+LogIoStore: Display:         BulkData                  6,710,908 bytes over 119 reads
+LogIoStore: Display:     Loose File:                           0
+LogIoStore: Display:     Memory:                     289,058,876
+LogIoStore: Display:         ShaderCodeLibrary           963,336 bytes over 8 reads
+LogIoStore: Display:         ShaderCode              288,095,540 bytes over 2,824 reads
+LogIoStore: Display: Calculating stats...
+LogIoStore: Display:
+LogIoStore: Display: Container Summary
+LogIoStore: Display: ==================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Flags      Chunk(s) #       TOC (KiB)       Raw Size (MiB)           Size (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global  -/-/-/-/-               1            0.78                 3.07                 3.07 -
+LogIoStore: Display:          UETasks-Mac  C/-/-/I/-            2061          200.57               305.70               265.58 (13.12% Oodle)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:                Total                       2062          201.34               308.77               268.65
+LogIoStore: Display:
+LogIoStore: Display: ** Flags: (C)ompressed / (E)ncrypted / (S)igned) / (I)ndexed) / (O)nDemand **
+LogIoStore: Display:
+LogIoStore: Display: Compression block padding:    17.10 MiB
+LogIoStore: Display:
+LogIoStore: Display: Container Directory Index
+LogIoStore: Display: ==========================
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)
+LogIoStore: Display: ------------------------------------
+LogIoStore: Display:               global            0.00
+LogIoStore: Display:          UETasks-Mac           31.63
+LogIoStore: Display:
+LogIoStore: Display: Container Patch Report
+LogIoStore: Display: ========================
+LogIoStore: Display:
+LogIoStore: Display:            Container          Total #       Modified #          Added #   Modified (MiB)      Added (MiB)
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:               global                1                0                0             0.00             0.00
+LogIoStore: Display:          UETasks-Mac             2061                0             2061             0.00           248.48
+LogIoStore: Display: ---------------------------------------------------------------------------------------------------------
+LogIoStore: Display:
+LogIoStore: Display: PackageStore
+LogIoStore: Display: =============
+LogIoStore: Display:
+LogIoStore: Display:            Container      Size (KiB)      Packages #     Localized #
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:          UETasks-Mac              14             525               0
+LogIoStore: Display: --------------------------------------------------------------------
+LogIoStore: Display:                Total              14             525               0
+LogIoStore: Display:
+LogIoStore: Display:
+LogIoStore: Display: Input:       525 Packages
+LogIoStore: Display: Input:         0   B UExp
+LogIoStore: Display: Input:    144.35 MiB UAsset
+LogIoStore: Display: Input:      6.40 MiB UBulk
+LogIoStore: Display: Input:    115.36 MiB for 1026 Global shaders
+LogIoStore: Display: Input:      2.97 MiB for 172 Shared shaders
+LogIoStore: Display: Input:         0   B for 0 Unique shaders
+LogIoStore: Display: Input:     19.04 MiB for 214 Inline shaders
+LogIoStore: Display:
+LogIoStore: Display: Output:      514 Imported package entries
+LogIoStore: Display: Output:      330 Packages without imports
+LogIoStore: Display: Output:        0 Public runtime script objects
+LogIoStore: Display: Output:     3.07 MiB InitialLoadData
+LogIoStore: Display:
+LogIoStore: Display: Success
+LogPakFile: Display: UnrealPak executed in 4.889321 seconds
+Took 5.27s to run UnrealPak, ExitCode=0
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/FinalCopyMac_UFSFiles.txt, NumItems: 2379
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/FinalCopyMac_NonUFSFiles.txt, NumItems: 23
+DumpManifest: /Users/hanzijian/Library/Logs/Unreal Engine/LocalBuildLogs/FinalCopyMac_NonUFSFilesDebug.txt, NumItems: 5
+Copying NonUFSFiles to staging directory: /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+Copying DebugFiles to staging directory: /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+Discovering modules, targets and source code for project...
+Adding projects for all targets...
+Adding projects for all targets took 0.00s
+Adding projects for all game projects took 0.00s
+Adding projects for all modules took 0.00s
+/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/MetalShaderConverter.build.cs: warning: Referenced directory '/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/include/metal_irconverter_ext' does not exist.
+Compiling with Mac SDK 27.2, minimum Target OS version 14.00
+Adding additional Xcode project info took 0.00s
+Writing project files...
+Writing xcode workspace /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace
+Writing project files... 100%
+Writing project files took 0.00s
+No certs of truth reported, skipping certificate verification...
+Known Apple certificate for this team is installed!
+params: UBT_NO_POST_DEPLOY=true /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -workspace "/Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace" -scheme "UETasks" -configuration "Development" -destination generic/platform="macOS" CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION=YES SYMROOT="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds" EFFECTIVE_PLATFORM_NAME=Mac UE_OVERRIDE_STAGE_DIR="/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac" -allowProvisioningUpdates UE_XCODE_BUILD_MODE=Stage -hideShellScriptEnvironment
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -workspace /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace -scheme UETasks -configuration Development -destination generic/platform=macOS CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION=YES SYMROOT=/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds EFFECTIVE_PLATFORM_NAME=Mac UE_OVERRIDE_STAGE_DIR=/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac -allowProvisioningUpdates UE_XCODE_BUILD_MODE=Stage -hideShellScriptEnvironment
+
+Build settings from command line:
+    CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES
+    EFFECTIVE_PLATFORM_NAME = Mac
+    SYMROOT = /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds
+    UE_OVERRIDE_STAGE_DIR = /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+    UE_XCODE_BUILD_MODE = Stage
+
+2026-12-13 01:20:39.339 xcodebuild[28151:391556] [MT] IDESchemeActionsInvocationRecord: Device <IDEOSXSupportCore.IDEMacPlaceholder: 0x753467a580 (Any Mac | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+Run pre-actions
+
+SchemeAction Touch\ UBT\ generated\ tiles /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/SchemeScriptAction-CpNFQG.sh
+    cd /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/
+    /bin/sh -c /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/SchemeScriptAction-CpNFQG.sh
+
+ComputePackagePrebuildTargetDependencyGraph
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'UETasks' in project 'UETasks (Mac)' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: b246a59b58be63afcb18964efd618a86
+Build description path: /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/XCBuildData/b246a59b58be63afcb18964efd618a86.xcbuilddata
+CreateBuildDirectory /Users/hanzijian/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/hanzijian/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+
+CreateBuildDirectory /Users/hanzijian/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/SwiftExplicitPrecompiledModules
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/SharedPrecompiledHeaders
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/SharedPrecompiledHeaders
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/ExplicitPrecompiledModules
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/EagerLinkingTBDs/Mac
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFiles
+    builtin-create-build-directory /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/EagerLinkingTBDs/Mac
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.DependencyMetadataFileList (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/Script-C70032E1448AF4C29E3D2EC8.sh (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/Script-C70032E1448AF4C29E3D2EC8.sh
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.DependencyStaticMetadataFileList (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/DerivedSources/Entitlements.plist (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/DerivedSources/Entitlements.plist
+
+MkDir /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents
+
+MkDir /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app
+
+MkDir /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources
+
+ProcessProductPackaging /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Sandbox.Server.entitlements /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+
+    Entitlements:
+
+    {
+}
+
+    builtin-productPackagingUtility /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Sandbox.Server.entitlements -entitlements -format xml -o /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent
+
+ProcessProductPackaging /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Sandbox.Server.entitlements /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+
+    Entitlements:
+
+    {
+    "com.apple.security.app-sandbox" = 1;
+    "com.apple.security.get-task-allow" = 1;
+    "com.apple.security.network.client" = 1;
+    "com.apple.security.network.server" = 1;
+}
+
+    builtin-productPackagingUtility /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Sandbox.Server.entitlements -entitlements -format xml -o /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent
+
+ProcessProductPackagingDER /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent.der (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /usr/bin/derq query -f xml -i /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent -o /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent.der --raw
+
+ProcessProductPackagingDER /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent.der (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /usr/bin/derq query -f xml -i /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent -o /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent.der --raw
+
+MkDir /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/assetcatalog_output/unthinned (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/unthinned
+
+MkDir /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned
+
+CpResource /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources/UEMetadata /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/UEMetadata (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/UEMetadata /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources
+
+CompileAssetCatalogVariant thinned /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /Applications/Xcode.app/Contents/Developer/usr/bin/actool /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets --compile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --enable-on-demand-resources NO --development-region English --target-device mac --minimum-deployment-target 14.00 --platform macosx
+/* com.apple.actool.compilation-results */
+/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned
+/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned/AppIcon.icns
+/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned/Assets.car
+
+
+LinkAssetCatalog /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-linkAssetCatalog --thinned /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned --thinned-dependencies /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_unthinned --output /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources --plist-output /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources/AppIcon.icns (in target 'UETasks' from project 'UETasks (Mac)')
+note: Emplaced /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Resources/Assets.car (in target 'UETasks' from project 'UETasks (Mac)')
+
+ProcessInfoPlistFile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Info.plist /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Info.Template.plist (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-infoPlistUtility /Users/hanzijian/Documents/ue-mig-cook/broken/Build/Mac/Resources/Info.Template.plist -producttype com.apple.product-type.application -genpkginfo /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/PkgInfo -expandbuildsettings -format xml -platform macosx -additionalcontentfile /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist -o /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/Info.plist
+
+PhaseScriptExecution Copy\ Executable\ and\ Staged\ Data\ into\ .app /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ (Mac).build/Mac/UETasks.build/Script-C70032E1448AF4C29E3D2EC8.sh (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /bin/sh -c /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\\\ \\\(Mac\\\).build/Mac/UETasks.build/Script-C70032E1448AF4C29E3D2EC8.sh
+Copying executable and any standalone dylibs into /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/MacOS but do not overwrite unless src is newer
+Syncing /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac to /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app/Contents/UE
+
+CodeSign /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+
+    Signing Identity:     "Sign to Run Locally"
+
+    /usr/bin/codesign --force --sign - --entitlements /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app
+/Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-RegisterExecutionPolicyException /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app
+
+Validate /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-validationUtility /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+Touch /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    /usr/bin/touch -c /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app
+
+RegisterWithLaunchServices /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-mig-cook/broken/Intermediate/ProjectFilesMac
+    builtin-lsregisterurl --record-path /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/XCBuildData/registered-launchservices.txt -- /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/Mac/UETasks.app
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Documents/ue-mig-cook/broken/Saved/StagedBuilds/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
+Stage command time: 20.24 s
+********** STAGE COMMAND COMPLETED **********
+BuildCookRun time: 48.94 s
+BUILD SUCCESSFUL
+AutomationTool executed for 0h 0m 49s
+AutomationTool exiting with ExitCode=0 (Success)
