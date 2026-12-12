@@ -3,8 +3,8 @@ name: monster-behavior-design
 description: Design, review, generate and verify monster AI behavior trees. Trees are plain JSON and run on a bundled zero-dependency runtime, so no commercial plugin is required. Use when the user describes monster AI, aggro, target selection, patrol, chase, skills, buffs, wants a runnable tree, or says "the tree is built but the behavior is wrong". Also use for node contracts and acceptance matrices. Do NOT use for: art assets (use natural-language-game-art), packaging a monster for another project (use monster-complete-migration), or tuning unrelated gameplay numbers.
 compatibility: 无外部依赖。运行时只依赖 .NET/Mono 标准库，Unity 2022.3 或任何 .NET 环境均可；不需要 Behavior Designer。Behavior Designer 的映射见 docs/bd-mapping.md（附录，非地基）。
 metadata:
-  version: "2.11.0"
-  status: "runtime self-tests green (127/127); Unity skill editor compiles (0 error) and its JSON is proven equivalent to hand-written JSON; Unity multi-skill + 8-monster 30s + animEnd e2e verified"
+  version: "2.12.0"
+  status: "runtime self-tests green (213/213, 8 suites); engine-agnostic multiplayer sync layer (server-authoritative + client prediction/rollback + deterministic 30Hz sim) verified by 6 scenarios/86 assertions; Unity skill editor compiles (0 error) and its JSON is proven equivalent to hand-written JSON; Unity multi-skill + 8-monster 30s + animEnd e2e verified"
 ---
 
 # 怪物行为与行为树设计
@@ -101,7 +101,7 @@ metadata:
 
 1. 状态表（含首次进入、持续、失效、退出）；
 2. 目标槽的写入/切换/清理三条路径；
-3. 多人场景下的裁决规则（同值、反超、锁定后变化）；
+3. 多人场景下的裁决规则（同值、反超、锁定后变化）；服务端权威/客户端预测的落地见 `docs/multiplayer.md`；
 4. 明确列出的未知项与验证方法。
 
 ---
@@ -117,9 +117,10 @@ metadata:
      手写文件载入→不改动→保存保持幂等）；保存前强制校验，运行时用 `SkillBook.AddJson` 做一致性提示。
      安装与限制见 `editor/README.md`，证据 `evidence/unity_skill_editor_compile.log` / `evidence/equivalence_test.log`。
 3. **跑通**：用 `tests/BtSelfTest.cs` 的方式跑一遍最小断言；节点行为不对就改树，不要改运行时来迁就树。
-4. **打断**：需要"条件一变就切"的地方用 `Guard` / `ReactiveSelector`，不要靠普通 `Selector` 等子节点自己结束。
-5. **黑板**：节点间要传状态（阶段、计数）用 `SetBlackboard` / `CheckBlackboard` / `$key` 引用，不要靠全局变量；冷却不要自己记，交给 `SkillBook`。
-6. **不猜**：未知节点类型必须报错（`BtBuilder` 已强制）；不要新增"看起来能用"的节点类型而不写测试。
+4. **多人**：行为树**只跑权威侧**（服务端）。需要多人同步时，用 `runtime/Net/` 的服务端权威层 + 客户端预测层：客户端只发移动/施放/受击确认意图，伤害/冷却/命中/死亡由服务端裁决，客户端本地表现并回滚。固定 30Hz、整数状态、可复现状态哈希；传输层通过 `ITransport` 可插拔（内存实现已测；Unity 适配只留接口，未实现）。范围限制见 `docs/multiplayer.md` 的「未做清单」——这是玩法验证级同步，不是商用网络架构。
+5. **打断**：需要"条件一变就切"的地方用 `Guard` / `ReactiveSelector`，不要靠普通 `Selector` 等子节点自己结束。
+6. **黑板**：节点间要传状态（阶段、计数）用 `SetBlackboard` / `CheckBlackboard` / `$key` 引用，不要靠全局变量；冷却不要自己记，交给 `SkillBook`。
+7. **不猜**：未知节点类型必须报错（`BtBuilder` 已强制）；不要新增"看起来能用"的节点类型而不写测试。
 
 ---
 
@@ -131,6 +132,7 @@ metadata:
 - **只认实际执行**：没跑过的写"未执行"；没有对象的写"不适用"并说明理由。
 - **聚合报告不等于逐条证据**：工具的 `passed` 只代表工具检查通过，不代表游戏里行为正确。
 - 每条用例必须可重复：起始条件、操作、预期可观察结果、实际结果。
+- **多人同步验收**：用 `tests/MultiplayerSelfTest.cs` 的六场景（同时命中/冷却越权/丢包乱序/打断/确定性/重连）逐条跑断言；状态以服务端哈希为准，不以客户端画面为准。
 
 ---
 
@@ -150,6 +152,9 @@ metadata:
   且只支持运行时 schema 内的字段；手写 JSON 仍是完全等价的一等路径。
 - 官方文档没写的运行时细节，需要实测；本 skill 不会替你下结论。
 - 跨工程迁移、美术资源制作不在本 skill 范围，见 `docs/skill-routing.md`。
+- **多人同步**（v2.12 起）：提供的是引擎无关的玩法验证级同步层（服务端权威 + 预测回滚 + 确定性仿真）。
+  **未做**：Unity Netcode/Mirror 适配、延迟补偿、服务端反作弊、带宽优化、远端插值、真实网络环境实测；
+  重连只是按出生点重建满血实体 + 全量快照。不要把它当成可直接上线的网络架构，详见 `docs/multiplayer.md`。
 
 ---
 
@@ -161,6 +166,7 @@ metadata:
 - `references/recon.md`：在陌生工程里建立节点知识的方法。
 - `runtime/README.md`：树 JSON 格式与节点清单。
 - `editor/README.md`：Unity 技能编辑器（安装、功能、等价性测试与限制）。
+- `docs/multiplayer.md`：多人同步的设计、消息格式、权威/预测/回滚边界、**未做清单**（v2.12）。
 - `docs/animation-alignment.md`：判定帧如何从动画数据算出来（真实资产验证过）。
 - `docs/silent-failures.md`：三个不报错的坑（动画状态名、NavMesh、假 null）。
 - `docs/bd-mapping.md`：若目标项目用 Behavior Designer，怎么把方法映射过去。
@@ -169,6 +175,8 @@ metadata:
 - `evidence/unity_swarm.log`：8 怪同屏 × 30s（帧时间、施放/命中、NaN/堆叠检查）。
 - `evidence/unity_skill_editor_compile.log`：技能编辑器 Unity 2022.3 batchmode 编译 0 error。
 - `evidence/equivalence_test.log`：编辑器产物 ↔ 手写 JSON 等价 / 幂等 / 运行时加载的 44 条断言。
+- `evidence/multiplayer_selftest.log`：多人同步六场景 86 条断言（200+ 行原始输出）。
+- `evidence/multiplayer_determinism.log` / `evidence/multiplayer_chaos.log`：同输入两遍哈希一致、4 客户端 30s、丢包乱序收敛。
 - `verification/README.md`：上述两组 E2E 的 Unity 脚手架与复现命令（可选，不属于运行时）。
 - `assets/verification-report.md`：交付模板。
 - `assets/recipe.example.json`：制作单示例。

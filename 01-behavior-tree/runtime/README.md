@@ -9,8 +9,9 @@ runtime/BtNodes.cs     组合/装饰/叶子节点（含多技能节点 CastBestS
 runtime/BtBuilder.cs   JSON → 节点树；BtRunner 驱动
 runtime/SkillTypes.cs  技能定义、阶段/事件、宿主与状态查询接口
 runtime/SkillRuntime.cs 技能推进器 SkillRuntime + 多技能簿 SkillBook（冷却记账）
+runtime/Net/           多人同步层（零依赖）：协议/服务端权威/客户端预测/确定性仿真
 trees/demo.json        示例树
-tests/                 七套自测（共 127 条，mcs 编译、mono 直接跑）
+tests/                 八套自测（共 213 条，mcs 编译、mono 直接跑；含多人同步 86 条）
 （技能可视化编辑器在包根 editor/，见 editor/README.md；不属于 runtime）
 ```
 
@@ -62,13 +63,28 @@ python  scripts\run_tests.py       # Windows
 
 # 手动方式（macOS / Linux 用 python3，Windows 用 python 并调用 mcs.bat / mono.exe）
 MONO="$(python3 scripts/unity_env.py --mono)"
-for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest EditorArtifactSelfTest; do
-  "$MONO/mcs" -out:/tmp/$t.exe runtime/*.cs tests/$t.cs && "$MONO/mono" /tmp/$t.exe
+for t in BtSelfTest SkillSelfTest ReactiveSelfTest TodoSelfTest MultiSkillSelfTest AnimEndSelfTest EditorArtifactSelfTest MultiplayerSelfTest; do
+  "$MONO/mcs" -out:/tmp/$t.exe runtime/*.cs runtime/Net/*.cs tests/$t.cs && "$MONO/mono" /tmp/$t.exe
 done
 ```
 
-七套共 127 条断言：行为树 30、技能 12、条件打断/黑板 8、巡逻/位移 9、多技能/冷却 34、animEnd 20、编辑器产物加载 14。
-每套最后一行 `ALL PASS` 即通过（老的四套 59 条必须保持全绿）。
+八套共 213 条断言：行为树 30、技能 12、条件打断/黑板 8、巡逻/位移 9、多技能/冷却 34、animEnd 20、
+编辑器产物加载 14、多人同步 86。每套最后一行 `ALL PASS` 即通过（老的四套 59 条必须保持全绿）。
+
+## 多人同步（runtime/Net，v2.12）
+
+引擎无关的多人同步层：服务端权威裁决 + 客户端预测回滚 + 固定 30Hz 确定性仿真，零依赖、不依赖 Unity 网络栈。
+单机用法完全不受影响：不引用 `DSH.BT.Net` 即可；Unity 会把整个 `runtime/` 编进程序集，多出的体积很小且无副作用。
+
+| 文件 | 职责 |
+|---|---|
+| `Net/ITransport.cs` | 传输接口 + 进程内总线 + 丢包/乱序故障注入 + 确定性 RNG |
+| `Net/NetMessages.cs` | 14 种消息的二进制编解码、全量快照、规范化、FNV-1a 状态哈希 |
+| `Net/AuthoritativeServer.cs` | 技能 JSON → 整数 tick、tick 仿真、施放/冷却/命中/伤害/死亡/硬直裁决 |
+| `Net/ClientPredictor.cs` | 本地预测、未确认队列、快照校正后回滚重放、显示层 |
+| `Net/DeterminismTest.cs` | 确定性测试台 + 探针（同输入两遍、4 客户端 30 秒） |
+
+设计/消息格式/边界/未做清单见包根 `docs/multiplayer.md`；证据 `evidence/multiplayer_*.log`。
 
 ## 打包后加载（Resources）
 

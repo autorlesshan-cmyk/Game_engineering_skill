@@ -1,0 +1,17 @@
+# 多人同步乱序/丢包收敛证据（进程内，2026-12-13）
+# 命令：mcs -out:/tmp/net_probe.exe runtime/*.cs runtime/Net/*.cs scripts/NetProbe.cs
+#       mono /tmp/net_probe.exe chaos
+# 故障：20% 丢包 + 20% 乱序（种子 99），跑 300 tick 后关闭故障并 Settle 到收敛。
+# 以下为探针原始输出。
+== 多人同步证据探针（进程内确定性仿真） ==
+mode=chaos tickRate=30 protocolVersion=1 moveStepMm=100
+
+故障注入：20% 丢包 + 20% 乱序（种子 99），先跑 300 tick 再关闭故障 Settle
+丢包=397 乱序=288
+服务端 tick=300 终态哈希=01cabf018f81d290
+客户端快照哈希=01cabf018f81d290,01cabf018f81d290
+全部客户端收敛=True
+伤害事件=1 服务端伤害总量=40 未确认伤害=0
+施放：接受=6 拒绝=18 打断=0 协议错误=0 加入客户端=2
+
+PROBE OK mode=chaos

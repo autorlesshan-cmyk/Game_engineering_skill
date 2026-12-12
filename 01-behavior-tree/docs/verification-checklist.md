@@ -17,7 +17,7 @@
 |---|---|---|
 | 脚本语法 | `python3 -m py_compile scripts/*.py` | ✅ 通过 |
 | 制作单校验 | `python3 scripts/lint_recipe.py assets/recipe.example.json` | ✅ 通过（0 错误） |
-| 版本握手 | `python3 scripts/version_gate.py assets/recipe.example.json` | ✅ 通过（2.11.0 匹配） |
+| 版本握手 | `python3 scripts/version_gate.py assets/recipe.example.json` | ✅ 通过（2.12.0 匹配） |
 | 生成三模式 | `scripts/apply_recipe.py --mode skip/create/update` | ✅ 行为符合预期（skip 不覆盖、create 拒绝、update 留 .bak） |
 | 事务化写入 | 临时目录 + `os.replace` | ✅ 代码路径已跑通 |
 | 术语扫描 | `python3 scripts/check_banned_terms.py .` | ✅ 无命中 |
@@ -33,8 +33,23 @@
 | 项 | 方式 | 结果 |
 |---|---|---|
 | 编译（零依赖） | `mcs runtime/*.cs tests/BtSelfTest.cs` | ✅ 无错误 |
-| 自测 | 七套 `mcs` + `mono` | ✅ **127/127 通过**（113 + 编辑器产物加载 14 条） |
+| 自测 | 八套 `mcs` + `mono` | ✅ **213/213 通过**（127 + 多人同步 86 条） |
 | 覆盖 | 组合 3 类、装饰 2 类、基础 4 个、战斗/目标 7 个、中断传播、重入复用、非法输入、demo 整树 | — |
+| 多人同步 | `python3 scripts/run_tests.py --only MultiplayerSelfTest` | ✅ **86/86**（六场景 + 协议 + 换算） |
+| 多人同步确定性 | `mono /tmp/net_probe.exe determinism` | ✅ 同输入两遍哈希轨迹一致；4 客户端 30s 收敛（`evidence/multiplayer_determinism.log`） |
+| 多人同步乱序丢包 | `mono /tmp/net_probe.exe chaos` | ✅ 20% 丢包 + 20% 乱序后收敛（`evidence/multiplayer_chaos.log`） |
+
+## 多人同步（v2.12 新增）
+
+| 项 | 方式 | 结果 |
+|---|---|---|
+| 传输 | `runtime/Net/ITransport.cs` + 进程内总线（无 Unity / 无网络栈） | ✅ 自测覆盖 |
+| 权威/预测 | `AuthoritativeServer` / `ClientPredictor` | ✅ 86 条断言，六场景全 PASS |
+| 确定性 | FNV-1a 64 状态哈希；同输入两遍 | ✅ 终态与整条轨迹一致（4 客户端 30s 同） |
+| **Unity 真实网络适配** | 需实现 `ITransport` 并接 Netcode/Mirror | ⚠️ **未做**，只有接口与接入清单 |
+| **延迟补偿 / 反作弊 / 带宽优化** | — | ⚠️ **未做**，见 `docs/multiplayer.md` 未做清单 |
+
+> 结论口径：多人同步是**玩法验证级**；不要用「有同步层」推断「可以上线联机」。
 
 ## Unity 接入（本次新增）
 
@@ -132,7 +147,7 @@
 | 运行时真实加载 | `SkillBook.AddJson` → `TryCast` → 事件 / 冷却 | ✅ 施放正常结束、hitbox 触发、冷却 1.4s（t=2.0s 时） |
 | 运行时一致性 | 所有现有技能逐字段对比 `SkillParser.Parse` | ✅ 4/4 |
 | 汇总 | `SkillEditorBatchTests` 44 条断言 | ✅ **ALL PASS (44/44)**，证据 `evidence/equivalence_test.log` |
-| `run_tests.py` | 新增 `EditorArtifactSelfTest` 14 条 | ✅ **127/127**（七套） |
+| `run_tests.py` | 新增 `EditorArtifactSelfTest` 14 条 / `MultiplayerSelfTest` 86 条 | ✅ **213/213**（八套） |
 | 编辑器 UI 手动点选 | 需要人在 Unity 里点按钮 | ⏳ **未自动化**（batchmode 无 GUI；UI 只做编译验证与代码审查） |
 
 ## 三个静默失败

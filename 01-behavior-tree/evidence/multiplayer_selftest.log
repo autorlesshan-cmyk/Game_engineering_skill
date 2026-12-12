@@ -1,0 +1,111 @@
+# 多人同步自测证据（引擎无关；2026-12-13）
+# 命令：mcs -out:/tmp/MultiplayerSelfTest.exe runtime/*.cs runtime/Net/*.cs tests/MultiplayerSelfTest.cs
+#       mono /tmp/MultiplayerSelfTest.exe
+# 退出码：0   断言：86/86 PASS（八套总计 213 条，python3 scripts/run_tests.py 全绿）
+# 传输：InMemoryTransportBus（进程内，无 Unity / 无网络栈）；丢包乱序用固定种子注入
+# 以下为测试程序原始输出。
+== 多人同步自测（服务端权威 + 预测回滚 + 确定性） ==
+
+-- 协议编解码 --
+[PASS] ClientIntent 往返 
+[PASS] CastRequest 往返 
+[PASS] CastAccepted 往返 
+[PASS] CastRejected 往返（含原因） 
+[PASS] DamageEvent 往返 
+[PASS] Ack 往返 
+[PASS] StateSnapshot 往返（含冷却/施放/seq） 
+[PASS] JoinRequest / JoinAccepted 往返（嵌套快照） 
+[PASS] PlayerJoined / PlayerLeft 往返 
+[PASS] StunEvent / CastInterrupted 往返 
+[PASS] HitConfirm 往返 
+[PASS] magic 不符抛协议异常 
+[PASS] 未知消息类型抛协议异常 
+[PASS] 截断数据抛协议异常 
+[PASS] 尾随字节抛协议异常 
+[PASS] 实体书写顺序不同但内容相同 → 规范化哈希一致 
+[PASS] 同一快照两次哈希一致且为 16 位十六进制 
+
+-- 技能规格换算（运行时 JSON → 整数 tick） --
+[PASS] net_strike：27 tick / 命中 12 / 冷却 60 / 伤害 25 / 射程 2500 total=27 hit=12 cd=60
+[PASS] net_heavy：51 tick / 命中 30 / 冷却 90 / 伤害 40 total=51 hit=30
+[PASS] net_quick：15 tick / 命中 6 / 无冷却 / 伤害 10 
+[PASS] 无 hitbox 事件时按「判定在阶段 60%」回落（60 tick 总长的 36） total=60 hit=36
+
+-- 场景 1：两客户端同时打同一目标（服务端裁决伤害总量） --
+[PASS] [1] 两客户端加入 joined=True,True
+[PASS] [1] 客户端 0 施放请求被本地预测受理 
+[PASS] [1] 客户端 1 同时在同 tick 施放 
+[PASS] [1] 客户端先本地表现（预测伤害早于权威快照确认） display=50
+[PASS] [1] 服务端只结算两次命中（两家各一次，无重复） events=2
+[PASS] [1] 伤害总量 = 25×2、目标 100→50 total=50 hp=50
+[PASS] [1] 冷却结束后两人可再次施放 
+[PASS] [1] 四段伤害各 25、每个施放者恰好两次（无双倍结算） events=4 total=100
+[PASS] [1] 目标死亡由服务端裁决：hp=0、alive=false 
+[PASS] [1] 双方客户端显示血量一致且等于权威值 
+[PASS] [1] 打完后客户端与服务端最终状态一致 server=cb9cb09ef15920f8/t135 c0=cb9cb09ef15920f8/t135 c1=cb9cb09ef15920f8/t135
+[PASS] [1] 施放记录：接受 4 / 拒绝 0 
+
+-- 场景 2：冷却中施放 → CastRejected(cooldown) → 客户端回滚 --
+[PASS] [2] 第一次施放被本地预测受理 
+[PASS] [2] 冷却期内的越权请求确实发了出去（绕过本地门禁） 
+[PASS] [2] 服务端拒绝原因 = Cooldown Cooldown
+[PASS] [2] 客户端回滚了预测施放（未确认事件被撤销） castRollbacks=1
+[PASS] [2] 回滚后没有挂起的施放预测 
+[PASS] [2] 服务端只接受首次、只拒绝一次 accepted=1 rejected=1
+[PASS] [2] 被拒绝的施放没有造成任何伤害 
+[PASS] [2] 回滚后客户端显示血量回到权威值（75） 
+[PASS] [2] 冷却中普通请求被本地门禁拦下，不再打扰服务端 
+[PASS] [2] 冷却结束后重试被服务端接受 accepted=2
+[PASS] [2] 重试施放正常造成伤害 
+
+-- 场景 3：20% 丢包 + 20% 乱序 → 最终状态收敛一致 --
+[PASS] [3] 故障注入下仍能加入 joined=True,True
+[PASS] [3] 故障注入确实发生了丢包与乱序 dropped=174 reordered=144
+[PASS] [3] 丢包/乱序后所有客户端收敛到同一状态 server=b3818ce9aaefa801/t219 c0=b3818ce9aaefa801/t219 c1=b3818ce9aaefa801/t219
+[PASS] [3] 各客户端收到的伤害总量 = 服务端裁决总量（事件不丢账） c0=35 c1=35 server=35
+[PASS] [3] 未确认伤害清零（重传 + HitConfirm 收敛） unconfirmed=0
+[PASS] [3] 协议解码零错误（无脏数据） 
+[PASS] [3] 双方最终快照哈希一致 b3818ce9aaefa801
+[PASS] [3] 双方最终位置/血量逐项一致 
+
+-- 场景 4：A 施放中被打断 → 所有客户端看到中断且冷却开始 --
+[PASS] [4] A 开始吟唱 net_heavy（总 51 tick、命中在 30 tick） 
+[PASS] [4] 服务端已接受并进入施放状态 net_heavy
+[PASS] [4] 服务端清除施放状态 
+[PASS] [4] 客户端 A 收到 CastInterrupted interrupts=1
+[PASS] [4] 客户端 B 也看到同一次打断（事件广播） 
+[PASS] [4] 打断事件冷却结束 tick 两端一致，且服务端权威冷却从打断时刻起算 interruptTick=6 cdEnd=96
+[PASS] [4] 被打断的施放没有造成伤害 
+[PASS] [4] 客户端 A 回滚了本地预测施放 castRollbacks=1
+[PASS] [4] 所有客户端看到 A 处于冷却（同一冷却结束 tick） 
+[PASS] [4] 打断后状态一致 server=bc23a7698dda4721/t31 c0=bc23a7698dda4721/t31 c1=bc23a7698dda4721/t31
+[PASS] [4] 冷却中重试被服务端拒绝 Cooldown（打断也照常进冷却） Cooldown
+[PASS] [4] 拒绝后服务端仍保持冷却、无施放 
+[PASS] [4] 打断场景全程零伤害 
+
+-- 场景 5：确定性（同输入 → 同状态哈希；4 客户端 30 秒） --
+[PASS] [5] 同输入序列跑两次：终态状态哈希相同 2c5da52a9296e8a4
+[PASS] [5] 同输入序列跑两次：整条哈希轨迹一致 trace_len=11
+[PASS] [5] 同输入序列跑两次：伤害/施放事件计数一致 damageEvents=2 accepted=8
+[PASS] [5] 两次运行客户端都收敛到服务端 
+[PASS] [5] 两次运行的客户端快照哈希序列一致 2c5da52a9296e8a4,2c5da52a9296e8a4
+[PASS] [5] 换输入种子会得到不同终态哈希（说明不是假通过） seed8=187c7121d2b58c2a
+[PASS] [5] 4 客户端 × 30 秒（900 tick）一次跑通 ticks=900 joined=4
+[PASS] [5] 4 客户端 30 秒后全部收敛到同一状态 clients=f9b7b1957208977d,f9b7b1957208977d,f9b7b1957208977d,f9b7b1957208977d server=f9b7b1957208977d
+[PASS] [5] 4 客户端确实发生了交战（事件/伤害非零） accepted=69 damageEvents=43 totalDamage=955
+[PASS] [5] 4 客户端仿真协议零错误 
+
+-- 场景 6：掉线移除 → 重连全量快照恢复一致 --
+[PASS] [6] 掉线前双方一致且已产生权威伤害 damage=25
+[PASS] [6] 服务端移除掉线客户端实体 joined=1
+[PASS] [6] 在线客户端收到 PlayerLeft 
+[PASS] [6] 在线客户端快照同步移除实体（实体数 2 → 1 名玩家 + NPC） 
+[PASS] [6] 重连客户端重新加入 
+[PASS] [6] 重连后全量快照恢复：客户端哈希 = 服务端哈希 ecf05071186f89a7
+[PASS] [6] 重连后三端视图一致 server=ecf05071186f89a7/t112 c0=ecf05071186f89a7/t112 c1=ecf05071186f89a7/t112
+[PASS] [6] 重连实体满血、回到出生点 hp=100 pos=(1500,0)
+[PASS] [6] 在线客户端收到 PlayerJoined（重连广播） 
+[PASS] [6] 重连后可继续正常施放并造成权威伤害 damage=35
+[PASS] [6] 重连战斗后仍全部收敛 
+
+ALL PASS

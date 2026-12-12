@@ -95,7 +95,7 @@ cp skills/*.json /tmp/unity-skill-editor/skills/
   除格式空白外逐 token 等价（实测逐字节相同，786 bytes，sha256
   `0837c4dd358a2630e78715d6518cc7cf375ed24ea6934fb11ff4a5903cca0e90`）；
 - 手写 JSON 载入→不改动→保存保持幂等（4 个现有技能全部通过）；
-- `python3 scripts/run_tests.py` 七套 **127/127**（含新增 `EditorArtifactSelfTest` 14 条）。
+- `python3 scripts/run_tests.py` 八套 **213/213**（含 `EditorArtifactSelfTest` 14 条与 `MultiplayerSelfTest` 86 条）。
 
 证据：`evidence/unity_skill_editor_compile.log`、`evidence/equivalence_test.log`。
 手动 UI 点选流程见 `docs/verification-checklist.md` 的 V9/V10（未自动化）。

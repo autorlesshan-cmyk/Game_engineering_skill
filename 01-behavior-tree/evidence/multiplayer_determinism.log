@@ -1,0 +1,42 @@
+# 多人同步确定性证据（进程内确定性仿真，2026-12-13）
+# 命令：mcs -out:/tmp/net_probe.exe runtime/*.cs runtime/Net/*.cs scripts/NetProbe.cs
+#       mono /tmp/net_probe.exe determinism
+# 说明：整数 tick / 整数毫米位置；状态哈希 = FNV-1a 64 over 规范化快照字节；
+#       run A 与 run B 是同一输入脚本 + 同一种子跑两遍，应逐项一致。
+# 以下为探针原始输出。
+== 多人同步证据探针（进程内确定性仿真） ==
+mode=determinism tickRate=30 protocolVersion=1 moveStepMm=100
+
+== 确定性探针 ==
+run A (2 clients, 300 ticks, seed=7):
+  tick=300 clients=2 seed=7 chaos=False dropped=0 reordered=0
+  serverHash=2c5da52a9296e8a4
+  clientHashes=2c5da52a9296e8a4,2c5da52a9296e8a4
+  trace=aad6f5724de586f3,e0d968a3e272a867,06a84e98e485a085,cae7e9e17be236fe,de24b2a6baa8972c,b6f2f356def6b864,c8c7c5b3373d51dd,a491de21702129d6,eabad6961bc4a482,8b01ba5138852a6a,e86169b93a233193
+  damageEvents=2 totalDamage=35 acceptedCasts=8 rejectedCasts=16 interrupts=0
+  joined=2 unconfirmedDamage=0 protocolErrors=0 allClientsConverged=True
+run B (2 clients, 300 ticks, seed=7):
+  tick=300 clients=2 seed=7 chaos=False dropped=0 reordered=0
+  serverHash=2c5da52a9296e8a4
+  clientHashes=2c5da52a9296e8a4,2c5da52a9296e8a4
+  trace=aad6f5724de586f3,e0d968a3e272a867,06a84e98e485a085,cae7e9e17be236fe,de24b2a6baa8972c,b6f2f356def6b864,c8c7c5b3373d51dd,a491de21702129d6,eabad6961bc4a482,8b01ba5138852a6a,e86169b93a233193
+  damageEvents=2 totalDamage=35 acceptedCasts=8 rejectedCasts=16 interrupts=0
+  joined=2 unconfirmedDamage=0 protocolErrors=0 allClientsConverged=True
+A/B 轨迹一致: True
+run C (同装配换输入种子 seed=8): 187c7121d2b58c2a（应与 A/B 不同：True）
+4 客户端 30 秒（900 tick, seed=42）:
+  tick=900 clients=4 seed=42 chaos=False dropped=0 reordered=0
+  serverHash=f9b7b1957208977d
+  clientHashes=f9b7b1957208977d,f9b7b1957208977d,f9b7b1957208977d,f9b7b1957208977d
+  trace=f36847763c003e4f,4be0419f96b1f4a5,82e211cf23627acd,d14e664c247b9d8e,9c51a9b19487c5ec,abe61377a4e64c88,b7d3f2bf7e9c3a48,4e4aaa42367b502a,ce67ccfe95a0ec2c,ebb84fa259cbd524,9b890f239c5aac2e,e8318704d8e30846,6a5d966bb40038bd,9988cdd1b1fc65cd,c8da1b42d9f8c6b7,8e6297138ed6b7c0,ec72ed17c5c13e8b,03b1cf99e1de9794,5fc11e0bc7f7511c,de4d1602b0ab18d2,9449b718aa4b8d07,82c6affc3dc42df4,35817ffb051b4309,95791abb1cc964a6,bbef995481b06d2e,2154f3b377d0bd8b,8a9186675d376df2,cf2a3b9bc81088de,7462406c2824e2fa,7924a8153c7a2c8c,6a73aab8f9d25839
+  damageEvents=43 totalDamage=955 acceptedCasts=69 rejectedCasts=57 interrupts=0
+  joined=4 unconfirmedDamage=0 protocolErrors=0 allClientsConverged=True
+乱序/丢包（2 clients, 300 ticks, 20% drop + 20% reorder, chaosSeed=99）:
+  tick=300 clients=2 seed=11 chaos=True dropped=397 reordered=288
+  serverHash=01cabf018f81d290
+  clientHashes=01cabf018f81d290,01cabf018f81d290
+  trace=681b127548c3564c,261964eb03ded76b,20ccfab084fcea78,471b631cc2f049ad,ead722d9098e375c,0b99f2af9a7f8252,35250a467fe2e3fe,f17b5deece3a8bd9,6dad352e95ee6017,bec91ae628374777,1dd11547018ff178
+  damageEvents=1 totalDamage=40 acceptedCasts=6 rejectedCasts=18 interrupts=0
+  joined=2 unconfirmedDamage=0 protocolErrors=0 allClientsConverged=True
+
+PROBE OK mode=determinism

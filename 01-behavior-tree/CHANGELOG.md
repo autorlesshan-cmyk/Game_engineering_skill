@@ -1,3 +1,59 @@
+## 2.12.0 — 多人同步：服务端权威 + 客户端预测回滚 + 确定性仿真
+
+> 补上此前明确标注「没做」的最后一项：多人同步。
+> 目标不是「看起来能联机」，而是**引擎无关的权威同步层 + 确定性仿真测试**：
+> 不依赖 Unity 网络栈，但保留 Unity 适配接口。范围是**玩法验证级**，不是商用网络架构。
+
+- 新增 `runtime/Net/`（五套文件，零外部依赖、无 `UnityEngine` 引用）：
+  - `ITransport.cs`：`Send(destination, bytes)` / `Poll()` 传输接口；进程内 `InMemoryTransportBus`
+    （可靠有序基线，端点 id：客户端 0..N-1、服务端 -1）；`TransportFaults` 故障注入
+    （丢包率/乱序率/延迟范围，固定种子可复现）；`DeterministicRng`（xorshift64*，不用 `System.Random`）。
+  - `NetMessages.cs`：14 种消息（`ClientIntent` / `CastRequest` / `CastAccepted` / `CastRejected`
+    / `DamageEvent` / `StateSnapshot` / `Ack` / `JoinRequest` / `JoinAccepted` / `PlayerJoined`
+    / `PlayerLeft` / `StunEvent` / `CastInterrupted` / `HitConfirm`）的自写二进制编解码
+    （magic + 协议版本 + 类型 + 小端 body；截断/越界/未知类型/尾随字节一律抛 `NetProtocolException`）；
+    全量快照；规范化（实体按 id、冷却按技能 id 序数）与 **FNV-1a 64 状态哈希**。
+  - `AuthoritativeServer.cs`：固定 30Hz tick 权威仿真。技能 JSON 经 `SkillParser` 换算成整数 tick
+    （阶段时长/命中时刻取 `hitbox` 事件，缺省按「判定在阶段 60%」回落，冷却从施放结束/打断起算，
+    射程=半径+前向偏移、命中半径=半径）；按 `Dead→Stunned→Busy→UnknownSkill→Cooldown→InvalidTarget→Range`
+    顺序校验；移动/命中/伤害/死亡/硬直全部服务端裁决；每 tick 广播事件 + 未确认伤害重传 + 全量快照 + Ack；
+    服务端身份取传输层 `packet.Source`，不信任消息自称的 ClientId。
+  - `ClientPredictor.cs`：本地立即表现（移动 + 施放 + 显示层伤害覆盖），未确认事件队列；
+    收到快照后权威覆盖 → 丢弃被覆盖预测 → 用 `LastProcessedSeq` 之后未确认输入**回滚重放**；
+    收到 `CastRejected`/`CastInterrupted` 撤销预测并回滚显示（`CastRollbackCount`）；
+    伤害/死亡/硬直结果永远以服务端事件与快照为准；远端实体不预测不插值。
+  - `DeterminismTest.cs`：`DeterministicBench`（内存总线 + 服务端 + N 客户端）与 `DeterminismProbe`
+    （脚本化输入 + 种子，同输入两遍比终态哈希与整条轨迹；4 客户端 30 秒；乱序丢包收敛）。
+  - 确定性手段：状态无浮点（位置整数毫米、时间整数 tick）、仿真/广播顺序固定、哈希前排序规范化、
+    自己的 RNG、不读 wall clock。
+- 新增 `tests/MultiplayerSelfTest.cs` **86 条断言**，逐场景钉住：
+  1. **两客户端同时打同一目标**：服务端只结算 2 次、总伤害 50；再各打一次累计 100 → 目标死亡；
+     四段伤害各 25、每个施放者恰好两次（无双倍结算）；客户端预测在权威确认前可见；
+  2. **冷却越权**：冷却中施放 → 服务端 `CastRejected(Cooldown)` → 客户端回滚预测、零伤害、
+     显示血量回权威值；本地门禁也拦下普通冷请求；冷却后重试成功；
+  3. **乱序/丢包**：20% 丢包 + 20% 乱序（丢 174 / 乱 144 帧）→ 90 tick flush 后两端哈希=服务端、
+     伤害总量对账一致、未确认伤害清零、协议零错误、逐实体一致；
+  4. **打断同步**：A 施放 `net_heavy`（51 tick、命中 30 tick）第 6 tick 被硬直打断 → 两端都收到
+     `CastInterrupted`、冷却从打断时刻起算（6+90=96）、该次施放 0 伤害、A 回滚预测、冷却中重试被拒；
+  5. **确定性**：同输入跑两遍终态哈希与整条哈希轨迹一致（`2c5da52a9296e8a4`）；换种子哈希不同；
+     4 客户端 × 30 秒（900 tick）一次跑通：4 端哈希都等于服务端、69 次接受施放 / 43 伤害事件 / 955 总伤害；
+  6. **掉线重连**：服务端移除实体并广播 `PlayerLeft`；重连 `JoinAccepted` 全量快照 → 客户端哈希=服务端、
+     满血回出生点、在线客户端收到 `PlayerJoined`、重连后可继续施放且仍收敛。
+  另有协议编解码/异常 17 条、技能规格换算 4 条。
+- `scripts/run_tests.py`：`runtime/` 改为递归收集（含 `runtime/Net/`），新增第八套
+  `MultiplayerSelfTest 86`，**七套 127 条 → 八套 213 条**；原 127 条保持全绿。
+- 新增 `scripts/NetProbe.cs`：生成证据日志的探针（不参与 `run_tests` 编译）。
+- 文档：新增 `docs/multiplayer.md`（设计、**消息字段表**、服务端权威边界、预测/回滚算法、
+  传输层与 Unity 适配骨架、确定性定义、六场景验收、**明确未做清单**、已知限制）；
+  `README.md` / `runtime/README.md` 更新到八套 213 条并新增多人同步章节；`SKILL.md` 制作/验收/边界/参考入口更新。
+- 证据：`evidence/multiplayer_selftest.log`（86 PASS）、`evidence/multiplayer_determinism.log`
+  （同输入两遍轨迹一致、4 客户端 30s、换种子不同）、`evidence/multiplayer_chaos.log`（丢包乱序收敛）。
+- **明确未做**（写进 `docs/multiplayer.md` 未做清单）：Unity Netcode/Mirror/Photon 真实适配（只留 `ITransport`
+  接口与接入清单）、延迟补偿、服务端反作弊、带宽优化（每 tick 全量快照）、远端插值、多目标 AoE、物理/寻路同步、
+  匹配/大厅/鉴权/持久化、真实网络环境实测；重连是「按出生点重建满血实体 + 全量快照」，不做存档恢复。
+- 已知限制：全量快照带宽随实体数线性增长；八方向移动斜向快 √2；测试台等价 1 tick 单程延迟；远端 30Hz 快照直出；
+  本套件只在 macOS + Unity 自带 Mono 实测（Windows 未跑）。
+
 ## 2.11.0 — 技能编辑器 UI 与编辑器/手写 JSON 等价性证明
 
 > 补上此前明确标注"未做（作者仍需手写 JSON）"的技能编辑器。
