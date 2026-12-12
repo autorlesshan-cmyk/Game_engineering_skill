@@ -1,6 +1,6 @@
 Setting up bundled DotNet SDK
 /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
-Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll UETasksEditor Mac Development -Project=/tmp/ue-verify-kit-17518/project/UETasks.uproject -NoUBA -WaitMutex
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll UETasksEditor Mac Development -Project=/tmp/ue-verify-kit-18818/project/UETasks.uproject -NoUBA -WaitMutex
 Log file: /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Log.txt
 Determining max actions to execute in parallel (10 physical cores, 10 logical cores)
   Executing up to 10 processes, one per physical core
@@ -18,57 +18,57 @@ Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/Xcod
 ===== End Toolchain Information =====
 Using Unreal Build Accelerator local executor to run 43 action(s)
   CPU 10 physical cores, 10 logical cores
-  Memory 16 GB physical, 11.08 GB/16 GB committed
+  Memory 16 GB physical, 13.21 GB/16 GB committed
   UBA Storage capacity 40 GB
 [1/43] Compile [Apple] SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h [NoUba]
 [2/43] Compile [Apple] BTService_ReactiveSelectorDriver.cpp [NoUba]
-[3/43] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
-[4/43] Compile [Apple] BTTask_AddBlackboard.cpp [NoUba]
-[5/43] Compile [Apple] ArtWiringProbe.cpp [NoUba]
-[6/43] Compile [Apple] BTComposite_Invert.cpp [NoUba]
-[7/43] Compile [Apple] BTTask_CastSkill.cpp [NoUba]
-[8/43] Compile [Apple] BTDecorator_Guard.cpp [NoUba]
-[9/43] Compile [Apple] BTTask_CheckBlackboard.cpp [NoUba]
+[3/43] Compile [Apple] BTComposite_Invert.cpp [NoUba]
+[4/43] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
+[5/43] Compile [Apple] BTTask_AddBlackboard.cpp [NoUba]
+[6/43] Compile [Apple] ArtWiringProbe.cpp [NoUba]
+[7/43] Compile [Apple] BTTask_CheckBlackboard.cpp [NoUba]
+[8/43] Compile [Apple] BTTask_CastSkill.cpp [NoUba]
+[9/43] Compile [Apple] BTDecorator_Guard.cpp [NoUba]
 [10/43] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
 [11/43] Compile [Apple] ArtWiring.cpp [NoUba]
-[12/43] Compile [Apple] BTTask_EnterStun.cpp [NoUba]
-[13/43] Compile [Apple] BTTask_Log.cpp [NoUba]
+[12/43] Compile [Apple] BTTask_Log.cpp [NoUba]
+[13/43] Compile [Apple] BTTask_EnterStun.cpp [NoUba]
 [14/43] Compile [Apple] BTTask_HitBox.cpp [NoUba]
 [15/43] Compile [Apple] BTTask_Die.cpp [NoUba]
-[16/43] Compile [Apple] BTTask_HasTarget.cpp [NoUba]
+[16/43] Compile [Apple] BTTask_IsTargetValid.cpp [NoUba]
 [17/43] Compile [Apple] BTTask_LockTarget.cpp [NoUba]
-[18/43] Compile [Apple] BTTask_IsTargetValid.cpp [NoUba]
-[19/43] Compile [Apple] BTTask_Patrol.cpp [NoUba]
-[20/43] Compile [Apple] BTTask_MoveToTarget.cpp [NoUba]
-[21/43] Compile [Apple] BTTask_ReturnToSpawn.cpp [NoUba]
+[18/43] Compile [Apple] BTTask_HasTarget.cpp [NoUba]
+[19/43] Compile [Apple] BTTask_MoveToTarget.cpp [NoUba]
+[20/43] Compile [Apple] BTTask_ReturnToSpawn.cpp [NoUba]
+[21/43] Compile [Apple] BTTask_Patrol.cpp [NoUba]
 [22/43] Compile [Apple] TargetDummy.cpp [NoUba]
-[23/43] Compile [Apple] RuntimeTestRunner.cpp [NoUba]
-[24/43] Compile [Apple] BTTask_SetBlackboard.cpp [NoUba]
-[25/43] Compile [Apple] BTTask_SelectTarget.cpp [NoUba]
-[26/43] Compile [Apple] TestAgentPawn.cpp [NoUba]
+[23/43] Compile [Apple] BTTask_SetBlackboard.cpp [NoUba]
+[24/43] Compile [Apple] BTTask_SelectTarget.cpp [NoUba]
+[25/43] Compile [Apple] TestAgentPawn.cpp [NoUba]
+[26/43] Compile [Apple] RuntimeTestRunner.cpp [NoUba]
 [27/43] Compile [Apple] RuntimeTestRunnerFull.cpp [NoUba]
 [28/43] Compile [Apple] RuntimeTestRunnerParity.cpp [NoUba]
-[29/43] Compile [Apple] TestGameMode.cpp [NoUba]
-[30/43] Compile [Apple] Module.UETasks.cpp [NoUba]
+[29/43] Compile [Apple] Module.UETasks.cpp [NoUba]
+[30/43] Compile [Apple] TestGameMode.cpp [NoUba]
 [31/43] Compile [Apple] RuntimeTestRunnerL4.cpp [NoUba]
 [32/43] Compile [Apple] UETasksModule.cpp [NoUba]
-[33/43] Compile [Apple] Module.UETasksEditor.gen.cpp [NoUba]
-[34/43] Compile [Apple] PerModuleInline.gen.cpp [NoUba]
-[35/43] Compile [Apple] UArtAssetTools.cpp [NoUba]
+[33/43] Compile [Apple] PerModuleInline.gen.cpp [NoUba]
+[34/43] Compile [Apple] Module.UETasksEditor.gen.cpp [NoUba]
+[35/43] Compile [Apple] UETasksEditorModule.cpp [NoUba]
 [36/43] Compile [Apple] WbWalkerPawn.cpp [NoUba]
 [37/43] Compile [Apple] UTSkillCooldownSubsystem.cpp [NoUba]
-[38/43] Compile [Apple] UETasksEditorModule.cpp [NoUba]
+[38/43] Compile [Apple] UArtAssetTools.cpp [NoUba]
 [39/43] Compile [Apple] WbProbeRunner.cpp [NoUba]
 [40/43] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
 [41/43] Compile [Apple] UArtAssetValidator.cpp [NoUba]
 [42/43] Link [Apple] libUnrealEditor-UETasksEditor.dylib [NoUba]
 [43/43] WriteMetadata UETasksEditor.target [NoUba]
 
-Total time in Unreal Build Accelerator local executor: 84.42 seconds
+Total time in Unreal Build Accelerator local executor: 82.40 seconds
 Output binary: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor
 Deploying UETasksEditor Mac Development...
 Deploying now!
 
 Result: Succeeded
-Total execution time: 94.15 seconds
+Total execution time: 92.27 seconds
 Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 13.0kb

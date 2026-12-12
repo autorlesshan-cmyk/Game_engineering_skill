@@ -1,5 +1,5 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-222730/01-ue-toolkit/monster_melee.json",
+  "spec": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-223510/01-ue-toolkit/monster_melee.json",
   "asset": "/Game/AI/BT_MonsterMelee",
   "checks": [
     {
@@ -15,7 +15,7 @@
     {
       "name": "黑板已引用",
       "ok": true,
-      "detail": "<Object '/Game/AI/BT_MonsterMelee_BB.BT_MonsterMelee_BB' (0x5c69edeff00) Class 'BlackboardData'>"
+      "detail": "<Object '/Game/AI/BT_MonsterMelee_BB.BT_MonsterMelee_BB' (0x82b6572ccc0) Class 'BlackboardData'>"
     },
     {
       "name": "黑板键完整",

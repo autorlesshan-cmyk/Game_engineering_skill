@@ -162,15 +162,19 @@ def main(argv):
     else:
         check("走访证据", False, "缺 walkthrough.json")
 
-    # 8. git tag（分发副本不含 .git 时由验收套件显式放行 WB_NO_GIT=1，原包仓库仍需 tag）
-    git_ok = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-dir"],
-                            capture_output=True, text=True)
-    if git_ok.returncode != 0:
+    # 8. git tag（分发副本不含 .git / 未装 git 时由验收套件显式放行 WB_NO_GIT=1，原包仓库仍需 tag）
+    try:
+        git_ok = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-dir"],
+                                capture_output=True, text=True)
+        git_rc = git_ok.returncode
+    except OSError:
+        git_rc = 9009  # 未安装 git
+    if git_rc != 0:
         if os.environ.get("WB_NO_GIT", "").strip() in ("1", "true", "yes"):
-            print("[SKIP] git tag v1.0.0 — 分发副本不含 .git（WB_NO_GIT=1 显式放行；"
+            print("[SKIP] git tag v1.0.0 — 分发副本不含 .git 或未装 git（WB_NO_GIT=1 显式放行；"
                   "tag 验证以 macOS 原包仓库为准）")
         else:
-            check("git tag v1.0.0", False, "目录不是 git 仓库且未设置 WB_NO_GIT")
+            check("git tag v1.0.0", False, "目录不是 git 仓库或未装 git，且未设置 WB_NO_GIT")
     else:
         git = subprocess.run(["git", "-C", str(root), "tag", "--list", "v1.0.0"],
                              capture_output=True, text=True)

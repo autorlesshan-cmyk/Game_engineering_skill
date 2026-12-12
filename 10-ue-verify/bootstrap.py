@@ -124,12 +124,13 @@ def _cmd_quote(text):
     return text
 
 
-def build_command(project_dir, ue):
+def build_command(project_dir, ue, is_windows=None):
     """构造 UETasksEditor 的编译命令（-NoUBA，输出进日志文件）。"""
+    is_windows = IS_WINDOWS if is_windows is None else is_windows
     root = normalize_root(ue.get("root"))
     if not root or not (root / "Engine").is_dir():
         raise RuntimeError("引擎根目录不可用：%s" % root)
-    if IS_WINDOWS:
+    if is_windows:
         script = root / "Engine" / "Build" / "BatchFiles" / "Build.bat"
         platform_name = "Win64"
     else:
@@ -141,9 +142,10 @@ def build_command(project_dir, ue):
     uproj = str(Path(project_dir) / "UETasks.uproject")
     args = ["UETasksEditor", platform_name, "Development",
             "-Project=" + uproj, "-NoUBA", "-WaitMutex"]
-    if IS_WINDOWS:
-        # cmd /c 执行 .bat；路径带空格时整体加引号
-        return ["cmd", "/c", _cmd_quote(str(script))] + [_cmd_quote(a) for a in args]
+    if is_windows:
+        # 整条命令行交给 cmd /c 解析（避免 list2cmdline 对已带引号参数的双重引号问题）
+        cmdline = "%s %s" % (_cmd_quote(str(script)), " ".join(_cmd_quote(a) for a in args))
+        return ["cmd", "/c", cmdline]
     return [str(script)] + args
 
 

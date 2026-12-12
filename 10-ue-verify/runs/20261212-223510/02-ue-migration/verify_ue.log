@@ -1,13 +1,13 @@
 UE 迁移端到端验收（verify_ue.py）
-源工程 : /tmp/ue-verify-kit-17518/project
+源工程 : /tmp/ue-verify-kit-18818/project
 目标工程: /tmp/ue-mig-b
 编辑器 : /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd
-时间   : 2026-12-12 22:29:58
+时间   : 2026-12-12 22:37:31
 
 ==============================================================================
 PHASE setup              A → B 复制（rsync，Windows 退回 copytree），删 Library/Intermediate/Saved
 ==============================================================================
-ASSERT PASS  源工程存在  (/tmp/ue-verify-kit-17518/project)
+ASSERT PASS  源工程存在  (/tmp/ue-verify-kit-18818/project)
 ASSERT PASS  源 .uproject 存在
 ASSERT PASS  编辑器存在  (/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd)
 ASSERT PASS  工程复制成功  (rc=0)
@@ -125,6 +125,6 @@ ASSERT PASS  最终受管哈希 == 清单  (不一致=[])
 ==============================================================================
 PHASE summary            断言总览
 ==============================================================================
-总断言: PASS=80 FAIL=0  用时 69 秒
+总断言: PASS=80 FAIL=0  用时 76 秒
 OVERALL PASS
 日志: /Users/hanzijian/Desktop/ue-migration-skill/evidence/verify_ue.log

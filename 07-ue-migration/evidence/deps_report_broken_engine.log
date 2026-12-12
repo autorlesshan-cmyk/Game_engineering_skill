@@ -4,6 +4,7 @@ LogInit: Display: Running engine for game: UETasks
 LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
 LogCsvProfiler: Display: Metadata set : platform="Mac"
 LogCsvProfiler: Display: Metadata set : config="Development"
+LogTrace: Display: Control listening on port 37035
 LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-58902052"
 LogCsvProfiler: Display: Metadata set : engineversion="5.8.4-58902052+++UE5+Release-5.8"
 LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.4"
@@ -14,7 +15,6 @@ LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
 LogCsvProfiler: Display: Metadata set : ltoenabled="0"
 LogCsvProfiler: Display: Metadata set : asan="0"
 LogCsvProfiler: Display: Metadata set : mergedmodules="0"
-LogTrace: Display: Control listening on port 36185
 LogCsvProfiler: Display: Metadata set : compacttset="0"
 LogCsvProfiler: Display: Metadata set : commandline="" /tmp/ue-mig-b/UETasks.uproject -run=pythonscript -script=/Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py -nullrhi -unattended -nosplash -stdout""
 LogCsvProfiler: Display: Metadata set : loginid="318685762441960eb040ac9a52095e60"
@@ -26,25 +26,25 @@ Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=
 LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
 LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
 LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
-LogConfig: Display: Loading Unix ini files took 0.06 seconds
-LogConfig: Display: Loading TVOS ini files took 0.06 seconds
-LogConfig: Display: Loading Mac ini files took 0.07 seconds
 LogConfig: Display: Loading VulkanPC ini files took 0.07 seconds
+LogConfig: Display: Loading Mac ini files took 0.07 seconds
+LogConfig: Display: Loading Unix ini files took 0.08 seconds
 LogConfig: Display: Loading IOS ini files took 0.08 seconds
+LogConfig: Display: Loading TVOS ini files took 0.08 seconds
 LogConfig: Display: Loading Linux ini files took 0.08 seconds
-LogConfig: Display: Loading LinuxArm64 ini files took 0.08 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.09 seconds
 LogConfig: Display: Loading Android ini files took 0.04 seconds
 LogConfig: Display: Loading Windows ini files took 0.04 seconds
-LogConfig: Display: Loading VisionOS ini files took 0.03 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.04 seconds
 Log file: /Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt
 .zshrc is missing. Falling back to .bash_profile.
-LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=480956MiB, MaxMemoryAvailable=16384MiB
 LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
 LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
 LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
 LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
 LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
 LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=480999MiB, MaxMemoryAvailable=16384MiB
 ##PlatformValidate: Win64 INVALID <UNKNOWN>
 ##PlatformValidate: Mac VALID 26.1.1
 ##PlatformValidate: IOS VALID 26.1.1
@@ -57,112 +57,113 @@ Unable to find required SDK version 'MainVersion' for platform Win64. Check your
 Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
 Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
 Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 327b
-2026-12-12 22:30:56.904 UnrealEditor-Cmd[18549:247623] [UE4] Shutdown handler: initialize.
+2026-12-12 22:38:35.122 UnrealEditor-Cmd[19698:255101] [UE4] Shutdown handler: initialize.
 LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
-[2026.12.12-14.30.56:990][  0]LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
-[2026.12.12-14.30.56:991][  0]LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
-[2026.12.12-14.30.57:001][  0]LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
-[2026.12.12-14.30.57:317][  0]LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : rhiname="Null"
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : gpu=""
-[2026.12.12-14.30.57:390][  0]LogCsvProfiler: Display: Metadata set : gpudriver=""
-[2026.12.12-14.30.57:464][  0]LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
-[2026.12.12-14.30.57:464][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
-[2026.12.12-14.30.57:464][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
-[2026.12.12-14.30.57:464][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
-[2026.12.12-14.30.57:464][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
-[2026.12.12-14.30.57:464][  0]LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
-[2026.12.12-14.30.57:464][  0]LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
-[2026.12.12-14.30.57:474][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
-[2026.12.12-14.30.57:474][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
-[2026.12.12-14.30.57:531][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
-[2026.12.12-14.30.57:531][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
-[2026.12.12-14.30.57:544][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
-[2026.12.12-14.30.57:544][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
-[2026.12.12-14.30.57:544][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
-[2026.12.12-14.30.57:544][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
-[2026.12.12-14.30.57:572][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
-[2026.12.12-14.30.57:572][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
-[2026.12.12-14.30.57:598][  0]LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
-[2026.12.12-14.30.57:628][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
-[2026.12.12-14.30.57:628][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
-[2026.12.12-14.30.57:628][  0]LogTargetPlatformManager: Display: Building Assets For MacEditor
-[2026.12.12-14.30.58:077][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
-[2026.12.12-14.30.58:078][  0]LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
-[2026.12.12-14.30.58:544][  0]LogTemp: Display: /Applications/Xcode.app/Contents/Developer
+[2026.12.12-14.38.35:195][  0]LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+[2026.12.12-14.38.35:196][  0]LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+[2026.12.12-14.38.35:204][  0]LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.12.12-14.38.35:514][  0]LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : rhiname="Null"
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : gpu=""
+[2026.12.12-14.38.35:583][  0]LogCsvProfiler: Display: Metadata set : gpudriver=""
+[2026.12.12-14.38.35:655][  0]LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+[2026.12.12-14.38.35:655][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+[2026.12.12-14.38.35:655][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+[2026.12.12-14.38.35:655][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+[2026.12.12-14.38.35:655][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+[2026.12.12-14.38.35:655][  0]LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+[2026.12.12-14.38.35:655][  0]LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+[2026.12.12-14.38.35:663][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+[2026.12.12-14.38.35:663][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+[2026.12.12-14.38.35:714][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+[2026.12.12-14.38.35:714][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+[2026.12.12-14.38.35:728][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+[2026.12.12-14.38.35:728][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+[2026.12.12-14.38.35:728][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+[2026.12.12-14.38.35:728][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+[2026.12.12-14.38.35:762][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+[2026.12.12-14.38.35:762][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+[2026.12.12-14.38.35:788][  0]LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+[2026.12.12-14.38.35:818][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+[2026.12.12-14.38.35:818][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+[2026.12.12-14.38.35:818][  0]LogTargetPlatformManager: Display: Building Assets For MacEditor
+[2026.12.12-14.38.36:260][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
+[2026.12.12-14.38.36:261][  0]LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+[2026.12.12-14.38.36:726][  0]LogTemp: Display: /Applications/Xcode.app/Contents/Developer
 
-[2026.12.12-14.30.59:506][  0]LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
-[2026.12.12-14.30.59:507][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
-[2026.12.12-14.30.59:507][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
-[2026.12.12-14.30.59:507][  0]LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
-[2026.12.12-14.30.59:507][  0]LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 18549  --child-id Zen_18549_Startup --detach'
-[2026.12.12-14.30.59:604][  0]LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
-[2026.12.12-14.30.59:605][  0]LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
-[2026.12.12-14.30.59:608][  0]LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=1953.99MBs, RandomWriteSpeed=491.49MBs. Assigned SpeedClass 'Local'
-[2026.12.12-14.30.59:609][  0]LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
-[2026.12.12-14.30.59:609][  0]LogShaderCompilers: Display: No distributed shader compiler controller found
-[2026.12.12-14.30.59:609][  0]LogShaderCompilers: Display: Using 7 local workers for shader compilation
-[2026.12.12-14.30.59:610][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
-[2026.12.12-14.30.59:610][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
-[2026.12.12-14.31.00:471][  0]LogEditorDomain: Display: EditorDomain is Disabled
-[2026.12.12-14.31.00:634][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
-[2026.12.12-14.31.00:634][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
-[2026.12.12-14.31.00:674][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
-[2026.12.12-14.31.00:675][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
-[2026.12.12-14.31.00:682][  0]LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
-[2026.12.12-14.31.00:682][  0]LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
-[2026.12.12-14.31.00:682][  0]LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
-[2026.12.12-14.31.00:686][  0]LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
-[2026.12.12-14.31.00:695][  0]LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
-[2026.12.12-14.31.00:695][  0]LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
-[2026.12.12-14.31.00:695][  0]LogMeshReduction: Display: No automatic mesh merging module available
-[2026.12.12-14.31.00:695][  0]LogMeshReduction: Display: No distributed automatic mesh merging module available
-[2026.12.12-14.31.00:779][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
-[2026.12.12-14.31.00:779][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
-[2026.12.12-14.31.00:779][  0]LogVirtualization: Display: VirtualizationSystem name found in ini file: None
-[2026.12.12-14.31.00:779][  0]LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
-[2026.12.12-14.31.00:935][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
-[2026.12.12-14.31.00:937][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.637 ms
-[2026.12.12-14.31.01:461][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
-[2026.12.12-14.31.01:463][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
-[2026.12.12-14.31.03:186][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
-[2026.12.12-14.31.03:186][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
-[2026.12.12-14.31.05:465][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 0 .ref files found, 0 referenced binaries
-[2026.12.12-14.31.05:465][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
-[2026.12.12-14.31.05:465][  0]LogAssetRegistry: Display: FindShardedCacheFiles: 0 via .ref, 0 via migration fallback, 0 total
-[2026.12.12-14.31.05:465][  0]LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../../tmp/ue-mig-b/Intermediate/CachedAssetRegistry.
-[2026.12.12-14.31.05:496][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
-[2026.12.12-14.31.05:749][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
-[2026.12.12-14.31.06:249][  0]LogCsvProfiler: Display: Metadata set : raytracing="0"
-[2026.12.12-14.31.07:042][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… started...
-[2026.12.12-14.31.07:065][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… took 23.033 ms
-[2026.12.12-14.31.07:065][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… started...
-[2026.12.12-14.31.07:080][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… took 14.727 ms (total: 37.761 ms)
-[2026.12.12-14.31.07:080][  0]LogPythonScriptCommandlet: Display: Running Python script: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py
-[2026.12.12-14.31.07:114][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:61: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
+[2026.12.12-14.38.38:282][  0]LogZenServiceInstance: Display: Zen utility process has been running for 2.0 seconds without completing, still waiting...
+[2026.12.12-14.38.39:283][  0]LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+[2026.12.12-14.38.39:286][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-14.38.39:286][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-14.38.39:286][  0]LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+[2026.12.12-14.38.39:286][  0]LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 19698  --child-id Zen_19698_Startup --detach'
+[2026.12.12-14.38.39:387][  0]LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+[2026.12.12-14.38.39:388][  0]LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+[2026.12.12-14.38.39:391][  0]LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=1909.51MBs, RandomWriteSpeed=472.62MBs. Assigned SpeedClass 'Local'
+[2026.12.12-14.38.39:392][  0]LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+[2026.12.12-14.38.39:392][  0]LogShaderCompilers: Display: No distributed shader compiler controller found
+[2026.12.12-14.38.39:392][  0]LogShaderCompilers: Display: Using 7 local workers for shader compilation
+[2026.12.12-14.38.39:392][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+[2026.12.12-14.38.39:392][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-14.38.40:267][  0]LogEditorDomain: Display: EditorDomain is Disabled
+[2026.12.12-14.38.40:445][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.12.12-14.38.40:445][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.12.12-14.38.40:481][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+[2026.12.12-14.38.40:482][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.12-14.38.40:490][  0]LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+[2026.12.12-14.38.40:490][  0]LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+[2026.12.12-14.38.40:490][  0]LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+[2026.12.12-14.38.40:494][  0]LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+[2026.12.12-14.38.40:506][  0]LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+[2026.12.12-14.38.40:506][  0]LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+[2026.12.12-14.38.40:506][  0]LogMeshReduction: Display: No automatic mesh merging module available
+[2026.12.12-14.38.40:506][  0]LogMeshReduction: Display: No distributed automatic mesh merging module available
+[2026.12.12-14.38.40:594][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+[2026.12.12-14.38.40:594][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-14.38.40:594][  0]LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+[2026.12.12-14.38.40:594][  0]LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+[2026.12.12-14.38.40:760][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+[2026.12.12-14.38.40:761][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.616 ms
+[2026.12.12-14.38.41:897][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+[2026.12.12-14.38.41:899][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
+[2026.12.12-14.38.44:707][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-14.38.44:707][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-14.38.45:456][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 0 .ref files found, 0 referenced binaries
+[2026.12.12-14.38.45:456][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-14.38.45:456][  0]LogAssetRegistry: Display: FindShardedCacheFiles: 0 via .ref, 0 via migration fallback, 0 total
+[2026.12.12-14.38.45:456][  0]LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../../tmp/ue-mig-b/Intermediate/CachedAssetRegistry.
+[2026.12.12-14.38.45:492][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+[2026.12.12-14.38.45:717][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+[2026.12.12-14.38.46:227][  0]LogCsvProfiler: Display: Metadata set : raytracing="0"
+[2026.12.12-14.38.46:994][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-14.38.47:019][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… took 25.022 ms
+[2026.12.12-14.38.47:020][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-14.38.47:033][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… took 13.355 ms (total: 38.378 ms)
+[2026.12.12-14.38.47:033][  0]LogPythonScriptCommandlet: Display: Running Python script: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py
+[2026.12.12-14.38.47:061][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:61: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
   data = registry.get_asset_by_object_path(unreal.SoftObjectPath(pkg + "." + leaf))
 
-[2026.12.12-14.31.07:114][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:66: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
+[2026.12.12-14.38.47:061][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:66: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
   data = registry.get_asset_by_object_path(pkg + "." + leaf)
 
-[2026.12.12-14.31.07:115][  0]LogPythonScriptCommandlet: Display: Python script executed successfully
-[2026.12.12-14.31.07:115][  0]LogInit: Display: 
-[2026.12.12-14.31.07:115][  0]LogInit: Display: Warning/Error Summary (Unique only)
-[2026.12.12-14.31.07:115][  0]LogInit: Display: -----------------------------------
-[2026.12.12-14.31.07:115][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:61: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
+[2026.12.12-14.38.47:061][  0]LogPythonScriptCommandlet: Display: Python script executed successfully
+[2026.12.12-14.38.47:061][  0]LogInit: Display: 
+[2026.12.12-14.38.47:061][  0]LogInit: Display: Warning/Error Summary (Unique only)
+[2026.12.12-14.38.47:061][  0]LogInit: Display: -----------------------------------
+[2026.12.12-14.38.47:061][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:61: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
   data = registry.get_asset_by_object_path(unreal.SoftObjectPath(pkg + "." + leaf))
 
-[2026.12.12-14.31.07:115][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:66: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
+[2026.12.12-14.38.47:061][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/deps_report.py:66: DeprecationWarning: AssetRegistry: Function 'get_asset_by_object_path' on 'AssetRegistry' is deprecated: Use other version that takes a SoftObjectPath
   data = registry.get_asset_by_object_path(pkg + "." + leaf)
 
-[2026.12.12-14.31.07:115][  0]LogInit: Display: 
-[2026.12.12-14.31.07:115][  0]LogInit: Display: Success - 0 error(s), 2 warning(s)
-[2026.12.12-14.31.07:115][  0]LogInit: Display: 
-Execution of commandlet took:  0.07 seconds, PeakPhysMemoryMB=1167 MB, PeakVirtMemoryMB=483149 MB
-[2026.12.12-14.31.07:207][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 0 .ref files found, 0 referenced binaries
-[2026.12.12-14.31.07:207][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
-[2026.12.12-14.31.07:305][  0]LogShaderCompilers: Display: Exiting ShaderCompilingThread
-2026-12-12 22:31:07.490 UnrealEditor-Cmd[18549:247600] [UE4] Shutdown handler: cleanup.
+[2026.12.12-14.38.47:061][  0]LogInit: Display: 
+[2026.12.12-14.38.47:061][  0]LogInit: Display: Success - 0 error(s), 2 warning(s)
+[2026.12.12-14.38.47:061][  0]LogInit: Display: 
+Execution of commandlet took:  0.07 seconds, PeakPhysMemoryMB=1171 MB, PeakVirtMemoryMB=483170 MB
+[2026.12.12-14.38.47:149][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 0 .ref files found, 0 referenced binaries
+[2026.12.12-14.38.47:149][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-14.38.47:223][  0]LogShaderCompilers: Display: Exiting ShaderCompilingThread
+2026-12-12 22:38:47.390 UnrealEditor-Cmd[19698:255079] [UE4] Shutdown handler: cleanup.
