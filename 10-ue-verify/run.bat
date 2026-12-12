@@ -3,6 +3,9 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
+rem Persistent path config (survives re-extracting the bundle)
+if exist "%USERPROFILE%\.ue-verify\paths.bat" call "%USERPROFILE%\.ue-verify\paths.bat"
+
 echo ============================================================
 echo  UE verify kit - four skill lines
 echo ============================================================
