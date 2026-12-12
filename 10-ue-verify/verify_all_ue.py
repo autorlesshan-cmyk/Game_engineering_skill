@@ -69,6 +69,7 @@ LINES = [
     },
     {
         "id": "03-ue-art",
+        "kind": "evidence",
         "package": "ue-art-skill",
         "label": "UE 美术验收",
         "entry": "python scripts/verify_ue_art.py evidence/",
@@ -76,6 +77,7 @@ LINES = [
     },
     {
         "id": "04-ue-whitebox",
+        "kind": "evidence",
         "package": "ue-whitebox-skill",
         "label": "UE 关卡白盒",
         "entry": "python scripts/verify_ue_whitebox.py --skill-root <包>",
@@ -112,6 +114,18 @@ def run_cmd(argv, log_path, timeout, cwd=None, env=None):
             return 127
 
 
+def _decode_any(data):
+    """Windows 上 UBT/控制台输出常是 GBK，先 UTF-8 再回退，别把报告写成乱码。"""
+    if isinstance(data, str):
+        return data
+    for enc in ("utf-8", "gbk", "cp936", "latin-1"):
+        try:
+            return data.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return data.decode("utf-8", "replace")
+
+
 def read_text(path, max_bytes=200 * 1024):
     """读文本日志；超长时保留头尾各一半（完整失败输出不能把报告撑爆）。"""
     try:
@@ -119,10 +133,10 @@ def read_text(path, max_bytes=200 * 1024):
     except OSError:
         return ""
     if len(data) <= max_bytes:
-        return data.decode("utf-8", "replace")
+        return _decode_any(data)
     half = max_bytes // 2
-    head = data[:half].decode("utf-8", "replace")
-    tail = data[-half:].decode("utf-8", "replace")
+    head = _decode_any(data[:half])
+    tail = _decode_any(data[-half:])
     return head + "\n……（中间 %d 字节省略）……\n" % (len(data) - max_bytes) + tail
 
 
@@ -317,7 +331,11 @@ def write_reports(run_dir, report):
     out.append("- 平台：%s（%s）" % (env.get("platform"), env.get("machine", "")))
     out.append("- Python：%s" % env.get("python"))
     out.append("- 套件目录：`%s`" % report["meta"]["kit"])
-    out.append("- 验收结论：**%s**" % verdict)
+    kind_note = ""
+    ev = [ln for ln in lines if ln.get("kind") == "evidence"]
+    if ev:
+        kind_note = "；其中 %d 条为证据校验（不依赖引擎）" % len(ev)
+    out.append("- 验收结论：**%s**%s" % (verdict, kind_note))
     out.append("")
     out.append("## 1. 环境探测")
     out.append("")
@@ -371,7 +389,10 @@ def write_reports(run_dir, report):
     out.append("| # | 包 | 验证入口 | 结果 | 退出码 | 耗时 | 日志 |")
     out.append("|---|---|---|---|---|---|---|")
     for ln in lines:
-        mark = "✅ PASS" if ln["status"] == "PASS" else "❌ FAIL"
+        if ln["status"] == "PASS":
+            mark = "✅ 证据校验通过（未跑引擎）" if ln.get("kind") == "evidence" else "✅ PASS"
+        else:
+            mark = "❌ FAIL"
         out.append("| %s | %s | %s | %s | %s | %.0f 秒 | `%s` |"
                    % (ln["id"], ln["package"], _md_escape(ln["entry"]), mark,
                       ln["rc"], ln["duration_s"],

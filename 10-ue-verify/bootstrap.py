@@ -124,6 +124,23 @@ def _cmd_quote(text):
     return text
 
 
+
+
+def read_text_any(path):
+    """读日志：先 UTF-8，失败退 GBK(936)，最后 latin-1。Windows 下 UBT 输出常是 GBK。"""
+    raw = b""
+    try:
+        raw = Path(path).read_bytes()
+    except OSError:
+        return ""
+    for enc in ("utf-8", "gbk", "cp936", "latin-1"):
+        try:
+            return raw.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode("utf-8", "replace")
+
+
 def build_command(project_dir, ue, is_windows=None):
     """构造 UETasksEditor 的编译命令（-NoUBA，输出进日志文件）。"""
     is_windows = IS_WINDOWS if is_windows is None else is_windows
@@ -143,9 +160,10 @@ def build_command(project_dir, ue, is_windows=None):
     args = ["UETasksEditor", platform_name, "Development",
             "-Project=" + uproj, "-NoUBA", "-WaitMutex"]
     if is_windows:
-        # 整条命令行交给 cmd /c 解析（避免 list2cmdline 对已带引号参数的双重引号问题）
-        cmdline = "%s %s" % (_cmd_quote(str(script)), " ".join(_cmd_quote(a) for a in args))
-        return ["cmd", "/c", cmdline]
+        # 直接把命令行交给 CreateProcess：
+        #   1) 不能再包 cmd /c "..."——整串带引号会被 cmd 当成一个程序名，0 秒失败；
+        #   2) Windows 的 CreateProcess 会自动对 .bat 走 cmd.exe。
+        return "%s %s" % (_cmd_quote(str(script)), " ".join(_cmd_quote(a) for a in args))
     return [str(script)] + args
 
 
@@ -155,7 +173,7 @@ def run_cmd(argv, log_path, timeout, cwd=None, env=None):
     with open(log_path, "wb") as out:
         try:
             proc = subprocess.run(argv, stdout=out, stderr=subprocess.STDOUT,
-                                  timeout=timeout, cwd=cwd, env=env)
+                                  timeout=timeout, cwd=cwd, env=env, shell=False)
             return proc.returncode
         except subprocess.TimeoutExpired:
             out.write(("\n[bootstrap] 超过 %d 秒被终止\n" % timeout).encode("utf-8", "replace"))
@@ -166,10 +184,7 @@ def build(project_dir, ue, log_path, timeout=2400):
     """编译 UETasksEditor，返回 (rc, 错误摘要行列表)。"""
     cmd = build_command(project_dir, ue)
     rc = run_cmd(cmd, log_path, timeout, env=os.environ.copy())
-    try:
-        text = Path(log_path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        text = ""
+    text = read_text_any(log_path)
     error_lines = [ln.rstrip() for ln in text.splitlines()
                    if re.search(r"\berror\b|error C\d+|Error:|Failed to build",
                                 ln, re.I)]
