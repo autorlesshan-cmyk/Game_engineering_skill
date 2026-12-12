@@ -393,6 +393,16 @@ def write_reports(run_dir, report):
             out.append("```text")
             out.extend(b.get("error_lines") or [])
             out.append("```")
+            diag = report["build"].get("diagnostics")
+            if diag:
+                out.append("")
+                out.append("**引擎诊断（判定安装是否完整）：**")
+                out.append("")
+                out.append("```text")
+                for k, v in diag.items():
+                    text_v = str(v).replace("\n", " | ")
+                    out.append("%s: %s" % (k, text_v[:600]))
+                out.append("```")
     out.append("")
 
     out.append("## 3. 四条线结果")
@@ -632,6 +642,16 @@ def main(argv=None):
                   "依赖二进制的线将以真实失败呈现。" % (rc, elapsed))
             for line in error_lines:
                 print("   " + line)
+            diag = None
+            try:
+                diag = bootstrap.diagnose_engine(dict(ue, _project_dir=str(project_dir)))
+            except Exception as exc:
+                diag = {"error": repr(exc)}
+            report["build"]["diagnostics"] = diag
+            if diag:
+                print("   -- 引擎诊断 --")
+                for k, v in diag.items():
+                    print("   %s: %s" % (k, v))
         else:
             print("✅ 编译成功（%.0f 秒）" % elapsed)
 

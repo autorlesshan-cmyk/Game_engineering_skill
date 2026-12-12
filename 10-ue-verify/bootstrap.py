@@ -180,6 +180,55 @@ def run_cmd(argv, log_path, timeout, cwd=None, env=None, shell=False):
             return 124
 
 
+
+
+def diagnose_engine(ue):
+    """引擎/UBT 状态诊断：编译失败时把真相写进报告，别再猜。"""
+    from pathlib import Path as _P
+    import json as _json
+    root = _P(normalize_root(ue.get("root")) or "")
+    out = {}
+    if not root or not root.is_dir():
+        return {"error": "引擎根目录不可用：%s" % root}
+    bv = root / "Engine" / "Build" / "Build.version"
+    out["build_version"] = read_text_any(bv) if bv.is_file() else "(缺失 Engine/Build/Build.version)"
+    for rel in ("Engine/Binaries/Win64/UnrealEditor.modules",
+                "Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll",
+                "Engine/Binaries/Win64/UnrealBuildTool.exe",
+                "Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.csproj",
+                "Engine/Config/BaseEngine.ini",
+                "Engine/Plugins/Runtime"):
+        out[rel] = (_P(root) / rel).exists()
+    # UBT 自己怎么看平台
+    ubt = root / "Engine" / "Binaries" / "DotNET" / "UnrealBuildTool" / "UnrealBuildTool.dll"
+    if ubt.is_file():
+        log = _P(os.environ.get("TEMP", "/tmp")) / "ubt_query.txt"
+        try:
+            rc = run_cmd(["dotnet", str(ubt), "-Mode=QueryTargets",
+                          "-Project=" + str(_P(ue.get("_project_dir") or ".") )],
+                         str(log), timeout=120)
+            out["ubt_query_rc"] = rc
+            out["ubt_query_tail"] = read_text_any(log)[-2000:]
+        except Exception as exc:
+            out["ubt_query_error"] = repr(exc)
+    return out
+
+
+def build_via_ubt_direct(project_dir, ue, log_path, timeout=2400):
+    """备用入口：直接调引擎自带的 UnrealBuildTool.exe（不经过 Build.bat）。"""
+    root = Path(normalize_root(ue.get("root")) or "")
+    exe = root / "Engine" / "Binaries" / "Win64" / "UnrealBuildTool.exe"
+    if not exe.is_file():
+        return None, ["未找到 Engine/Binaries/Win64/UnrealBuildTool.exe"]
+    uproj = str(Path(project_dir) / "UETasks.uproject")
+    cmd = [str(exe), "UETasksEditor", "Win64", "Development",
+           "-Project=" + uproj, "-NoUBA", "-WaitMutex"]
+    rc = run_cmd(cmd, log_path, timeout, env=os.environ.copy())
+    text = read_text_any(log_path)
+    all_lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
+    return rc, all_lines[-25:]
+
+
 def build(project_dir, ue, log_path, timeout=2400):
     """编译 UETasksEditor，返回 (rc, 错误摘要行列表)。"""
     cmd = build_command(project_dir, ue)
@@ -190,6 +239,13 @@ def build(project_dir, ue, log_path, timeout=2400):
     error_lines = [ln for ln in all_lines
                    if re.search(r"\berror\b|error C\d+|Error:|Failed to build|ERROR:",
                                 ln, re.I)]
+    joined = "\n".join(all_lines)
+    if rc != 0 and re.search(r"not a valid platform", joined, re.I):
+        alt_log = str(log_path) + ".ubt-direct.log"
+        alt_rc, alt_lines = build_via_ubt_direct(project_dir, ue, alt_log, timeout)
+        error_lines = ["[Build.bat 报平台无效，已尝试 UnrealBuildTool.exe 备用入口：rc=%s]" % alt_rc]
+        error_lines += alt_lines
+        return (alt_rc if alt_rc not in (None,) else rc), error_lines[-40:]
     if not error_lines:
         # 没有匹配到错误关键字时，保留原始尾部，避免报告出现空的错误块
         error_lines = ["（未匹配到 error 关键字，以下为日志末尾 %d 行）" % min(25, len(all_lines))]
