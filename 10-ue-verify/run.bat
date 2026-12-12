@@ -44,6 +44,11 @@ set "rc=%errorlevel%"
 echo.
 echo [3/3] Exit code: %rc%
 echo.
+echo [INFO] Cleaning up leftover UE processes...
+if exist "%~dp0scripts\cleanup_ue_leftovers.py" (
+    "%~dp0runtime-win\python.exe" "%~dp0scripts\cleanup_ue_leftovers.py" 2>nul
+)
+echo.
 if "%rc%"=="0" (
     echo [DONE] All four lines passed. Report file is in this folder.
 ) else (

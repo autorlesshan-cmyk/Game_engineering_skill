@@ -787,8 +787,21 @@ def _safe_entry():
         traceback.print_exc()
         return 2
 
+def _cleanup_leftovers():
+    """跑完清理 UE 残留进程（崩溃上报/孤儿的 trace 服务会一直占 CPU）。"""
+    try:
+        script = KIT / "scripts" / "cleanup_ue_leftovers.py"
+        if script.is_file():
+            subprocess.run([sys.executable, str(script)], timeout=60,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
-    sys.exit(_safe_entry())
+    _rc = _safe_entry()
+    _cleanup_leftovers()
+    sys.exit(_rc)
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
