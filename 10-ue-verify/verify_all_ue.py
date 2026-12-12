@@ -140,7 +140,18 @@ def read_text(path, max_bytes=200 * 1024):
     return head + "\n……（中间 %d 字节省略）……\n" % (len(data) - max_bytes) + tail
 
 
-def read_tail(path, lines=30):
+
+
+def _error_highlights(path, limit=25):
+    """从日志里挑出真正的错误行：LogPython Error / Traceback / error C#### / ERROR:。"""
+    import re as _re
+    text = read_text(path, max_bytes=4 * 1024 * 1024)
+    pats = _re.compile(r"(LogPython: Error|Traceback \(most recent|error C\d+|ERROR:|Failed to build|Exception)")
+    hits = [ln.rstrip() for ln in text.splitlines() if pats.search(ln)]
+    return hits[-limit:]
+
+
+def read_tail(path, lines=80):
     text = read_text(path)
     return [ln.rstrip() for ln in text.splitlines() if ln.strip()][-lines:]
 

@@ -167,13 +167,13 @@ def build_command(project_dir, ue, is_windows=None):
     return [str(script)] + args
 
 
-def run_cmd(argv, log_path, timeout, cwd=None, env=None):
+def run_cmd(argv, log_path, timeout, cwd=None, env=None, shell=False):
     """输出进文件而不是 PIPE（UnrealTraceServer 挂 PIPE 的已知坑）。"""
     os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
     with open(log_path, "wb") as out:
         try:
             proc = subprocess.run(argv, stdout=out, stderr=subprocess.STDOUT,
-                                  timeout=timeout, cwd=cwd, env=env, shell=False)
+                                  timeout=timeout, cwd=cwd, env=env, shell=shell)
             return proc.returncode
         except subprocess.TimeoutExpired:
             out.write(("\n[bootstrap] 超过 %d 秒被终止\n" % timeout).encode("utf-8", "replace"))
@@ -183,11 +183,17 @@ def run_cmd(argv, log_path, timeout, cwd=None, env=None):
 def build(project_dir, ue, log_path, timeout=2400):
     """编译 UETasksEditor，返回 (rc, 错误摘要行列表)。"""
     cmd = build_command(project_dir, ue)
-    rc = run_cmd(cmd, log_path, timeout, env=os.environ.copy())
+    use_shell = IS_WINDOWS          # .bat 必须经 cmd.exe 执行
+    rc = run_cmd(cmd, log_path, timeout, env=os.environ.copy(), shell=use_shell)
     text = read_text_any(log_path)
-    error_lines = [ln.rstrip() for ln in text.splitlines()
-                   if re.search(r"\berror\b|error C\d+|Error:|Failed to build",
+    all_lines = [ln.rstrip() for ln in text.splitlines() if ln.strip()]
+    error_lines = [ln for ln in all_lines
+                   if re.search(r"\berror\b|error C\d+|Error:|Failed to build|ERROR:",
                                 ln, re.I)]
+    if not error_lines:
+        # 没有匹配到错误关键字时，保留原始尾部，避免报告出现空的错误块
+        error_lines = ["（未匹配到 error 关键字，以下为日志末尾 %d 行）" % min(25, len(all_lines))]
+        error_lines += all_lines[-25:]
     return rc, error_lines[-40:]
 
 
