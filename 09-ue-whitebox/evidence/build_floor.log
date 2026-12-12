@@ -1,0 +1,11 @@
+GeometryScript 可用性：
+  dir(unreal) 含 GeometryScript* 共 275 个
+  has GeometryScriptLibrary = False
+  has EditorDynamicMeshLibrary = False
+  has DynamicMeshActor = True
+展开墙块：31 段墙 -> 72 个墙块（与 Unity build.py 同规则）
+  其中玻璃 6、过梁 15、窗下墙 6
+关卡：/Game/Maps/Wb5F（新建）
+UE 5.8 Python 未暴露 GeometryScriptLibrary，退化为编辑器放置 StaticMeshActor 立方体。
+已放置 AWbProbeRunner：<Object '/Game/Maps/Wb5F.Wb5F:PersistentLevel.WbProbeRunner_0' (0xbe81de3d700) Class 'WbProbeRunner'>
+已保存 /Game/Maps/Wb5F

@@ -1,0 +1,14 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "map": "/Game/Maps/Wb5F",
+  "spec": "/Users/hanzijian/Desktop/plan-to-playable-whitebox-v2/examples/real-rooms-5f/spec.py",
+  "build_method": "cubes",
+  "geometry_script_available": false,
+  "geometry_script_fail_reason": "",
+  "walls_in_spec": 31,
+  "wall_boxes": 72,
+  "glass_boxes": 6,
+  "lintel_boxes": 15,
+  "floor_boxes": 5,
+  "rooms": 15
+}

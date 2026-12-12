@@ -1,0 +1,7 @@
+{
+  "dir_has_lib": false,
+  "find_class_GeometryScriptLibrary_err": "AttributeError: module 'unreal' has no attribute 'find_class'",
+  "find_class_EditorDynamicMeshLibrary_err": "AttributeError: module 'unreal' has no attribute 'find_class'",
+  "find_class_DynamicMeshActor_err": "AttributeError: module 'unreal' has no attribute 'find_class'",
+  "e2e_err": "RuntimeError: GeometryScriptLibrary 未暴露，跳过 e2e"
+}

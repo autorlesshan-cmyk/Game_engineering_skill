@@ -18,6 +18,7 @@
 | **交付迁移** | 搬到别的工程还活不活、依赖缺了能不能提前拦住 |
 | **UE 交付迁移** | UE 版交付迁移：Asset Registry 查引用、module/redirector 拒绝、`-game` 实跑 |
 | **关卡白盒** | 搭出来的空间和图纸一不一致、人到底走不走得过去 |
+| **UE 关卡白盒** | 同一张图纸、同一份冻结接口清单在 UE 里再建一层并双向实测对账（与 Unity 侧逐接口对照） |
 | **跨引擎** | 同一套方法落到 Unreal 还剩多少、要改什么 |
 
 > 只有五分钟？看 [docs/导读.md](docs/导读.md)。
@@ -34,6 +35,7 @@
 | [06-env-isolation](06-env-isolation/) | 实验环境隔离：六道闸门 + 单向同步 | 工程环境安全 | v1.2.0 |
 | [07-ue-migration](07-ue-migration/) | UE 交付迁移：Asset Registry 依赖 → 三类拒绝 → 安装/回滚 → `-game` 实跑 | 交付迁移 | v1.0.0 |
 | [08-ue-art](08-ue-art/) | UE 美术验收：Socket 挂点 → 可见性时序 → Data Validation | UE 美术验收 | v1.0.0 |
+| [09-ue-whitebox](09-ue-whitebox/) | UE 关卡白盒：同一图纸 → 建层 → 双向实测 → 引擎无关对账 | UE 关卡白盒 | v1.0.0 |
 | [verify](verify/) | 一键验收：自动探测环境并逐包跑检查 | 基础设施 | — |
 
 ## 两层结构
@@ -59,6 +61,7 @@
 | 实验隔离 | 六道闸门；分发哈希 34/34、38/38；备份轮转 | ✅ |
 | UE 迁移 | **80 条**安装/回滚/依赖拒绝断言；asset/module/redirector 三类拒绝各有原文；`-game` 实跑 `[BT]` 日志 | ✅ |
 | UE 美术 | 双目标编译 0 error；Socket 挂点跟随误差 <1e-3 cm；可见帧数=0/只显现一次；Data Validation 校验 32 资产、15 通过/17 警告；verify 10/10 | ✅ |
+| UE 白盒 | 编译 0 error；72 墙块；**22 接口双向实测 + 对账 exit 0**（与 Unity measured.json 22/22 一致）；走访 **15/15 房间、0 卡死**；verify 全 PASS | ✅ |
 
 ## 双平台
 

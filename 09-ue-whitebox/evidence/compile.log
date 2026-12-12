@@ -1,0 +1,33 @@
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll UETasksEditor Mac Development -project=/Users/hanzijian/Documents/ue-cpp/UETasks.uproject -NoUBA
+Log file: /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (10 physical cores, 10 logical cores)
+  Executing up to 10 processes, one per physical core
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Invalidating makefile for UETasksEditor (ispc deleted)
+Compiling with Mac SDK 27.2, minimum Target OS version 14.00
+Building UETasksEditor...
+===== Toolchain Information =====
+Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+[Adaptive Build] Excluded from UETasks unity file: UETasksModule.cpp, BTTask_MoveToTarget.cpp, BTTask_AddBlackboard.cpp, BTTask_Patrol.cpp, BTTask_HasTarget.cpp, BTTask_CastSkill.cpp, BTTask_Die.cpp, BTTask_SelectTarget.cpp, BTTask_CheckBlackboard.cpp, BTTask_CastBestSkill.cpp, BTTask_LockTarget.cpp, BTTask_IsTargetValid.cpp, BTTask_HitBox.cpp, BTTask_ReturnToSpawn.cpp, BTTask_EnterStun.cpp, BTTask_Log.cpp, BTTask_SetBlackboard.cpp, RuntimeTestRunner.cpp, TestGameMode.cpp, TargetDummy.cpp, TestAgentPawn.cpp, ArtWiringProbe.cpp, RuntimeTestRunnerL4.cpp, RuntimeTestRunnerFull.cpp, RuntimeTestRunnerParity.cpp, BTDecorator_Guard.cpp, ArtWiring.cpp, BTComposite_ReactiveSelector.cpp, BTComposite_Invert.cpp, WbProbeRunner.cpp, WbWalkerPawn.cpp, UTSkillCooldownSubsystem.cpp, BTService_ReactiveSelectorDriver.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 3 action(s)
+  CPU 10 physical cores, 10 logical cores
+  Memory 16 GB physical, 12.09 GB/16 GB committed
+  UBA Storage capacity 40 GB
+[1/3] Compile [Apple] WbWalkerPawn.cpp [NoUba]
+[2/3] Compile [Apple] WbProbeRunner.cpp [NoUba]
+[3/3] Link [Apple] libUnrealEditor-UETasks.dylib [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 5.80 seconds
+Output binary: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor
+Deploying UETasksEditor Mac Development...
+Deploying now!
+
+Result: Succeeded
+Total execution time: 9.32 seconds
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 3.5kb

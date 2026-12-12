@@ -1,0 +1,7 @@
+﻿5F-K06
+axis=墙沿X(探测沿Z)  墙中心线=9.822m  洞口中心=7.335m  洞口宽=1.597m
+探测: CapsuleSweep r=0.300 z=0.900 起止=中心±0.650m
+forward=pass  reverse=pass  floor=true
+forward hit=-
+reverse hit=-
+expect=pass

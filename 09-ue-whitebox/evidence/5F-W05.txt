@@ -1,0 +1,7 @@
+﻿5F-W05
+axis=墙沿Z(探测沿X)  墙中心线=14.745m  洞口中心=11.456m  洞口宽=2.900m
+探测: CapsuleSweep r=0.300 z=0.900 起止=中心±0.650m
+forward=block  reverse=block  floor=true
+forward hit=StaticMeshActor_34 @23.000
+reverse hit=StaticMeshActor_34 @23.000
+expect=block

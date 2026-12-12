@@ -1,0 +1,150 @@
+﻿# UE 关卡白盒 · Play 连续走访（固定步长胶囊实走，非胶囊扫掠）
+unreal=5.8.4-58902052+++UE5+Release-5.8  map=Wb5F  unattended=1
+body: Capsule radius=0.30 height=1.80 speed=1.20m/s step=0.02s
+start: 图纸坐标 (8977,13400) 世界坐标 (8.977,13.400,1.000)
+speed=1.20 m/s  arrive_tol=0.12m  room_tol=1.00m  无传送
+
+[LEG 01] S-室外走道 -> 5F-D01 dist=0.53m t=0.38s nudges=0 ok=Y
+[GATE] 5F-D01 洞口净宽=1459mm 到门洞中心侧偏=0mm 体表到门框净距=430mm（r=300）
+[LEG 02] 5F-D01 -> 入户 dist=1.64m t=1.40s nudges=0 ok=Y
+[ROOM 01] 入户 reached=YES err=0.10m t=1.78s
+[LEG 03] 入户 -> 5F-K06 dist=2.21m t=1.82s nudges=0 ok=Y
+[GATE] 5F-K06 洞口净宽=1597mm 到门洞中心侧偏=83mm 体表到门框净距=415mm（r=300）
+[LEG 04] 5F-K06 -> 客厅 dist=6.27m t=5.24s nudges=0 ok=Y
+[ROOM 02] 客厅 reached=YES err=0.11m t=8.84s
+[LEG 05] 客厅 -> P-客厅西南 dist=3.35m t=2.82s nudges=0 ok=Y
+[LEG 06] P-客厅西南 -> 5F-K01 dist=1.05m t=0.88s nudges=0 ok=Y
+[GATE] 5F-K01 洞口净宽=2400mm 到门洞中心侧偏=36mm 体表到门框净距=864mm（r=300）
+[LEG 07] 5F-K01 -> 生活阳台 dist=1.26m t=1.02s nudges=0 ok=Y
+[ROOM 03] 生活阳台 reached=YES err=0.12m t=13.56s
+[LEG 08] 生活阳台 -> 5F-K01b dist=1.26m t=0.88s nudges=0 ok=Y
+[LEG 09] 5F-K01b -> P-客厅西南b dist=1.05m t=0.86s nudges=0 ok=Y
+[LEG 10] P-客厅西南b -> 客厅b dist=3.35m t=2.80s nudges=0 ok=Y
+[LEG 11] 客厅b -> 5F-D10 dist=5.12m t=4.28s nudges=0 ok=Y
+[GATE] 5F-D10 洞口净宽=1700mm 到门洞中心侧偏=70mm 体表到门框净距=480mm（r=300）
+[LEG 12] 5F-D10 -> 储物间 dist=1.24m t=1.06s nudges=0 ok=Y
+[ROOM 04] 储物间 reached=YES err=0.10m t=23.44s
+[LEG 13] 储物间 -> 餐厅 dist=5.44m t=4.42s nudges=0 ok=Y
+[ROOM 05] 餐厅 reached=YES err=0.12m t=27.86s
+[LEG 14] 餐厅 -> 5F-K02 dist=1.54m t=1.26s nudges=0 ok=Y
+[GATE] 5F-K02 洞口净宽=1600mm 到门洞中心侧偏=70mm 体表到门框净距=430mm（r=300）
+[LEG 15] 5F-K02 -> 厨房 dist=1.81m t=1.54s nudges=0 ok=Y
+[ROOM 06] 厨房 reached=YES err=0.10m t=30.66s
+[LEG 16] 厨房 -> 5F-D02 dist=1.94m t=1.48s nudges=0 ok=Y
+[GATE] 5F-D02 洞口净宽=800mm 到门洞中心侧偏=54mm 体表到门框净距=46mm（r=300）
+[LEG 17] 5F-D02 -> 餐厅b dist=2.50m t=2.30s nudges=0 ok=Y
+[LEG 18] 餐厅b -> P-过道 dist=2.54m t=2.06s nudges=0 ok=Y
+[LEG 19] P-过道 -> 5F-D03 dist=1.45m t=1.34s nudges=0 ok=Y
+[GATE] 5F-D03 洞口净宽=903mm 到门洞中心侧偏=75mm 体表到门框净距=76mm（r=300）
+[LEG 20] 5F-D03 -> 电竞房 dist=1.88m t=1.54s nudges=0 ok=Y
+[ROOM 07] 电竞房 reached=YES err=0.11m t=39.38s
+[LEG 21] 电竞房 -> 5F-D04 dist=1.80m t=1.38s nudges=0 ok=Y
+[GATE] 5F-D04 洞口净宽=750mm 到门洞中心侧偏=1mm 体表到门框净距=74mm（r=300）
+[LEG 22] 5F-D04 -> 公卫 dist=1.19m t=1.04s nudges=0 ok=Y
+[ROOM 08] 公卫 reached=YES err=0.10m t=41.80s
+[LEG 23] 公卫 -> 5F-K03 dist=1.11m t=0.78s nudges=0 ok=Y
+[GATE] 5F-K03 洞口净宽=750mm 到门洞中心侧偏=41mm 体表到门框净距=34mm（r=300）
+[LEG 24] 5F-K03 -> 洗手区 dist=1.25m t=1.04s nudges=0 ok=Y
+[ROOM 09] 洗手区 reached=YES err=0.12m t=43.62s
+[LEG 25] 洗手区 -> 5F-D05 dist=1.10m t=0.92s nudges=0 ok=Y
+[GATE] 5F-D05 洞口净宽=900mm 到门洞中心侧偏=63mm 体表到门框净距=87mm（r=300）
+[LEG 26] 5F-D05 -> 长辈房 dist=2.63m t=2.18s nudges=0 ok=Y
+[ROOM 10] 长辈房 reached=YES err=0.12m t=46.72s
+[LEG 27] 长辈房 -> 5F-D05b dist=2.63m t=2.02s nudges=0 ok=Y
+[LEG 28] 5F-D05b -> 5F-K03b dist=2.23m t=1.94s nudges=0 ok=Y
+[LEG 29] 5F-K03b -> 5F-D04b dist=0.64m t=0.60s nudges=0 ok=Y
+[LEG 30] 5F-D04b -> 5F-D03b dist=1.65m t=1.76s nudges=0 ok=Y
+[LEG 31] 5F-D03b -> P-过道b dist=1.45m t=1.52s nudges=0 ok=Y
+[LEG 32] P-过道b -> 餐厅d dist=2.54m t=2.12s nudges=0 ok=Y
+[LEG 33] 餐厅d -> 5F-K04 dist=1.49m t=1.24s nudges=0 ok=Y
+[GATE] 5F-K04 洞口净宽=7000mm 到门洞中心侧偏=68mm 体表到门框净距=3132mm（r=300）
+[LEG 34] 5F-K04 -> 客厅b dist=4.54m t=3.76s nudges=0 ok=Y
+[LEG 35] 客厅b -> P-客厅东北 dist=5.00m t=4.08s nudges=0 ok=Y
+[LEG 36] P-客厅东北 -> 5F-D07 dist=5.99m t=5.18s nudges=0 ok=Y
+[GATE] 5F-D07 洞口净宽=912mm 到门洞中心侧偏=69mm 体表到门框净距=87mm（r=300）
+[LEG 37] 5F-D07 -> 儿童房 dist=2.01m t=1.66s nudges=0 ok=Y
+[ROOM 11] 儿童房 reached=YES err=0.10m t=72.60s
+[LEG 38] 儿童房 -> 5F-D06 dist=2.01m t=1.68s nudges=0 ok=Y
+[GATE] 5F-D06 洞口净宽=750mm 到门洞中心侧偏=37mm 体表到门框净距=38mm（r=300）
+[LEG 39] 5F-D06 -> 次卫 dist=0.86m t=0.72s nudges=0 ok=Y
+[ROOM 12] 次卫 reached=YES err=0.11m t=75.00s
+[LEG 40] 次卫 -> 5F-D06b dist=0.86m t=0.54s nudges=0 ok=Y
+[LEG 41] 5F-D06b -> 儿童房b dist=2.01m t=1.72s nudges=0 ok=Y
+[LEG 42] 儿童房b -> 5F-D07b dist=2.01m t=1.66s nudges=0 ok=Y
+[LEG 43] 5F-D07b -> P-主卧过道 dist=1.10m t=1.14s nudges=0 ok=Y
+[LEG 44] P-主卧过道 -> 5F-D08 dist=0.20m t=0.18s nudges=0 ok=Y
+[GATE] 5F-D08 洞口净宽=1200mm 到门洞中心侧偏=15mm 体表到门框净距=285mm（r=300）
+[LEG 45] 5F-D08 -> 主卧 dist=3.09m t=2.58s nudges=0 ok=Y
+[ROOM 13] 主卧 reached=YES err=0.10m t=82.82s
+[LEG 46] 主卧 -> 5F-K05 dist=2.59m t=2.10s nudges=0 ok=Y
+[GATE] 5F-K05 洞口净宽=2400mm 到门洞中心侧偏=64mm 体表到门框净距=836mm（r=300）
+[LEG 47] 5F-K05 -> 衣帽间 dist=1.48m t=1.24s nudges=0 ok=Y
+[ROOM 14] 衣帽间 reached=YES err=0.11m t=86.16s
+[LEG 48] 衣帽间 -> 5F-D09 dist=1.03m t=0.76s nudges=0 ok=Y
+[GATE] 5F-D09 洞口净宽=1085mm 到门洞中心侧偏=15mm 体表到门框净距=228mm（r=300）
+[LEG 49] 5F-D09 -> 主卫 dist=1.79m t=1.50s nudges=0 ok=Y
+[ROOM 15] 主卫 reached=YES err=0.11m t=88.42s
+[LEG 50] 主卫 -> 5F-D09b dist=1.79m t=1.34s nudges=0 ok=Y
+[LEG 51] 5F-D09b -> 5F-K05b dist=1.41m t=1.24s nudges=0 ok=Y
+[LEG 52] 5F-K05b -> 主卧b dist=2.59m t=2.14s nudges=0 ok=Y
+[LEG 53] 主卧b -> 5F-D08b dist=3.09m t=2.52s nudges=0 ok=Y
+[LEG 54] 5F-D08b -> P-走廊南 dist=2.05m t=1.70s nudges=0 ok=Y
+[LEG 55] P-走廊南 -> P-客厅北 dist=2.50m t=2.10s nudges=0 ok=Y
+[LEG 56] P-客厅北 -> 客厅c dist=6.70m t=5.72s nudges=0 ok=Y
+[LEG 57] 客厅c -> 5F-K06b dist=6.27m t=5.08s nudges=0 ok=Y
+[LEG 58] 5F-K06b -> 入户b dist=2.21m t=1.84s nudges=0 ok=Y
+[TOUR] 站点 59  房间 15  卡住 0  微调 0  用时 112.09s
+RUN_A_REACHED=15/15
+
+## RUN B · 入户 → 主卧（最远房间）→ 返回入户
+[LEG 01] 入户 -> 5F-K06 dist=2.21m t=1.70s nudges=0 ok=Y
+[GATE] 5F-K06 洞口净宽=1597mm 到门洞中心侧偏=76mm 体表到门框净距=422mm（r=300）
+[LEG 02] 5F-K06 -> 客厅 dist=6.27m t=5.24s nudges=0 ok=Y
+[LEG 03] 客厅 -> P-客厅东北 dist=5.00m t=4.02s nudges=0 ok=Y
+[LEG 04] P-客厅东北 -> P-主卧过道 dist=6.88m t=5.72s nudges=0 ok=Y
+[LEG 05] P-主卧过道 -> 5F-D08 dist=0.20m t=0.18s nudges=0 ok=Y
+[GATE] 5F-D08 洞口净宽=1200mm 到门洞中心侧偏=2mm 体表到门框净距=298mm（r=300）
+[LEG 06] 5F-D08 -> 主卧 dist=3.09m t=2.58s nudges=0 ok=Y
+[RT-OUT] 入户->主卧 reached=YES t=131.53s err=0.11m
+[LEG 07] 主卧 -> 5F-D08b dist=3.09m t=2.42s nudges=0 ok=Y
+[LEG 08] 5F-D08b -> P-主卧过道b dist=0.20m t=0.16s nudges=0 ok=Y
+[LEG 09] P-主卧过道b -> P-走廊南 dist=1.85m t=1.56s nudges=0 ok=Y
+[LEG 10] P-走廊南 -> P-客厅北 dist=2.50m t=2.10s nudges=0 ok=Y
+[LEG 11] P-客厅北 -> 客厅b dist=6.70m t=5.72s nudges=0 ok=Y
+[LEG 12] 客厅b -> 5F-K06b dist=6.27m t=5.06s nudges=0 ok=Y
+[LEG 13] 5F-K06b -> 入户b dist=2.21m t=1.86s nudges=0 ok=Y
+[RT-BACK] 主卧->入户 reached=YES t=150.42s err=0.12m
+[RT] 往返连续行走，无传送
+
+## 碰撞自检（胶囊正面撞实墙，必须被挡住）
+[SOLID] 从 (8950,11156) 撞向 (10500,11232)，直线距离 1.55m，实走位移 0.97m，停在 (9913,11231)，阻挡=StaticMeshActor_45(WbWalkerPawn0)@0.2
+[SOLID] 墙皮 x=10215，期望停止 x≈9915mm（radius=0.30、无 skin），实际 x=9913mm  判定=PASS
+SOLID_SELFTEST=PASS
+
+## 到达表
+房间 | 到达 | 位置误差(m) | 用时(s) | 微调次数 | 备注
+入户 | YES | 0.10 | 1.78 | 0 | 步行到达
+客厅 | YES | 0.11 | 8.84 | 0 | 步行到达
+生活阳台 | YES | 0.12 | 13.56 | 0 | 步行到达
+储物间 | YES | 0.10 | 23.44 | 0 | 步行到达
+餐厅 | YES | 0.12 | 27.86 | 0 | 步行到达
+厨房 | YES | 0.10 | 30.66 | 0 | 步行到达
+电竞房 | YES | 0.11 | 39.38 | 0 | 步行到达
+公卫 | YES | 0.10 | 41.80 | 0 | 步行到达
+洗手区 | YES | 0.12 | 43.62 | 0 | 步行到达
+长辈房 | YES | 0.12 | 46.72 | 0 | 步行到达
+儿童房 | YES | 0.10 | 72.60 | 0 | 步行到达
+次卫 | YES | 0.11 | 75.00 | 0 | 步行到达
+主卧 | YES | 0.10 | 82.82 | 0 | 步行到达
+衣帽间 | YES | 0.11 | 86.16 | 0 | 步行到达
+主卫 | YES | 0.11 | 88.42 | 0 | 步行到达
+到达 15/15（误差阈值 1.0m）
+
+## 汇总
+ROOMS=15/15
+STUCK_EVENTS=0
+NUDGES=0
+TOUR_SIM_TIME=153.42s
+PATH_LENGTH=175.58m
+FINAL_POS=(9913,11231)
+RESULT=PASS

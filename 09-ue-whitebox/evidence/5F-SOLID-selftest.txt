@@ -1,0 +1,12 @@
+﻿实墙反向自检（必须全部 block）
+EXT-S-low 南外墙 block (expect block) hit=StaticMeshActor_5 @23.00 @(300.00,-87.50)
+EXT-N-up 北外墙 block (expect block) hit=StaticMeshActor_14 @23.10 @(400.00,2217.20)
+EXT-W-up 西外墙 block (expect block) hit=StaticMeshActor_12 @23.00 @(174.60,1700.00)
+EXT-E-up 东外墙 block (expect block) hit=StaticMeshActor_16 @23.00 @(773.20,1600.00)
+EXT-E-mid 东外墙 block (expect block) hit=StaticMeshActor_22 @23.00 @(1474.50,500.00)
+INT-livN 客厅北墙 block (expect block) hit=StaticMeshActor_52 @24.50 @(400.00,982.20)
+INT-kidW1 儿童房西 block (expect block) hit=StaticMeshActor_53 @28.80 @(647.40,1200.00)
+INT-washN 洗手区北 block (expect block) hit=StaticMeshActor_75 @0.00 @(1300.00,853.00)
+INT-kitN 厨房北 block (expect block) hit=StaticMeshActor_76 @23.20 @(1200.00,294.80)
+INT-gamW 电竞房西 block (expect block) hit=StaticMeshActor_65 @29.00 @(1158.90,400.00)
+合计 10/10 判阻挡
