@@ -12,7 +12,8 @@ def main(root: pathlib.Path) -> int:
     changed = []
     for i, line in enumerate(lines):
         for folder in ("01-behavior-tree", "02-game-art", "03-migration",
-                       "04-whitebox", "05-ue-toolkit", "06-env-isolation"):
+                       "04-whitebox", "05-ue-toolkit", "06-env-isolation",
+                       "07-ue-migration", "08-ue-art", "09-ue-whitebox"):
             if "[" + folder + "](" not in line:
                 continue
             ver = None
