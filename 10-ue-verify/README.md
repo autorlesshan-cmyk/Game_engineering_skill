@@ -1,3 +1,28 @@
+# UE 四条 Skill 一键验收
+
+## Windows 上怎么跑（只需两步）
+
+1. 双击 `run.bat`
+2. 等它跑完，把窗口里的文字复制发给对方
+
+**不需要安装 Python**（包里自带 `runtime-win\python.exe`）。
+**不需要联网。** 只要求：解压到纯英文路径 + Windows 上有 VS2022 的 C++ 工具链。
+
+## 第 0 步：5 秒环境自检（新增）
+
+`run.bat` 会先跑一次自检，**能提前发现的问题绝不留到 20 分钟后**：
+
+| 检查 | 不通过时 |
+|---|---|
+| 便携 Python 可用 | 提示重新解压 |
+| 解压路径是纯英文 | **直接停止**：UE 构建对中文路径不稳定 |
+| 不在 OneDrive 目录 | 警告：同步锁会让编译失败 |
+| 磁盘剩余 ≥ 15 GB | 直接停止 |
+| **VS2022 + MSVC 工具链** | 直接停止，给出安装指引（"使用 C++ 的游戏开发"工作负载） |
+| UnrealEditor-Cmd 可找到 | 直接停止，给出 `UE_PROJECT` / `UE_ENGINE_ROOT` 两种指定方式 |
+
+自检失败会在 5 秒内停下，不会先编译 20 分钟再报错。自检结果同时写进 `verify-run.log`。
+
 # ue-verify-kit — UE 四条 Skill 一键验收包（Windows / macOS 双平台）
 
 把四套 UE skill（`ue-toolkit`、`ue-migration-skill`、`ue-art-skill`、`ue-whitebox-skill`）

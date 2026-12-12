@@ -1,0 +1,9 @@
+## 0. 环境自检
+
+- [OK] python：Python 3.12.14（/Users/hanzijian/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3）
+- [OK] path：路径：/Users/hanzijian/Desktop/ue-verify-kit
+- [OK] onedrive：不在 OneDrive 目录
+- [OK] space：剩余空间：259.0 GB
+- [OK] vs：非 Windows 平台，跳过 Visual Studio 检查
+
+仅自检模式：环境检查通过。

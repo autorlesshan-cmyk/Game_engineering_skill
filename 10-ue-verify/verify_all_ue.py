@@ -299,10 +299,16 @@ def write_reports(run_dir, report):
 
     env = report["env"]
     lines = report["lines"]
+    expected = len(LINES)
     passed = sum(1 for ln in lines if ln["status"] == "PASS")
     failed = [ln for ln in lines if ln["status"] != "PASS"]
-    verdict = "全部通过（%d/4 PASS）" % passed if not failed else \
-        "存在失败（%d/4 PASS）" % passed
+    if len(lines) < expected:
+        verdict = "未完成（仅执行 %d/%d 条线，%d PASS）——请查看下方阻断原因" % (
+            len(lines), expected, passed)
+    elif failed:
+        verdict = "存在失败（%d/%d PASS）" % (passed, expected)
+    else:
+        verdict = "全部通过（%d/%d PASS）" % (passed, expected)
 
     out = []
     out.append("# UE 四条 Skill 一键验收报告")
@@ -315,7 +321,7 @@ def write_reports(run_dir, report):
     out.append("")
     out.append("## 1. 环境探测")
     out.append("")
-    if env.get("ue"):
+    if (env.get("ue") or {}).get("editor"):
         ue = env["ue"]
         out.append("| 组件 | 结果 | 版本 | 路径 | 来源 |")
         out.append("|---|---|---|---|---|")
@@ -457,6 +463,7 @@ def main(argv=None):
     parser.add_argument("--packages-dir", help="四个 skill 包所在目录（默认套件上一级）")
     parser.add_argument("--only", help="只跑指定线（--list 查看 id）")
     parser.add_argument("--list", action="store_true", help="列出各线 id")
+    parser.add_argument("--preflight-only", action="store_true", help="只做环境自检后退出")
     parser.add_argument("--skip-build", action="store_true", help="跳过编译（Binaries 已存在时）")
     parser.add_argument("--timeout", type=int, default=0, help="覆盖每条线的超时秒数")
     parser.add_argument("--build-timeout", type=int, default=2400, help="编译超时秒数")
@@ -472,6 +479,31 @@ def main(argv=None):
     timestamp = time.strftime("%Y%m%d-%H%M%S")
     run_dir = KIT / "runs" / timestamp
     run_dir.mkdir(parents=True, exist_ok=True)
+
+    # 输出同时写日志（崩溃也能留下现场）
+    try:
+        _log = open(KIT / "verify-run.log", "w", encoding="utf-8", errors="replace")
+        sys.stdout = _Tee(sys.__stdout__, _log)
+        sys.stderr = _Tee(sys.__stderr__, _log)
+    except Exception:
+        pass
+
+    import preflight
+    pre = preflight.run_all(KIT)
+    if not pre["ok"]:
+        print("环境自检未通过，先修好再跑（不用等编译）：")
+        print(preflight.format_report(pre))
+        try:
+            (KIT / "preflight-failed.txt").write_text(
+                preflight.format_report(pre), encoding="utf-8")
+        except Exception:
+            pass
+        return 3
+    print(preflight.format_report(pre))
+    print()
+    if args.preflight_only:
+        print("仅自检模式：环境检查通过。")
+        return 0
 
     print("UE 四条 Skill 一键验收（verify_all_ue.py）")
     print("平台：%s" % PLATFORM_LABEL)
@@ -623,12 +655,61 @@ def main(argv=None):
     md_path, json_path = write_reports(run_dir, report)
     print("报告：%s" % md_path)
     print("      %s" % json_path)
-    if failed:
-        print("结论：存在失败，请把 %s 发回。" % md_path.name)
+    if failed or len(report["lines"]) < len(LINES):
+        print("结论：存在失败或未跑完，请把 %s 发回。" % md_path.name)
         return 1
     print("结论：四条线全部 PASS。")
     return 0
 
+
+
+
+
+class _Tee(object):
+    """把 stdout 同时写到控制台和 verify-run.log，崩溃前的输出也留得住。"""
+
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, data):
+        for st in self.streams:
+            try:
+                st.write(data)
+                st.flush()
+            except Exception:
+                pass
+        return len(data) if data else 0
+
+    def flush(self):
+        for st in self.streams:
+            try:
+                st.flush()
+            except Exception:
+                pass
+
+    def isatty(self):
+        return False
+
+
+def _safe_entry():
+    import traceback
+    try:
+        return main()
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+    except Exception:
+        try:
+            with open(KIT / "last-error.txt", "w", encoding="utf-8", errors="replace") as f:
+                f.write("verify_all_ue crashed before writing a report:\n")
+                f.write(traceback.format_exc())
+        except Exception:
+            pass
+        print("FATAL: unexpected error, see last-error.txt", file=sys.stderr)
+        traceback.print_exc()
+        return 2
+
+if __name__ == "__main__":
+    sys.exit(_safe_entry())
 
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):

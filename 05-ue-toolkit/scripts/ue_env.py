@@ -359,6 +359,44 @@ def read_registry():
 # ---------------------------------------------------------------------------
 # 常见安装位置 / where
 # ---------------------------------------------------------------------------
+
+
+def _registry_installed_dirs(platform_id=None, env=None):
+    """Windows：从注册表枚举所有已安装 UE 版本的 InstalledDirectory。
+    很多机器把引擎装在 D:/unreal engine/Epic Games/UE_5.5 这种非默认位置，
+    只有注册表最可靠。"""
+    pid = platform_id or HOST_PLATFORM_ID
+    if pid != "win32":
+        return []
+    try:
+        import winreg  # type: ignore
+    except Exception:
+        return []
+    roots = [
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Epic Games\Unreal Engine"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\EpicGames\Unreal Engine"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Epic Games\Unreal Engine"),
+        (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Epic Games\Unreal Engine"),
+    ]
+    out = []
+    for hive, path in roots:
+        try:
+            with winreg.OpenKey(hive, path) as key:
+                count = winreg.QueryInfoKey(key)[0]
+                for i in range(count):
+                    sub = winreg.EnumKey(key, i)
+                    try:
+                        with winreg.OpenKey(hive, path + "\\" + sub) as sk:
+                            val, _ = winreg.QueryValueEx(sk, "InstalledDirectory")
+                            if val:
+                                out.append(str(val))
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    return out
+
+
 def _candidates(platform_id=None, env=None):
     pid = platform_id or HOST_PLATFORM_ID
     env = os.environ if env is None else env
@@ -373,7 +411,39 @@ def _candidates(platform_id=None, env=None):
             if value:
                 bases.append(Path(value) / "Epic Games")
         bases.append(Path("C:/Program Files/Epic Games"))
-        patterns = ("UE_*",)
+        # 注册表里的实际安装目录（覆盖 D:\unreal engine\Epic Games\UE_5.5 这类自定义位置）
+        for installed in _registry_installed_dirs(platform_id=pid, env=env):
+            cleaned = _clean(installed)
+            if not cleaned:
+                continue
+            path = Path(cleaned)
+            if path.name and path.name.upper().startswith("UE_"):
+                bases.append(path.parent)      # 形如 .../Epic Games，再 glob UE_*
+            else:
+                bases.append(path)             # 形如 .../Epic Games/UE_5.5
+                bases.append(path.parent)
+        # 全盘扫一层：X:\*\Epic Games\UE_*（引擎常被装到自定义文件夹里）
+        for letter in "CDEFGH":
+            drive = Path(letter + ":/")
+            try:
+                if not drive.exists():
+                    continue
+            except OSError:
+                continue
+            try:
+                for sub in drive.iterdir():
+                    if not sub.is_dir():
+                        continue
+                    try:
+                        if sub.name.casefold() in ("epic games", "unreal engine"):
+                            bases.append(sub)
+                        else:
+                            bases.append(sub / "Epic Games")
+                    except OSError:
+                        continue
+            except OSError:
+                continue
+        patterns = ("UE_*", "UnrealEngine*")
     else:
         bases = [Path.home(), Path("/opt"), Path("/usr/local")]
         patterns = ("UnrealEngine*",)

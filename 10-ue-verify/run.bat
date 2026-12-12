@@ -1,33 +1,51 @@
 @echo off
+chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
-set "PY="
-where python >nul 2>nul && (set "PY=python" & goto run)
-where py >nul 2>nul && (set "PY=py -3" & goto run)
+echo ============================================================
+echo  UE verify kit - four skill lines
+echo ============================================================
+echo.
 
-echo.
-echo [ERROR] Python not found. Please install Python 3.9+ from:
-echo         https://www.python.org/downloads/
-echo         (Check "Add python.exe to PATH"), then run this file again.
-echo.
-pause
-exit /b 2
+rem 0) Quick environment preflight with the bundled Python (if present)
+if exist "%~dp0runtime-win\python.exe" goto haspy
+echo [WARN] bundled python missing, will try system python
+goto run
+
+:haspy
+echo [1/3] Environment preflight (5 seconds)...
+"%~dp0runtime-win\python.exe" -u verify_all_ue.py --preflight-only
+if errorlevel 1 (
+    echo.
+    echo [STOP] Environment check failed. See messages above.
+    echo        Fix the issue, then double-click run.bat again.
+    echo.
+    pause
+    exit /b 3
+)
 
 :run
-echo [INFO] Using interpreter: %PY%
 echo.
-set "PYTHONIOENCODING=utf-8"
-set "PYTHONUTF8=1"
-%PY% -u verify_all_ue.py %*
+echo [2/3] Running full verification (10-40 minutes, do not close this window)...
+if exist "%~dp0runtime-win\python.exe" (
+    "%~dp0runtime-win\python.exe" -u verify_all_ue.py %*
+) else (
+    python -u verify_all_ue.py %*
+)
 set "rc=%errorlevel%"
 echo.
+echo [3/3] Exit code: %rc%
+echo.
 if "%rc%"=="0" (
-    echo [DONE] All checks passed. Please send back "verify-report-Windows-*.md".
+    echo [DONE] All four lines passed. Report file is in this folder.
 ) else (
-    echo [DONE] Some checks failed. Please send back the report file;
-    echo        it contains the full output and the failing API locations.
+    echo [DONE] Failed. Last 60 lines of verify-run.log:
+    echo ================ BEGIN LOG TAIL ================
+    powershell -NoProfile -Command "if (Test-Path verify-run.log) { Get-Content verify-run.log -Tail 60 }"
+    echo ================= END LOG TAIL ==================
 )
 echo.
+echo [TIP] Copy the lines above and paste them into the chat.
 pause
 exit /b %rc%
