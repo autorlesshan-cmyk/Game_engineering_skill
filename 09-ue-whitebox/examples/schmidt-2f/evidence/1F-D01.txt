@@ -1,0 +1,6 @@
+﻿1F-D01  (1F)  kind=door
+probe: center=(14950, 405)mm elev=0mm dir=(0,1) width=1149mm height=900mm radius=300mm clearance=650mm
+forward=pass  reverse=pass  floor=true (floorY=0.000cm)
+forward hit=-
+reverse hit=-
+expect=pass

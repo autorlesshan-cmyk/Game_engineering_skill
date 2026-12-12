@@ -1,0 +1,6 @@
+﻿2F-D07  (2F)  kind=door
+probe: center=(19670, 345)mm elev=2700mm dir=(0,1) width=1161mm height=900mm radius=300mm clearance=650mm
+forward=pass  reverse=pass  floor=true (floorY=270.000cm)
+forward hit=-
+reverse hit=-
+expect=pass

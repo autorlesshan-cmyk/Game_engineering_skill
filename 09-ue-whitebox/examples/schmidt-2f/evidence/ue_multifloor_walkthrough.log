@@ -1,0 +1,211 @@
+﻿# 两层白盒 · UE 楼梯上下行 + 连续走访（CharacterMovement 实走 / 胶囊连续走，无传送）
+# 生成：UETasks AWbMultiWalkerPawn  2026-12-13 03:45:39
+unreal=5.8.4-58902052+++UE5+Release-5.8  map=/Game/Maps/WbMulti2F
+body: capsule r=0.30m h=1.80m  speed=1.20m/s  dt=0.020s  arrive_tol=0.12m  room_tol=1.00m
+start: 世界坐标 (14.95,-0.60,1.00)m  无传送
+route: 134 站（门洞已展开为 approach->门洞->approach，两层连续折线）
+stair: 可见 12 级踏步 + 0.96m 宽斜坡碰撞代理（坡角 46.97°），上下行均真实移动
+
+walkthrough mover: UE ACharacter + UCharacterMovementComponent（capsule r=0.30m h=1.80m，WalkableFloorAngle=50°，bUseFlatBaseForFloorChecks=true，MaxWalkSpeed=1.2m/s）
+stair 实测结论：上行=pass（2.56s / 2.98m）下行=pass（2.54s / 2.99m）
+
+[LEG 001] 1F-D01_in dist=0.56m t=0.42s nudges=0 ok=Y foot=0.02m
+[LEG 002] 1F-D01 dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 003] 1F-D01_out dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 004] ENTRY dist=2.30m t=1.91s nudges=0 ok=Y foot=0.02m
+[ROOM 01] ENTRY reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=3.08s
+[LEG 005] 1F-D06_in dist=2.54m t=2.11s nudges=0 ok=Y foot=0.02m
+[LEG 006] 1F-D06 dist=0.45m t=0.35s nudges=0 ok=Y foot=0.02m
+[LEG 007] 1F-D06_out dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 008] CARPORT dist=2.48m t=2.03s nudges=0 ok=Y foot=0.02m
+[ROOM 02] CARPORT reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=7.94s
+[LEG 009] 1F-D06b_in dist=2.48m t=2.00s nudges=0 ok=Y foot=0.02m
+[LEG 010] 1F-D06b dist=0.45m t=0.35s nudges=0 ok=Y foot=0.02m
+[LEG 011] 1F-D06b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 012] ENTRYb dist=2.54m t=2.09s nudges=0 ok=Y foot=0.02m
+[ROOM 03] ENTRYb reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=12.75s
+[LEG 013] 1F-D05_in dist=3.73m t=3.07s nudges=0 ok=Y foot=0.02m
+[LEG 014] 1F-D05 dist=0.45m t=0.33s nudges=0 ok=Y foot=0.02m
+[LEG 015] 1F-D05_out dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 016] BED3 dist=1.51m t=1.25s nudges=0 ok=Y foot=0.02m
+[ROOM 04] BED3 reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=17.78s
+[LEG 017] 1F-D05b_in dist=1.51m t=1.20s nudges=0 ok=Y foot=0.02m
+[LEG 018] 1F-D05b dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 019] 1F-D05b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 020] 1F-D04_in dist=0.04m t=0.04s nudges=0 ok=Y foot=0.02m
+[LEG 021] 1F-D04 dist=0.45m t=0.33s nudges=0 ok=Y foot=0.02m
+[LEG 022] 1F-D04_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 023] WC1 dist=0.41m t=0.34s nudges=0 ok=Y foot=0.02m
+[ROOM 05] WC1 reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=20.79s
+[LEG 024] 1F-D04b_in dist=0.41m t=0.28s nudges=0 ok=Y foot=0.02m
+[LEG 025] 1F-D04b dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 026] 1F-D04b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 027] P-门厅北 dist=1.31m t=1.05s nudges=0 ok=Y foot=0.02m
+[LEG 028] 1F-D03_in dist=0.26m t=0.17s nudges=0 ok=Y foot=0.02m
+[LEG 029] 1F-D03 dist=0.45m t=0.29s nudges=0 ok=Y foot=0.02m
+[LEG 030] 1F-D03_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 031] LAUNDRY dist=1.90m t=1.52s nudges=0 ok=Y foot=0.02m
+[ROOM 06] LAUNDRY reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=25.23s
+[LEG 032] P-洗衣房西 dist=0.95m t=0.73s nudges=0 ok=Y foot=0.02m
+[LEG 033] 1F-D02_in dist=0.30m t=0.18s nudges=0 ok=Y foot=0.02m
+[LEG 034] 1F-D02 dist=0.45m t=0.30s nudges=0 ok=Y foot=0.02m
+[LEG 035] 1F-D02_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 036] KITCHEN dist=1.25m t=1.04s nudges=0 ok=Y foot=0.02m
+[ROOM 07] KITCHEN reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=27.85s
+[LEG 037] 1F-D02b_in dist=1.25m t=0.98s nudges=0 ok=Y foot=0.02m
+[LEG 038] 1F-D02b dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 039] 1F-D02b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 040] 1F-D03b_in dist=1.64m t=1.36s nudges=0 ok=Y foot=0.02m
+[LEG 041] 1F-D03b dist=0.45m t=0.35s nudges=0 ok=Y foot=0.02m
+[LEG 042] 1F-D03b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 043] ENTRYc dist=2.47m t=2.06s nudges=0 ok=Y foot=0.02m
+[ROOM 08] ENTRYc reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=33.72s
+[LEG 044] 1F-K02_in dist=1.41m t=1.12s nudges=0 ok=Y foot=0.02m
+[LEG 045] 1F-K02 dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 046] 1F-K02_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 047] LIVING dist=4.51m t=3.76s nudges=0 ok=Y foot=0.02m
+[ROOM 09] LIVING reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=39.34s
+[LEG 048] 1F-K01_in dist=4.06m t=3.31s nudges=0 ok=Y foot=0.02m
+[LEG 049] 1F-K01 dist=0.45m t=0.36s nudges=0 ok=Y foot=0.02m
+[LEG 050] 1F-K01_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 051] KITCHENb dist=1.05m t=0.87s nudges=0 ok=Y foot=0.02m
+[ROOM 10] KITCHENb reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=44.25s
+[LEG 052] 1F-K01b_in dist=1.05m t=0.81s nudges=0 ok=Y foot=0.02m
+[LEG 053] 1F-K01b dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 054] 1F-K01b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 055] LIVINGb dist=4.06m t=3.36s nudges=0 ok=Y foot=0.02m
+[ROOM 11] LIVINGb reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=49.17s
+[LEG 056] 1F-K02b_in dist=4.51m t=3.68s nudges=0 ok=Y foot=0.02m
+[LEG 057] 1F-K02b dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 058] 1F-K02b_out dist=0.45m t=0.37s nudges=0 ok=Y foot=0.02m
+[LEG 059] ENTRYd dist=1.41m t=1.18s nudges=0 ok=Y foot=0.02m
+[ROOM 12] ENTRYd reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=54.77s
+[LEG 060] P-楼梯前 dist=2.20m t=2.03s nudges=0 ok=Y foot=0.02m
+[LEG 061] 1F-楼梯口 dist=0.48m t=0.35s nudges=0 ok=Y foot=0.23m
+[LEG 062] 2F-楼梯口 dist=2.76m t=2.30s nudges=0 ok=Y foot=2.72m
+[STAIR UP] 1F->2F ok=True foot 0.23m->2.72m 用时=2.30s 水平距离=2.76m
+[LEG 063] HALL dist=1.51m t=1.25s nudges=0 ok=Y foot=2.72m
+[ROOM 13] HALL reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=60.70s
+[LEG 064] 2F-D01_in dist=1.42m t=1.17s nudges=0 ok=Y foot=2.72m
+[LEG 065] 2F-D01 dist=0.45m t=0.37s nudges=0 ok=Y foot=2.72m
+[LEG 066] 2F-D01_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 067] SLEEPOUT dist=2.11m t=1.74s nudges=0 ok=Y foot=2.72m
+[ROOM 14] SLEEPOUT reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=64.36s
+[LEG 068] 2F-D01b_in dist=2.11m t=1.71s nudges=0 ok=Y foot=2.72m
+[LEG 069] 2F-D01b dist=0.45m t=0.35s nudges=0 ok=Y foot=2.72m
+[LEG 070] 2F-D01b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 071] HALLb dist=1.42m t=1.19s nudges=0 ok=Y foot=2.72m
+[ROOM 15] HALLb reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=67.99s
+[LEG 072] HALLa dist=0.00m t=0.00s nudges=0 ok=Y foot=2.72m
+[ROOM 16] HALLa reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=67.99s
+[LEG 073] 2F-K01_in dist=0.59m t=0.42s nudges=0 ok=Y foot=2.72m
+[LEG 074] 2F-K01 dist=0.45m t=0.35s nudges=0 ok=Y foot=2.72m
+[LEG 075] 2F-K01_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 076] STUDY dist=1.53m t=1.28s nudges=0 ok=Y foot=2.72m
+[ROOM 17] STUDY reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=70.43s
+[LEG 077] 2F-D06_in dist=1.82m t=1.52s nudges=0 ok=Y foot=2.72m
+[LEG 078] 2F-D06 dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 079] 2F-D06_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 080] BALCONY dist=1.06m t=0.84s nudges=0 ok=Y foot=2.72m
+[ROOM 18] BALCONY reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=73.54s
+[LEG 081] 2F-D06b_in dist=1.06m t=0.82s nudges=0 ok=Y foot=2.72m
+[LEG 082] 2F-D06b dist=0.45m t=0.33s nudges=0 ok=Y foot=2.72m
+[LEG 083] 2F-D06b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 084] STUDYb dist=1.82m t=1.52s nudges=0 ok=Y foot=2.72m
+[ROOM 19] STUDYb reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=76.60s
+[LEG 085] 2F-K01b_in dist=1.53m t=1.28s nudges=0 ok=Y foot=2.72m
+[LEG 086] 2F-K01b dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 087] 2F-K01b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 088] 2F-D02_in dist=1.13m t=0.93s nudges=0 ok=Y foot=2.72m
+[LEG 089] 2F-D02 dist=0.45m t=0.36s nudges=0 ok=Y foot=2.72m
+[LEG 090] 2F-D02_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 091] BATH dist=1.27m t=1.05s nudges=0 ok=Y foot=2.72m
+[ROOM 20] BATH reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=81.34s
+[LEG 092] 2F-D02b_in dist=1.27m t=1.00s nudges=0 ok=Y foot=2.72m
+[LEG 093] 2F-D02b dist=0.45m t=0.36s nudges=0 ok=Y foot=2.72m
+[LEG 094] 2F-D02b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 095] 2F-D03_in dist=1.31m t=1.02s nudges=0 ok=Y foot=2.72m
+[LEG 096] 2F-D03 dist=0.45m t=0.36s nudges=0 ok=Y foot=2.72m
+[LEG 097] 2F-D03_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 098] WC2 dist=0.47m t=0.39s nudges=0 ok=Y foot=2.72m
+[ROOM 21] WC2 reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=85.23s
+[LEG 099] 2F-D03b_in dist=0.47m t=0.33s nudges=0 ok=Y foot=2.72m
+[LEG 100] 2F-D03b dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 101] 2F-D03b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 102] 2F-D04_in dist=0.05m t=0.00s nudges=0 ok=Y foot=2.72m
+[LEG 103] 2F-D04 dist=0.45m t=0.35s nudges=0 ok=Y foot=2.72m
+[LEG 104] 2F-D04_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 105] BED1 dist=2.22m t=1.86s nudges=0 ok=Y foot=2.72m
+[ROOM 22] BED1 reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=88.91s
+[LEG 106] 2F-D04b_in dist=2.22m t=1.86s nudges=0 ok=Y foot=2.72m
+[LEG 107] 2F-D04b dist=0.45m t=0.37s nudges=0 ok=Y foot=2.72m
+[LEG 108] 2F-D04b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 109] HALLc dist=1.90m t=1.57s nudges=0 ok=Y foot=2.72m
+[ROOM 23] HALLc reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=93.10s
+[LEG 110] 2F-D05_in dist=1.40m t=1.10s nudges=0 ok=Y foot=2.72m
+[LEG 111] 2F-D05 dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 112] 2F-D05_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 113] BED2 dist=2.43m t=2.00s nudges=0 ok=Y foot=2.72m
+[ROOM 24] BED2 reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=96.95s
+[LEG 114] 2F-D07_in dist=2.47m t=2.07s nudges=0 ok=Y foot=2.72m
+[LEG 115] 2F-D07 dist=0.45m t=0.37s nudges=0 ok=Y foot=2.72m
+[LEG 116] 2F-D07_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 117] BALCONYb dist=4.80m t=3.97s nudges=0 ok=Y foot=2.72m
+[ROOM 25] BALCONYb reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=103.74s
+[LEG 118] 2F-D07b_in dist=4.80m t=3.99s nudges=0 ok=Y foot=2.72m
+[LEG 119] 2F-D07b dist=0.45m t=0.32s nudges=0 ok=Y foot=2.72m
+[LEG 120] 2F-D07b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 121] BED2b dist=2.47m t=2.07s nudges=0 ok=Y foot=2.72m
+[ROOM 26] BED2b reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=110.50s
+[LEG 122] 2F-D05b_in dist=2.43m t=2.04s nudges=0 ok=Y foot=2.72m
+[LEG 123] 2F-D05b dist=0.45m t=0.35s nudges=0 ok=Y foot=2.72m
+[LEG 124] 2F-D05b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=2.72m
+[LEG 125] HALLd dist=1.40m t=1.18s nudges=0 ok=Y foot=2.72m
+[ROOM 27] HALLd reached=YES err=0.12m foot=2.72m targetLevel=2.70m t=114.43s
+[LEG 126] 2F-楼梯口b dist=1.51m t=1.25s nudges=0 ok=Y foot=2.72m
+[LEG 127] 1F-楼梯口b dist=2.76m t=2.29s nudges=0 ok=Y foot=0.45m
+[STAIR DOWN] 2F->1F 到梯口 foot 2.72m->0.45m 用时=2.29s 水平距离=2.76m（待落平确认）
+[LEG 128] P-楼梯南 dist=1.24m t=1.02s nudges=0 ok=Y foot=0.02m
+[STAIR DOWN] 落平确认：P-楼梯南 后脚底=0.02m → 下行判定=pass
+[LEG 129] ENTRYe dist=2.51m t=2.03s nudges=0 ok=Y foot=0.02m
+[ROOM 28] ENTRYe reached=YES err=0.12m foot=0.02m targetLevel=0.00m t=121.03s
+[LEG 130] 1F-D01b_in dist=2.30m t=1.85s nudges=0 ok=Y foot=0.02m
+[LEG 131] 1F-D01b dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 132] 1F-D01b_out dist=0.45m t=0.38s nudges=0 ok=Y foot=0.02m
+[LEG 133] S-室外b dist=0.56m t=0.48s nudges=0 ok=Y foot=0.02m
+
+## 到达表
+房间站 | 到达 | 位置误差(m) | 用时(s)
+ENTRY | YES | 0.12 | 3.08
+CARPORT | YES | 0.12 | 7.94
+ENTRYb | YES | 0.12 | 12.75
+BED3 | YES | 0.12 | 17.78
+WC1 | YES | 0.12 | 20.79
+LAUNDRY | YES | 0.12 | 25.23
+KITCHEN | YES | 0.12 | 27.85
+ENTRYc | YES | 0.12 | 33.72
+LIVING | YES | 0.12 | 39.34
+KITCHENb | YES | 0.12 | 44.25
+LIVINGb | YES | 0.12 | 49.17
+ENTRYd | YES | 0.12 | 54.77
+HALL | YES | 0.12 | 60.70
+SLEEPOUT | YES | 0.12 | 64.36
+HALLb | YES | 0.12 | 67.99
+HALLa | YES | 0.12 | 67.99
+STUDY | YES | 0.12 | 70.43
+BALCONY | YES | 0.12 | 73.54
+STUDYb | YES | 0.12 | 76.60
+BATH | YES | 0.12 | 81.34
+WC2 | YES | 0.12 | 85.23
+BED1 | YES | 0.12 | 88.91
+HALLc | YES | 0.12 | 93.10
+BED2 | YES | 0.12 | 96.95
+BALCONYb | YES | 0.12 | 103.74
+BED2b | YES | 0.12 | 110.50
+HALLd | YES | 0.12 | 114.43
+ENTRYe | YES | 0.12 | 121.03
+房间站到达 28/28；去重空间到达 15/15（两层 15 空间）
+楼梯：上行 pass（2.30s / 2.76m）下行 pass（2.29s / 2.76m）
+mover=CharacterMovement / 卡住事件 0 次 / 左右微调 0 次 / 模拟用时 124.12s / 路径 144.36m / 轨迹点 1437
+全程无传送（连续折线，单次初始化后不再 SetActorLocation）
+RESULT=PASS

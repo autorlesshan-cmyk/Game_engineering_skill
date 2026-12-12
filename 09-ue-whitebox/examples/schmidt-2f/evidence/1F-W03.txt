@@ -1,0 +1,6 @@
+﻿1F-W03  (1F)  kind=win
+probe: center=(16208, 8858)mm elev=0mm dir=(0,1) width=531mm height=900mm radius=300mm clearance=650mm
+forward=block  reverse=block  floor=true (floorY=0.000cm)
+forward hit=StaticMeshActor_11(WbMultiProbeRunner) @24.650
+reverse hit=StaticMeshActor_11(WbMultiProbeRunner) @26.750
+expect=block

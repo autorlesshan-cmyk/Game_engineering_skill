@@ -1,0 +1,6 @@
+﻿2F-W07  (2F)  kind=win
+probe: center=(16743, 345)mm elev=2700mm dir=(0,1) width=4692mm height=900mm radius=300mm clearance=650mm
+forward=block  reverse=block  floor=true (floorY=270.000cm)
+forward hit=StaticMeshActor_101(WbMultiProbeRunner) @24.500
+reverse hit=StaticMeshActor_124(WbMultiProbeRunner) @0.000
+expect=block

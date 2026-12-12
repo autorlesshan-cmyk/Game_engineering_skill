@@ -3,8 +3,8 @@ name: ue-whitebox
 description: Turn a building floor plan (or a set of level plans) into a walkable Unreal Engine whitebox, then prove it matches the drawing. Use when the user gives a plan, a floor-plan screenshot, or asks to build rooms in UE, fix missing doors or seams, or make multi-floor stairs walkable. Covers scale calibration, freezing the expected opening list before building, shared-wall ownership, stair math, two-way passability tests, and a plan-vs-measured reconciliation (engine-agnostic script shared with the Unity twin package).
 compatibility: 需要 Unreal Engine（本包在 UE 5.8 + PythonScriptPlugin 上实测）；建墙走 Geometry Script（需启用 GeometryScripting 插件）或退化为编辑器放置立方体；对账脚本只用 Python 标准库。
 metadata:
-  version: "1.0.0"
-  status: "method tested end-to-end on UE 5.8: 同一张图纸 70 墙块建成 /Game/Maps/Wb5F，22 接口双向实测 + 对账 exit 0，走访 15 房间"
+  version: "1.1.0"
+  status: "method tested end-to-end on UE 5.8: 单层 5F（70 墙块 / 22 接口 / 15 房间）+ 两层 Schmidt-Lademann（161 盒体 / 34 接口 / 楼梯 CharacterMovement 上下行 / 15 空间走访）"
 ---
 
 # UE 关卡白盒（图纸 → 可走白模）
@@ -13,6 +13,10 @@ metadata:
 与 Unity 版孪生包 `plan-to-playable-whitebox`（skills.tsv #04）共用同一张图纸、同一份冻结接口清单
 `plan.json`、同一个引擎无关对账脚本 `check_interfaces.py`——两引擎实测可逐接口对照
 （见 `references/case-same-plan.md`）。
+
+两个已验案例：**单层**幸福里 5-2002（`/Game/Maps/Wb5F`，22 接口 / 15 房间）与
+**两层** Schmidt-Lademann 住宅 1958（`/Game/Maps/WbMulti2F`，34 接口 / 2 层 15 空间 / 楼梯上下行）。
+多层扩展见 §6。
 
 ## 0. 模式门禁
 
@@ -131,9 +135,76 @@ python scripts/check_interfaces.py plan.json measured.json   # 退出码 0 = 通
 - **走访**：Play 模式连续走，不传送绕开门槛；多层要连续上楼、平台转身、下楼。
 - **目视**：同朝向分层俯视对照原图，再看斜视、人眼高度的门口与接缝（nullrhi 跑不到就如实写"未目视"）。
 - **交付要分开写**：`实测通过` / `未验证` / `待用户终验`。
-- 一键验证：`python scripts/verify_ue_whitebox.py`，全 PASS 才可宣称完成。
+- 一键验证：`python scripts/verify_ue_whitebox.py`，全 PASS 才可宣称完成。v1.1.0 起同时验收单层与两层
+  （多层：34 接口、楼梯 CharacterMovement 轨迹、15/15 空间、134 站、对账 exit 0）。
 
-## 6. 边界
+## 6. 多层白盒（两层 + 楼梯，v1.1.0）
+
+数据仍只读复用一个 `spec.py`（本案例复用 Unity 包 `examples/schmidt-2f/spec.py`，毫米/图元坐标，
+`build_data.py` 由它生成多层 `plan.json`），并另生成一份 C++ 运行时用的
+`examples/schmidt-2f/ue_multifloor_meta.json`（实墙取样 / 走向路线 / 楼梯参数 / 房间表，全部由 spec 推导）。
+
+### 6.1 构件口径（与 Unity 侧同构）
+
+| 构件 | 做法 |
+|---|---|
+| 楼板 | 逐层放盒体，顶面 = 该层标高；**2F 主楼板按梯井矩形做轴对齐差集**（一块拆成 4 块），1F 6 块 + 2F 7 块 |
+| 墙/门/窗 | 与单层同规则：门洞→过梁、窗→窗下墙+玻璃(60)+过梁；另处理图上 `rail`（1m 高栏杆） |
+| 楼梯可见几何 | **照图建 12 级踏步**（225 升 / 229.09 进深 / 960 宽），踏步**不参与碰撞** |
+| 楼梯碰撞 | **一条 0.96m 宽、0.2m 厚的斜坡代理**（坡角 atan(2700/2520)=46.97°，坡长 3.693m），与 Unity 同做法；梯段西侧 12 块随梯拦板有碰撞 |
+| 建法 | 与单层相同：编辑器放置 `/Engine/BasicShapes/Cube` 的 StaticMeshActor（本机 GeometryScript 不可用，`build_method=cubes`） |
+
+**坑（已修，如实记录）**：`spawn_actor` 当帧对踏步调用 `set_collision_enabled(NO_COLLISION)` 会被
+OnRegister 按 StaticMesh 资产重新初始化覆盖——必须在全部 Actor 注册后再做第二遍
+`set_collision_enabled` + `set_actor_enable_collision(False)`，并在建关脚本里自检
+（`stair_steps_collision_disabled_verified=12`）。
+
+### 6.2 逐层双向实测
+
+- 探针按 `plan.json.floors[]` 逐层做，**探测高度 = 该层地面 + 0.90m**（2F 为 2700+900mm），
+  其余参数与单层/Unity 完全一致（胶囊 r=0.30、半高 0.30、起止=墙中心线 ±0.65m）；
+- 落脚面判定带楼层门槛：射线命中点与该层标高差 < 350mm 才算（防止 2F 接口误吃 1F 地面）；
+- 楼梯接口 `1F-S01` **不做扫掠**，由真实角色上下行实测（见 6.3）；
+- 实墙反向自检 12 道（两层各 6 道，来自 spec.SOLID_SAMPLES），必须 12/12 block。
+
+### 6.3 楼梯上下行（不许传送）
+
+用真实 `ACharacter + UCharacterMovementComponent`（`bRunPhysicsWithNoController=true`，无 PlayerController
+场景仍由 CMC 推进物理），每帧 `AddMovementInput` 朝目标点水平方向，记录脚底高度（胶囊中心 − 半高）：
+
+1. 先用 **UE 默认参数** 跑上行：`MaxWalkableFloorAngle=44°`（默认）→ 本梯坡角 46.97° 被判不可走，
+   在坡底打滑/被挡，**FAIL**（如实记录，见 `evidence/1F-S01.txt` 试验1 轨迹）；
+2. 按预案调参：`SetWalkableFloorAngle(50°)` + `bUseFlatBaseForFloorChecks=true`，
+   `MaxStepHeight` 保持 45cm（斜坡代理无台阶，不需要放大）→ 上行/下行均 PASS；
+3. 上下行两端各留 0.3m 落平段（水平 3.06m，实测 2.98/2.99m），避免停在坡底边；
+4. 脚底轨迹至少取 3 个中间采样，全部原始样本写入证据。
+
+### 6.4 两层走访
+
+走访同样用真实 `ACharacter + CMC`（不是固定步长手推胶囊）：从入户室外出发，按冻结路线 134 站
+（门洞已展开为 approach→门洞→approach）连续走完 1F→2F→1F，全程只 `AddMovementInput`、**无传送**。
+到达判定 = 水平误差 ≤0.12m **且** 楼层一致（|脚底−目标层标高| < 1m，防止在 1F 地面从 2F 房间正下方
+"假到达"）。楼梯口容差 0.10m；下楼梯到梯口时脚底约 0.45m（胶囊停在坡口，Unity 同现象 0.24m），
+由下一腿走出梯段后脚底回到 ≤0.10m 做"落平确认"。
+
+发现并修掉的坑（如实）：
+- 走访用的容器 Pawn 若保留胶囊碰撞会站在出生点，把走回室外的角色挡在 0.60m 外 → 改成
+  `SetCollisionEnabled(NoCollision)`，角色另用专用 ACharacter；
+- 真实角色在门口/坡口的阻挡诊断要先 `AddIgnoredActor(自身角色)`，否则命中的是自身胶囊。
+
+### 6.5 命令
+
+```bash
+UE="/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd"; PJ=~/Documents/ue-cpp/UETasks.uproject
+# 建两层关卡（可重复执行：已存在则删资产重建，绝不写 TestMap/Wb5F）
+WB_UE_OUT="$PWD/examples/schmidt-2f" "$UE" "$PJ" /Game/Maps/TestMap -unattended -nosplash -nullrhi -stdout \
+    -ExecCmds="py $PWD/scripts/build_multifloor.py,quit"
+# 逐层实测 + 楼梯上下行 + 两层走访 + 对账
+python3 scripts/measure_multifloor.py
+python3 scripts/check_interfaces.py examples/schmidt-2f/plan.json examples/schmidt-2f/measured.json   # exit 0
+```
+
+## 7. 边界
 
 - 只有区域名称或大地图缩略图 → 明确说明哪些建筑无法可靠复原，不要猜造。
 - "能走通"不代表隔墙完整；"重建输出一致"不等于"还原正确"。
@@ -142,6 +213,7 @@ python scripts/check_interfaces.py plan.json measured.json   # 退出码 0 = 通
 
 ## 参考
 
-- `references/case-same-plan.md`：同一张图纸、两个引擎的对照案例（Unity vs UE 逐接口对照表 + 不一致项解释）。
+- `references/case-same-plan.md`：同一张图纸、两个引擎的对照案例（单层 22 接口 + **两层 34 接口/楼梯/走访**
+  Unity vs UE 对照表 + 不一致项解释）。
 - `scripts/check_interfaces.py`：引擎无关对账脚本（与 Unity 包同文件）。
 - Unity 孪生包 `~/Desktop/plan-to-playable-whitebox-v2/`：标定/追线/取证过程与 rooms.md 全记录。

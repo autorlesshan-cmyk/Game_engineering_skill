@@ -1,0 +1,22 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "map": "/Game/Maps/WbMulti2F",
+  "spec": "/Users/hanzijian/Desktop/plan-to-playable-whitebox-v2/examples/schmidt-2f/spec.py",
+  "build_method": "cubes",
+  "floors": 2,
+  "floor_height_mm": 2700.0,
+  "slab_mm": 200.0,
+  "boxes": 161,
+  "collide_boxes": 149,
+  "stair_visible_steps": 12,
+  "stair_steps_collision_disabled_verified": 12,
+  "stair_rails": 12,
+  "stair_ramp": 1,
+  "scene_colliders_expected": 150,
+  "rooms": 15,
+  "ramp_angle_deg": 46.97,
+  "ramp_length_mm": 3693.3,
+  "meta": "/Users/hanzijian/Desktop/ue-whitebox-skill/examples/schmidt-2f/ue_multifloor_meta.json",
+  "interfaces_expected": 34,
+  "note": "可见踏步无碰撞，碰撞由斜坡代理承担（与 Unity BuildWbMulti.cs 相同）；栏杆/墙/楼板/窗下墙/玻璃/过梁均有碰撞。"
+}

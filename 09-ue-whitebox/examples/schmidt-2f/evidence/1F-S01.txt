@@ -1,0 +1,166 @@
+﻿1F-S01 楼梯（1F <-> 2F 连通性，UE ACharacter + UCharacterMovementComponent 实走，无传送）
+梯段: x=15765~16725mm  Z=1860~4380mm  12 级 x 225mm 升，踏步进深 229.09mm，梯宽 960mm
+碰撞: 可见 12 级踏步（无碰撞，照图建）+ 一条 0.96m 宽斜坡碰撞代理（厚 200mm，坡角 46.97°）
+角色: capsule r=300mm half=900mm（1.80m），UE CharacterMovement，MaxWalkSpeed=1200mm/s
+
+[试验1] 默认参数上行  MaxWalkableFloorAngle=44°  bUseFlatBaseForFloorChecks=false  MaxStepHeight=450mm
+  FAIL  用时 8.00s  水平位移 0.19m  脚底 0mm -> 22mm  最高脚底 22mm
+  失败原因: 8s 内未到达目标：脚底最高 22mm、末脚底 22mm、水平位移 0.19m；坡角 46.97° > 默认 MaxWalkableFloorAngle=44°，CMC 把斜坡判为不可走面（Wall），贴坡打滑/被坡底边坡挡住
+  脚底高度轨迹: t=0.01s foot=22mm x=16245mm z=1560mm -> t=2.03s foot=22mm x=16245mm z=1750mm -> t=4.03s foot=22mm x=16245mm z=1750mm -> t=6.04s foot=22mm x=16245mm z=1750mm -> t=8.00s foot=22mm x=16245mm z=1750mm
+  全部采样:
+    t=0.01s foot=22mm x=16245mm z=1560mm
+    t=0.11s foot=22mm x=16245mm z=1621mm
+    t=0.21s foot=22mm x=16245mm z=1741mm
+    t=0.31s foot=22mm x=16245mm z=1750mm
+    t=0.41s foot=22mm x=16245mm z=1750mm
+    t=0.51s foot=22mm x=16245mm z=1750mm
+    t=0.61s foot=22mm x=16245mm z=1750mm
+    t=0.72s foot=22mm x=16245mm z=1750mm
+    t=0.82s foot=22mm x=16245mm z=1750mm
+    t=0.92s foot=22mm x=16245mm z=1750mm
+    t=1.02s foot=22mm x=16245mm z=1750mm
+    t=1.12s foot=22mm x=16245mm z=1750mm
+    t=1.22s foot=22mm x=16245mm z=1750mm
+    t=1.32s foot=22mm x=16245mm z=1750mm
+    t=1.42s foot=22mm x=16245mm z=1750mm
+    t=1.52s foot=22mm x=16245mm z=1750mm
+    t=1.62s foot=22mm x=16245mm z=1750mm
+    t=1.72s foot=22mm x=16245mm z=1750mm
+    t=1.82s foot=22mm x=16245mm z=1750mm
+    t=1.92s foot=22mm x=16245mm z=1750mm
+    t=2.03s foot=22mm x=16245mm z=1750mm
+    t=2.13s foot=22mm x=16245mm z=1750mm
+    t=2.23s foot=22mm x=16245mm z=1750mm
+    t=2.33s foot=22mm x=16245mm z=1750mm
+    t=2.43s foot=22mm x=16245mm z=1750mm
+    t=2.53s foot=22mm x=16245mm z=1750mm
+    t=2.63s foot=22mm x=16245mm z=1750mm
+    t=2.73s foot=22mm x=16245mm z=1750mm
+    t=2.83s foot=22mm x=16245mm z=1750mm
+    t=2.93s foot=22mm x=16245mm z=1750mm
+    t=3.03s foot=22mm x=16245mm z=1750mm
+    t=3.13s foot=22mm x=16245mm z=1750mm
+    t=3.23s foot=22mm x=16245mm z=1750mm
+    t=3.33s foot=22mm x=16245mm z=1750mm
+    t=3.43s foot=22mm x=16245mm z=1750mm
+    t=3.53s foot=22mm x=16245mm z=1750mm
+    t=3.63s foot=22mm x=16245mm z=1750mm
+    t=3.73s foot=22mm x=16245mm z=1750mm
+    t=3.83s foot=22mm x=16245mm z=1750mm
+    t=3.93s foot=22mm x=16245mm z=1750mm
+    t=4.03s foot=22mm x=16245mm z=1750mm
+    t=4.13s foot=22mm x=16245mm z=1750mm
+    t=4.23s foot=22mm x=16245mm z=1750mm
+    t=4.33s foot=22mm x=16245mm z=1750mm
+    t=4.43s foot=22mm x=16245mm z=1750mm
+    t=4.53s foot=22mm x=16245mm z=1750mm
+    t=4.63s foot=22mm x=16245mm z=1750mm
+    t=4.73s foot=22mm x=16245mm z=1750mm
+    t=4.83s foot=22mm x=16245mm z=1750mm
+    t=4.94s foot=22mm x=16245mm z=1750mm
+    t=5.04s foot=22mm x=16245mm z=1750mm
+    t=5.14s foot=22mm x=16245mm z=1750mm
+    t=5.24s foot=22mm x=16245mm z=1750mm
+    t=5.34s foot=22mm x=16245mm z=1750mm
+    t=5.44s foot=22mm x=16245mm z=1750mm
+    t=5.54s foot=22mm x=16245mm z=1750mm
+    t=5.64s foot=22mm x=16245mm z=1750mm
+    t=5.74s foot=22mm x=16245mm z=1750mm
+    t=5.84s foot=22mm x=16245mm z=1750mm
+    t=5.94s foot=22mm x=16245mm z=1750mm
+    t=6.04s foot=22mm x=16245mm z=1750mm
+    t=6.14s foot=22mm x=16245mm z=1750mm
+    t=6.24s foot=22mm x=16245mm z=1750mm
+    t=6.34s foot=22mm x=16245mm z=1750mm
+    t=6.44s foot=22mm x=16245mm z=1750mm
+    t=6.54s foot=22mm x=16245mm z=1750mm
+    t=6.64s foot=22mm x=16245mm z=1750mm
+    t=6.75s foot=22mm x=16245mm z=1750mm
+    t=6.85s foot=22mm x=16245mm z=1750mm
+    t=6.95s foot=22mm x=16245mm z=1750mm
+    t=7.05s foot=22mm x=16245mm z=1750mm
+    t=7.15s foot=22mm x=16245mm z=1750mm
+    t=7.25s foot=22mm x=16245mm z=1750mm
+    t=7.35s foot=22mm x=16245mm z=1750mm
+    t=7.45s foot=22mm x=16245mm z=1750mm
+    t=7.55s foot=22mm x=16245mm z=1750mm
+    t=7.65s foot=22mm x=16245mm z=1750mm
+    t=7.75s foot=22mm x=16245mm z=1750mm
+    t=7.85s foot=22mm x=16245mm z=1750mm
+    t=7.95s foot=22mm x=16245mm z=1750mm
+    t=8.00s foot=22mm x=16245mm z=1750mm
+
+[试验2] 调参后上行  MaxWalkableFloorAngle=50°  bUseFlatBaseForFloorChecks=true  MaxStepHeight=450mm
+  PASS  用时 2.56s  水平位移 2.98m  脚底 0mm -> 2722mm  最高脚底 2722mm
+  脚底高度轨迹: t=0.00s foot=22mm x=16245mm z=1560mm -> t=0.60s foot=692mm x=16245mm z=2187mm -> t=1.31s foot=1594mm x=16245mm z=3029mm -> t=2.01s foot=2498mm x=16245mm z=3873mm -> t=2.56s foot=2722mm x=16245mm z=4540mm
+  全部采样:
+    t=0.00s foot=22mm x=16245mm z=1560mm
+    t=0.10s foot=52mm x=16245mm z=1590mm
+    t=0.20s foot=175mm x=16245mm z=1704mm
+    t=0.30s foot=305mm x=16245mm z=1826mm
+    t=0.40s foot=434mm x=16245mm z=1946mm
+    t=0.50s foot=563mm x=16245mm z=2067mm
+    t=0.60s foot=692mm x=16245mm z=2187mm
+    t=0.70s foot=821mm x=16245mm z=2308mm
+    t=0.80s foot=950mm x=16245mm z=2428mm
+    t=0.90s foot=1079mm x=16245mm z=2548mm
+    t=1.00s foot=1207mm x=16245mm z=2668mm
+    t=1.10s foot=1336mm x=16245mm z=2789mm
+    t=1.21s foot=1465mm x=16245mm z=2909mm
+    t=1.31s foot=1594mm x=16245mm z=3029mm
+    t=1.41s foot=1723mm x=16245mm z=3149mm
+    t=1.51s foot=1852mm x=16245mm z=3270mm
+    t=1.61s foot=1981mm x=16245mm z=3390mm
+    t=1.71s foot=2111mm x=16245mm z=3512mm
+    t=1.81s foot=2240mm x=16245mm z=3632mm
+    t=1.91s foot=2368mm x=16245mm z=3752mm
+    t=2.01s foot=2498mm x=16245mm z=3873mm
+    t=2.11s foot=2627mm x=16245mm z=3993mm
+    t=2.21s foot=2722mm x=16245mm z=4113mm
+    t=2.31s foot=2722mm x=16245mm z=4233mm
+    t=2.41s foot=2722mm x=16245mm z=4355mm
+    t=2.51s foot=2722mm x=16245mm z=4475mm
+    t=2.56s foot=2722mm x=16245mm z=4540mm
+
+[试验3] 调参后下行  MaxWalkableFloorAngle=50°  bUseFlatBaseForFloorChecks=true  MaxStepHeight=450mm
+  PASS  用时 2.54s  水平位移 2.99m  脚底 2700mm -> 100mm  最高脚底 2722mm
+  脚底高度轨迹: t=0.00s foot=2722mm x=16245mm z=4620mm -> t=0.60s foot=2595mm x=16245mm z=3963mm -> t=1.30s foot=1693mm x=16245mm z=3121mm -> t=2.01s foot=788mm x=16245mm z=2277mm -> t=2.54s foot=100mm x=16245mm z=1634mm
+  全部采样:
+    t=0.00s foot=2722mm x=16245mm z=4620mm
+    t=0.10s foot=2722mm x=16245mm z=4564mm
+    t=0.20s foot=2722mm x=16245mm z=4444mm
+    t=0.30s foot=2722mm x=16245mm z=4323mm
+    t=0.40s foot=2722mm x=16245mm z=4203mm
+    t=0.50s foot=2722mm x=16245mm z=4083mm
+    t=0.60s foot=2595mm x=16245mm z=3963mm
+    t=0.70s foot=2466mm x=16245mm z=3842mm
+    t=0.80s foot=2337mm x=16245mm z=3722mm
+    t=0.90s foot=2208mm x=16245mm z=3602mm
+    t=1.00s foot=2079mm x=16245mm z=3482mm
+    t=1.10s foot=1950mm x=16245mm z=3361mm
+    t=1.20s foot=1821mm x=16245mm z=3241mm
+    t=1.30s foot=1693mm x=16245mm z=3121mm
+    t=1.40s foot=1564mm x=16245mm z=3001mm
+    t=1.50s foot=1435mm x=16245mm z=2880mm
+    t=1.60s foot=1306mm x=16245mm z=2760mm
+    t=1.71s foot=1175mm x=16245mm z=2638mm
+    t=1.81s foot=1046mm x=16245mm z=2517mm
+    t=1.91s foot=917mm x=16245mm z=2397mm
+    t=2.01s foot=788mm x=16245mm z=2277mm
+    t=2.11s foot=660mm x=16245mm z=2157mm
+    t=2.21s foot=531mm x=16245mm z=2036mm
+    t=2.31s foot=402mm x=16245mm z=1916mm
+    t=2.41s foot=273mm x=16245mm z=1796mm
+    t=2.51s foot=144mm x=16245mm z=1676mm
+    t=2.54s foot=100mm x=16245mm z=1634mm
+
+参数修正记录（如实）:
+  · UE 默认 MaxWalkableFloorAngle=44°，本梯斜坡代理坡角 46.97° → 默认参数下 CMC 判为不可走面，试验1 在坡底打滑/被挡（见上，FAIL）。
+  · 修法（已采用）：SetWalkableFloorAngle(50°)（给坡度留 3° 余量）+ bUseFlatBaseForFloorChecks=true（减少斜坡端头/踏步边界误判）；MaxStepHeight 保持 450mm（斜坡代理无台阶，不需要放大）。
+  · 调参后试验2/3 上行与下行均 PASS，脚底高度轨迹连续上升/下降。
+
+forward(up)=pass  用时 2.56s  水平距离 2.98m
+reverse(down)=pass  用时 2.54s  水平距离 2.99m
+对照 Unity（CharacterController slopeLimit=55°）：上行 2.31s / 水平 2.76m，下行 2.33s / 2.75m
+floor=true（两端均有落脚面：1F 门厅地面 / 2F 过道楼板）
+expect=pass

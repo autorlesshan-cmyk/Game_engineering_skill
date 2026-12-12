@@ -1,0 +1,6 @@
+﻿2F-D01  (2F)  kind=door
+probe: center=(13062, 4950)mm elev=2700mm dir=(1,0) width=870mm height=900mm radius=300mm clearance=650mm
+forward=pass  reverse=pass  floor=true (floorY=270.000cm)
+forward hit=-
+reverse hit=-
+expect=pass

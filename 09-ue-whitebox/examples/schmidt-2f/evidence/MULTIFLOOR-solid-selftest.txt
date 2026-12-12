@@ -1,0 +1,14 @@
+﻿实墙反向自检（必须全部 block，证明 pass 不是碰撞体缺失）
+1F 北外墙 block=block (expect block) hit=StaticMeshActor_0(WbMultiProbeRunner) @25.250
+1F 南外墙 block=block (expect block) hit=StaticMeshActor_54(WbMultiProbeRunner) @24.500
+1F 客厅西墙 block=block (expect block) hit=StaticMeshActor_47(WbMultiProbeRunner) @25.400
+1F 厨房西墙 block=block (expect block) hit=StaticMeshActor_24(WbMultiProbeRunner) @25.100
+1F 车棚西墙 block=block (expect block) hit=StaticMeshActor_161(WbMultiProbeRunner) @0.000
+1F 洗衣房/WC 墙 block=block (expect block) hit=StaticMeshActor_32(WbMultiProbeRunner) @29.750
+2F 北外墙 block=block (expect block) hit=StaticMeshActor_75(WbMultiProbeRunner) @20.900
+2F 东北凸窗东墙 block=block (expect block) hit=StaticMeshActor_92(WbMultiProbeRunner) @25.250
+2F 南墙 block=block (expect block) hit=StaticMeshActor_99(WbMultiProbeRunner) @33.826
+2F 东南卧室西墙 block=block (expect block) hit=StaticMeshActor_124(WbMultiProbeRunner) @29.750
+2F 浴室/卫生间墙 block=block (expect block) hit=StaticMeshActor_115(WbMultiProbeRunner) @28.850
+2F 阳台南栏杆 block=block (expect block) hit=StaticMeshActor_127(WbMultiProbeRunner) @29.000
+合计 12/12 判阻挡

@@ -1,0 +1,70 @@
+﻿# 两层白盒 · UE 逐层双向实测（CapsuleSweep，-game -wbmprobe）
+# unreal=5.8.4-58902052+++UE5+Release-5.8  map=WbMulti2F  out=/Users/hanzijian/Desktop/ue-whitebox-skill/examples/schmidt-2f
+# probe: capsule r=300mm half=300mm center=floor+900mm clearance=±650mm
+# scene static_mesh_actors=162
+# geom: stair_visuals=0 with_collision=0 rails=0 ramp=0
+# geom ray z=1700mm -> hit=WbMultiProbeRunner z=2700mm (ramp_expected=0mm)
+# geom ray z=2100mm -> hit=WbMultiProbeRunner z=257mm (ramp_expected=257mm)
+# geom ray z=2600mm -> hit=WbMultiProbeRunner z=793mm (ramp_expected=793mm)
+# geom ray z=3100mm -> hit=WbMultiProbeRunner z=1329mm (ramp_expected=1329mm)
+# geom ray z=3600mm -> hit=WbMultiProbeRunner z=1864mm (ramp_expected=1864mm)
+# geom ray z=4100mm -> hit=WbMultiProbeRunner z=2400mm (ramp_expected=2400mm)
+# geom ray z=4400mm -> hit=WbMultiProbeRunner z=2700mm (ramp_expected=2700mm)
+# geom ray z=4600mm -> hit=WbMultiProbeRunner z=2700mm (ramp_expected=2700mm)
+# meta: solids=12 route=134 rooms=15 stair=1F-S01
+
+[SOLID] 1F 北外墙 -> block
+[SOLID] 1F 南外墙 -> block
+[SOLID] 1F 客厅西墙 -> block
+[SOLID] 1F 厨房西墙 -> block
+[SOLID] 1F 车棚西墙 -> block
+[SOLID] 1F 洗衣房/WC 墙 -> block
+[SOLID] 2F 北外墙 -> block
+[SOLID] 2F 东北凸窗东墙 -> block
+[SOLID] 2F 南墙 -> block
+[SOLID] 2F 东南卧室西墙 -> block
+[SOLID] 2F 浴室/卫生间墙 -> block
+[SOLID] 2F 阳台南栏杆 -> block
+SOLID 12/12
+
+## 逐接口双向胶囊扫掠（探测高度 = 该层地面 + 0.9m）
+
+### 1F（标高 0mm，19 接口）
+1F/1F-D01 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D02 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D03 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D04 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D05 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D06 forward=pass reverse=pass floor=true expect=pass
+1F/1F-D07 forward=pass reverse=pass floor=true expect=pass
+1F/1F-K01 forward=pass reverse=pass floor=true expect=pass
+1F/1F-K02 forward=pass reverse=pass floor=true expect=pass
+1F/1F-K03 forward=pass reverse=pass floor=true expect=pass
+1F/1F-W01 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_1(WbMultiProbeRunner) @25.250 | R:StaticMeshActor_1(WbMultiProbeRunner) @25.250
+1F/1F-W02 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_7(WbMultiProbeRunner) @25.250 | R:StaticMeshActor_7(WbMultiProbeRunner) @25.250
+1F/1F-W03 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_11(WbMultiProbeRunner) @24.650 | R:StaticMeshActor_11(WbMultiProbeRunner) @26.750
+1F/1F-W04 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_15(WbMultiProbeRunner) @25.250 | R:StaticMeshActor_15(WbMultiProbeRunner) @24.950
+1F/1F-W05 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_20(WbMultiProbeRunner) @25.250 | R:StaticMeshActor_20(WbMultiProbeRunner) @25.250
+1F/1F-W06 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_57(WbMultiProbeRunner) @24.500 | R:StaticMeshActor_57(WbMultiProbeRunner) @24.500
+1F/1F-W07 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_53(WbMultiProbeRunner) @24.500 | R:StaticMeshActor_53(WbMultiProbeRunner) @24.500
+1F/1F-W08 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_65(WbMultiProbeRunner) @24.500 | R:StaticMeshActor_65(WbMultiProbeRunner) @24.500
+1F/1F-S01 kind=stair -> 交由楼梯实走测量
+
+### 2F（标高 2700mm，15 接口）
+2F/2F-D01 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D02 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D03 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D04 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D05 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D06 forward=pass reverse=pass floor=true expect=pass
+2F/2F-D07 forward=pass reverse=pass floor=true expect=pass
+2F/2F-K01 forward=pass reverse=pass floor=true expect=pass
+2F/2F-W01 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_76(WbMultiProbeRunner) @21.500 | R:StaticMeshActor_76(WbMultiProbeRunner) @21.500
+2F/2F-W02 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_80(WbMultiProbeRunner) @21.500 | R:StaticMeshActor_80(WbMultiProbeRunner) @21.500
+2F/2F-W03 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_84(WbMultiProbeRunner) @23.000 | R:StaticMeshActor_84(WbMultiProbeRunner) @23.000
+2F/2F-W04 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_88(WbMultiProbeRunner) @23.000 | R:StaticMeshActor_88(WbMultiProbeRunner) @23.000
+2F/2F-W05 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_106(WbMultiProbeRunner) @26.000 | R:StaticMeshActor_106(WbMultiProbeRunner) @26.000
+2F/2F-W06 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_95(WbMultiProbeRunner) @27.200 | R:StaticMeshActor_95(WbMultiProbeRunner) @27.200
+2F/2F-W07 forward=block reverse=block floor=true expect=block | F:StaticMeshActor_101(WbMultiProbeRunner) @24.500 | R:StaticMeshActor_124(WbMultiProbeRunner) @0.000
+
+# 扫掠汇总：pass 18 / block 15；楼梯接口 1F-S01 交给实走

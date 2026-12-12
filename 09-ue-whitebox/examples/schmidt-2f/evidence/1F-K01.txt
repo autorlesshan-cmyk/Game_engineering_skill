@@ -1,0 +1,6 @@
+﻿1F-K01  (1F)  kind=open
+probe: center=(10948, 6068)mm elev=0mm dir=(0,1) width=2337mm height=900mm radius=300mm clearance=650mm
+forward=pass  reverse=pass  floor=true (floorY=0.000cm)
+forward hit=-
+reverse hit=-
+expect=pass

@@ -1,0 +1,5 @@
+﻿# 两层白盒 · UE 实测汇总（probe 逐层扫掠 + 楼梯 CharacterMovement 实走 + 两层走访）
+interfaces: 34（1F 19 + 2F 15）  stair: 上行=pass 下行=pass
+rooms: 去重空间 15/15  房间站 28/28
+walk: stuck=0 nudges=0 sim=124.12s path=144.36m points=1437
+RESULT=PASS

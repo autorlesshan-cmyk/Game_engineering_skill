@@ -1,4 +1,4 @@
-# UE 关卡白盒验收 2026-12-12 22:38:47
+# UE 关卡白盒验收 2026-12-13 03:47:58
 skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill
 [PASS] 包结构 — 12 个必需文件齐全
 [PASS] plan.json 与 Unity 包逐字节一致 — sha256=19a44c48c9f1…
@@ -11,7 +11,18 @@ skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill
 [PASS] 走访无卡死 — stuck=0, nudges=0
 [PASS] 碰撞自检 PASS
 [PASS] 实墙反向自检 10/10
-[PASS] git tag v1.0.0 — v1.0.0
+[PASS] git tag v1.1.0 — v1.1.0
 [PASS] skills.tsv 已登记 ue-whitebox-skill
+[PASS] 多层产物齐全 — 8 个文件齐全
+[PASS] 多层 plan.json 与 Unity 包逐字节一致 — sha256=967e45585d86…
+[PASS] check_interfaces.py 支持多层且与 Unity 同文件 — 逐字节一致
+[PASS] 多层 measured.json 34 接口（18 pass + 15 block + 1 楼梯） — 行数=34 pass=18 block=15 stair=1
+[PASS] 多层按层计数 1F 19 / 2F 15 — 1F=19 / 2F=15
+[PASS] 多层 check_interfaces.py 对账 exit 0 — 对账通过：所有接口双向实测、证据齐全、无漏测与额外接口。
+[PASS] 多层建关证据（2 层 / 161 盒体 / 150 碰撞 / 踏步无碰撞 / 1 斜坡代理） — floors=2 boxes=161 colliders=150 steps_off=12 ramp=1 ramp_angle=46.97°
+[PASS] 楼梯上下行证据（真走 + 脚底轨迹 + 默认 44° 调参记录） — up=True down=True CMC+调参=True 轨迹采样=138
+[PASS] 两层走访 15/15 空间、0 卡死、楼梯上下行、不传送 — spaces=15/15 stuck=0 nudges=0 stair=True/True teleports=0 route=134 path=144.36m
+[PASS] evidence/ue_multifloor_*.log 证据 — 7 个：ue_multifloor_build.log, ue_multifloor_engine.log, ue_multifloor_game_stdout.log, ue_multifloor_probe.log, ue_multifloor_stair.log, ue_multifloor_summary.log, ue_multifloor_walkthrough.log
+[PASS] 文档已更新（SKILL/README/CHANGELOG/case 多层小节 + 1F-S01） — SKILL/README/CHANGELOG/case 均含多层内容
 
-结果：13/13 PASS，全部 PASS
+结果：24/24 PASS，全部 PASS

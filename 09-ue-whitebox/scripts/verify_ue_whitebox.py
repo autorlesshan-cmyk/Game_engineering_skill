@@ -9,8 +9,13 @@
   5. 建墙证据：墙体数 ≥ 60、15 房间、构建方式如实记录（GeometryScript 或立方体）；
   6. 编译证据：0 error、Succeeded；
   7. 走访证据：到达 ≥ 10 房间（目标 15）、卡住 0、实墙自检 10/10 与碰撞自检 PASS；
-  8. git 仓库已 init、tag v1.0.0 存在；
-  9. ~/Desktop/game-engineering-skill/skills.tsv 已登记。
+  8. git 仓库已 init、tag v1.1.0 存在（v1.0.0 保留在历史里）；
+  9. ~/Desktop/game-engineering-skill/skills.tsv 已登记；
+ 10. 多层案例：examples/schmidt-2f/plan.json 与 Unity 逐字节一致、34 接口 measured 与证据齐全；
+ 11. 多层建关证据（2 层 / 161 盒体 / 150 碰撞 / 楼梯 12 可见踏步无碰撞 + 1 条斜坡碰撞代理）；
+ 12. 楼梯上下行证据（UE CharacterMovement 实走 + 脚底高度轨迹采样 + 默认 44° 调参记录）；
+ 13. 两层走访证据（15/15 空间、0 卡死、134 站、不传送、楼梯上下行计入）；
+ 14. 多层证据日志 evidence/ue_multifloor_*.log 与文档更新（SKILL/README/CHANGELOG/case 多层小节）。
 
 用法：python scripts/verify_ue_whitebox.py [--skill-root PATH]
 输出：stdout + evidence/verify_ue_whitebox.log；全部通过退出码 0，否则 1。
@@ -32,6 +37,12 @@ DEFAULT_SKILLS_TSV = (
     os.environ.get("WB_SKILLS_TSV", "").strip()
     or os.path.expanduser("~/Desktop/game-engineering-skill/skills.tsv"))
 
+UNITY_ROOT = os.path.expanduser("~/Desktop/plan-to-playable-whitebox-v2")
+DEFAULT_UNITY_MULTI = (
+    os.environ.get("WB_UNITY_MULTI", "").strip()
+    or os.path.join(UNITY_ROOT, "examples/schmidt-2f"))
+DEFAULT_UNITY_CHECKER = os.path.join(UNITY_ROOT, "scripts/check_interfaces.py")
+
 RESULTS = []  # (name, ok, detail)
 
 
@@ -46,6 +57,182 @@ def sha256(path):
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def flatten_interfaces(data):
+    """单层平铺数组 或 多层 {"floors":[{level,interfaces}]} -> 统一接口行数组。"""
+    if isinstance(data, list):
+        return data
+    rows = []
+    for floor in data.get("floors", []):
+        for item in floor.get("interfaces", []):
+            row = dict(item)
+            row.setdefault("level", floor.get("level"))
+            rows.append(row)
+    return rows
+
+
+def check_multifloor(root, evidence):
+    """v1.1.0 新增：Schmidt-Lademann 两层案例（与 Unity 同图同数据）全链路验收。"""
+    ex = root / "examples" / "schmidt-2f"
+    unity = Path(DEFAULT_UNITY_MULTI)
+
+    # ---- 10. 产物齐全 + 同一份冻结清单/脚本 ----
+    required = [
+        ex / "plan.json", ex / "measured.json", ex / "ue_multifloor_meta.json",
+        ex / "evidence" / "build_multifloor.json",
+        ex / "evidence" / "1F-S01.txt",
+        ex / "evidence" / "ue_multifloor_walkthrough.json",
+        root / "scripts" / "build_multifloor.py",
+        root / "scripts" / "measure_multifloor.py",
+    ]
+    missing = [str(p.relative_to(root)) for p in required if not p.is_file()]
+    check("多层产物齐全", not missing, f"缺失 {missing}" if missing else f"{len(required)} 个文件齐全")
+
+    if (ex / "plan.json").is_file() and (unity / "plan.json").is_file():
+        same = sha256(ex / "plan.json") == sha256(unity / "plan.json")
+        check("多层 plan.json 与 Unity 包逐字节一致", same,
+              f"sha256={sha256(ex / 'plan.json')[:12]}…")
+    else:
+        check("多层 plan.json 与 Unity 包逐字节一致", False, "缺参照")
+
+    checker = root / "scripts" / "check_interfaces.py"
+    if checker.is_file() and Path(DEFAULT_UNITY_CHECKER).is_file():
+        same = sha256(checker) == sha256(Path(DEFAULT_UNITY_CHECKER))
+        check("check_interfaces.py 支持多层且与 Unity 同文件", same,
+              "逐字节一致" if same else "与 Unity 侧不同")
+    else:
+        check("check_interfaces.py 支持多层且与 Unity 同文件", False, "缺脚本")
+
+    # ---- 11. 34 接口 measured：18 pass + 15 block + 楼梯 ----
+    bad = []
+    n_rows = n_pass = n_block = n_stair = 0
+    try:
+        plan = flatten_interfaces(json.loads((ex / "plan.json").read_text(encoding="utf-8-sig")))
+        measured = flatten_interfaces(json.loads((ex / "measured.json").read_text(encoding="utf-8-sig")))
+        by_key = {(r.get("level"), r.get("id")): r for r in measured}
+        for p_row in plan:
+            key = (p_row.get("level"), p_row.get("id"))
+            m = by_key.get(key)
+            expect = p_row["expect"]
+            if p_row.get("kind") == "stair":
+                n_stair += 1
+            elif expect == "pass":
+                n_pass += 1
+            else:
+                n_block += 1
+            label = f"{key[0]}/{key[1]}"
+            if m is None:
+                bad.append(f"{label}:缺失")
+                continue
+            if m.get("forward") != expect or m.get("reverse") != expect:
+                bad.append(f"{label}:双向 {m.get('forward')}/{m.get('reverse')} != 期望 {expect}")
+            if expect == "pass" and m.get("floor") is not True:
+                bad.append(f"{label}:缺落脚面")
+            ev = m.get("evidence", "")
+            if not (ex / ev).is_file():
+                bad.append(f"{label}:缺证据 {ev}")
+        n_rows = len(measured)
+        extra = set(by_key) - {(r.get("level"), r.get("id")) for r in plan}
+        if extra:
+            bad.append(f"额外接口 {sorted(extra)}")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        bad.append(f"读取/解析失败 {exc}")
+    check("多层 measured.json 34 接口（18 pass + 15 block + 1 楼梯）",
+          n_rows == 34 and n_pass == 18 and n_block == 15 and n_stair == 1 and not bad,
+          f"行数={n_rows} pass={n_pass} block={n_block} stair={n_stair}" if not bad else "; ".join(bad[:6]))
+    check("多层按层计数 1F 19 / 2F 15",
+          sum(1 for r in measured if r.get("level") == "1F") == 19
+          and sum(1 for r in measured if r.get("level") == "2F") == 15,
+          "1F=19 / 2F=15")
+
+    # ---- 12. 对账 exit 0（同一份脚本） ----
+    r = subprocess.run([sys.executable, str(checker), str(ex / "plan.json"), str(ex / "measured.json")],
+                       capture_output=True, text=True)
+    check("多层 check_interfaces.py 对账 exit 0", r.returncode == 0,
+          (r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr))
+
+    # ---- 13. 多层建关证据 ----
+    build = {}
+    if (ex / "evidence" / "build_multifloor.json").is_file():
+        build = json.loads((ex / "evidence" / "build_multifloor.json").read_text(encoding="utf-8-sig"))
+    ok_build = (
+        build.get("floors") == 2
+        and build.get("boxes") == 161
+        and build.get("scene_colliders_expected") == 150
+        and build.get("stair_visible_steps") == 12
+        and build.get("stair_steps_collision_disabled_verified") == 12
+        and build.get("stair_ramp") == 1
+        and build.get("rooms") == 15
+        and build.get("build_method") == "cubes"
+    )
+    check("多层建关证据（2 层 / 161 盒体 / 150 碰撞 / 踏步无碰撞 / 1 斜坡代理）", ok_build,
+          f"floors={build.get('floors')} boxes={build.get('boxes')} colliders={build.get('scene_colliders_expected')} "
+          f"steps_off={build.get('stair_steps_collision_disabled_verified')} ramp={build.get('stair_ramp')} "
+          f"ramp_angle={build.get('ramp_angle_deg')}°")
+
+    # ---- 14. 楼梯上下行证据 ----
+    stair_txt = ""
+    if (ex / "evidence" / "1F-S01.txt").is_file():
+        stair_txt = (ex / "evidence" / "1F-S01.txt").read_text(encoding="utf-8-sig")
+    has_up = "forward(up)=pass" in stair_txt
+    has_down = "reverse(down)=pass" in stair_txt
+    has_cm = ("CharacterMovement" in stair_txt) and ("MaxWalkableFloorAngle=44" in stair_txt) and ("=50" in stair_txt)
+    traj = [line for line in stair_txt.splitlines() if "foot=" in line and "t=" in line]
+    traj_nums = []
+    for line in traj:
+        try:
+            traj_nums.append(float(line.split("foot=")[1].split("mm")[0]))
+        except (ValueError, IndexError):
+            pass
+    has_traj = len(traj_nums) >= 8
+    check("楼梯上下行证据（真走 + 脚底轨迹 + 默认 44° 调参记录）",
+          has_up and has_down and has_cm and has_traj,
+          f"up={has_up} down={has_down} CMC+调参={has_cm} 轨迹采样={len(traj_nums)}")
+
+    # ---- 15. 两层走访证据 ----
+    walk = {}
+    if (ex / "evidence" / "ue_multifloor_walkthrough.json").is_file():
+        walk = json.loads((ex / "evidence" / "ue_multifloor_walkthrough.json").read_text(encoding="utf-8-sig"))
+    ok_walk = (
+        walk.get("spaces_reached") == 15 and walk.get("spaces_total") == 15
+        and walk.get("stuck") == 0 and walk.get("nudges") == 0
+        and walk.get("stair_up") is True and walk.get("stair_down") is True
+        and walk.get("teleports") == 0
+        and walk.get("route_points") == 134
+    )
+    check("两层走访 15/15 空间、0 卡死、楼梯上下行、不传送", ok_walk,
+          f"spaces={walk.get('spaces_reached')}/{walk.get('spaces_total')} stuck={walk.get('stuck')} "
+          f"nudges={walk.get('nudges')} stair={walk.get('stair_up')}/{walk.get('stair_down')} "
+          f"teleports={walk.get('teleports')} route={walk.get('route_points')} "
+          f"path={walk.get('path_length_m')}m")
+
+    # ---- 16. evidence/ue_multifloor_*.log ----
+    logs = sorted(p.name for p in evidence.glob("ue_multifloor_*.log"))
+    need = {"ue_multifloor_build.log", "ue_multifloor_probe.log", "ue_multifloor_stair.log",
+            "ue_multifloor_walkthrough.log", "ue_multifloor_engine.log"}
+    check("evidence/ue_multifloor_*.log 证据", need.issubset(set(logs)),
+          f"{len(logs)} 个：{', '.join(logs)}")
+
+    # ---- 17. 文档更新 ----
+    def read(name):
+        p = root / name
+        return p.read_text(encoding="utf-8-sig", errors="ignore") if p.is_file() else ""
+
+    skill_md = read("SKILL.md")
+    readme = read("README.md")
+    changelog = read("CHANGELOG.md")
+    case = read("references/case-same-plan.md")
+    docs_ok = (
+        ("WbMulti2F" in skill_md and "多层" in skill_md and "1F-S01" in skill_md)
+        and ("WbMulti2F" in readme and "schmidt-2f" in readme)
+        and ("v1.1.0" in changelog)
+        and ("多层" in case and "1F-S01" in case and "Schmidt-Lademann" in case)
+    )
+    check("文档已更新（SKILL/README/CHANGELOG/case 多层小节 + 1F-S01）", docs_ok,
+          "SKILL/README/CHANGELOG/case 均含多层内容" if docs_ok else
+          f"skill={bool('WbMulti2F' in skill_md)} readme={bool('WbMulti2F' in readme)} "
+          f"changelog={bool('v1.1.0' in changelog)} case={bool('1F-S01' in case)}")
 
 
 def main(argv):
@@ -171,14 +358,14 @@ def main(argv):
         git_rc = 9009  # 未安装 git
     if git_rc != 0:
         if os.environ.get("WB_NO_GIT", "").strip() in ("1", "true", "yes"):
-            print("[SKIP] git tag v1.0.0 — 分发副本不含 .git 或未装 git（WB_NO_GIT=1 显式放行；"
+            print("[SKIP] git tag v1.1.0 — 分发副本不含 .git 或未装 git（WB_NO_GIT=1 显式放行；"
                   "tag 验证以 macOS 原包仓库为准）")
         else:
-            check("git tag v1.0.0", False, "目录不是 git 仓库或未装 git，且未设置 WB_NO_GIT")
+            check("git tag v1.1.0", False, "目录不是 git 仓库或未装 git，且未设置 WB_NO_GIT")
     else:
-        git = subprocess.run(["git", "-C", str(root), "tag", "--list", "v1.0.0"],
+        git = subprocess.run(["git", "-C", str(root), "tag", "--list", "v1.1.0"],
                              capture_output=True, text=True)
-        check("git tag v1.0.0", git.returncode == 0 and "v1.0.0" in git.stdout,
+        check("git tag v1.1.0", git.returncode == 0 and "v1.1.0" in git.stdout,
               git.stdout.strip() or "无 tag")
 
     # 9. skills.tsv 登记
@@ -188,6 +375,9 @@ def main(argv):
         check("skills.tsv 已登记 ue-whitebox-skill", "ue-whitebox-skill" in txt and "UE关卡白盒" in txt)
     else:
         check("skills.tsv 已登记 ue-whitebox-skill", False, f"缺 {tsv}")
+
+    # 10-17. 多层案例（v1.1.0 新增）
+    check_multifloor(root, evidence)
 
     failed = [n for (n, ok, _) in RESULTS if not ok]
     print(f"\n结果：{len(RESULTS) - len(failed)}/{len(RESULTS)} PASS" + (f"，失败：{failed}" if failed else "，全部 PASS"))

@@ -1,0 +1,12 @@
+数据源 spec.py：/Users/hanzijian/Desktop/plan-to-playable-whitebox-v2/examples/schmidt-2f/spec.py
+层级：2 层（层高 2700mm / 楼板 200mm）
+盒体：161 个（含墙/楼板/玻璃/过梁/随梯拦板 137，另有可见踏步 12 只做几何）
+楼梯：12 级可见踏步 + 1 条 0.96m 宽斜坡碰撞代理（厚度 200mm，与 Unity 同做法）
+旧关卡资产已删除：/Game/Maps/WbMulti2F -> True
+关卡：/Game/Maps/WbMulti2F（新建，独立关卡，不动 Wb5F/TestMap；当前包=/Game/Maps/WbMulti2F.WbMulti2F:PersistentLevel）
+可见踏步关碰撞：12/12（actor 级 + CollisionEnabled=NO_COLLISION；碰撞由斜坡代理承担）
+斜坡代理：中心=(1624.5,319.3,128.2)cm roll=-46.97° 尺度=(0.960,3.693,0.200) 坡长=3693mm 角度=46.97°
+房间标签：15 个（2 层 15 空间）
+已放置 AWbMultiProbeRunner：<Object '/Game/Maps/WbMulti2F.WbMulti2F:PersistentLevel.WbMultiProbeRunner_0' (0xbd24081d200) Class 'WbMultiProbeRunner'>
+已保存 /Game/Maps/WbMulti2F
+meta：/Users/hanzijian/Desktop/ue-whitebox-skill/examples/schmidt-2f/ue_multifloor_meta.json（实墙 12 / 路线 134 站 / 房间 15 / 楼梯 1F-S01）
