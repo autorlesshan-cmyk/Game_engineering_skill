@@ -979,3 +979,16 @@ cd ~/Desktop/ue-toolkit && python3 scripts/verify_realanim.py
 | `evidence/ue_runtime.log` | v1.0.0 HitBox 运行期日志 |
 | `evidence/ue_runtime_combat.log` | 旧战斗树运行期日志 |
 | `evidence/ue_runtime_dedup.log` | 去重/过滤修复后的日志 |
+
+## 收尾：清理残留进程（必做）
+
+无头 UE 跑崩或超时被杀时，引擎会拉起 `CrashReportClient` 且不退出（每个可占 ~97% CPU），
+`UnrealTraceServer` 会变成孤儿进程。文件比对看不出这类污染，但机器会越跑越慢。
+
+```bash
+python scripts/cleanup_ue_leftovers.py
+```
+
+`verify_all_ue.py` / `run.bat` 已在每次跑完自动调用；手工跑 UE 后建议也执行一次。
+实测案例：清理 8 个 `CrashReportClient` + 1 个存活 9 小时的 `UnrealTraceServer`，load 从 10.25 回落。
+
