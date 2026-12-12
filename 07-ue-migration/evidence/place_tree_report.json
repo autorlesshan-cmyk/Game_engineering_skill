@@ -1,0 +1,17 @@
+{
+  "level": "/Game/Maps/TestMap",
+  "tree": "/Game/AI/BT_MonsterFull.BT_MonsterFull",
+  "run_seconds": 8.0,
+  "runner_class": "RuntimeTestRunnerFull",
+  "out": "/Users/hanzijian/Desktop/ue-migration-skill/evidence/place_tree_report.json",
+  "removed": [
+    "RuntimeTestRunnerL4"
+  ],
+  "spawned": "/Game/Maps/TestMap.TestMap:PersistentLevel.RuntimeTestRunnerFull_0",
+  "properties": {
+    "tree_path": "/Game/AI/BT_MonsterFull.BT_MonsterFull",
+    "run_seconds": "8.0"
+  },
+  "saved": true,
+  "ok": true
+}

@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "name": "target_ready",
+      "exists": true
+    },
+    {
+      "name": "map_reference",
+      "actor": "StaticMeshActor_0",
+      "saved": true
+    },
+    {
+      "name": "renamed",
+      "redirector_file": true,
+      "moved_file": true
+    },
+    {
+      "name": "registry_redirectors",
+      "count": 1,
+      "paths": [
+        "/Game/AI/ZZ_ProbeTarget"
+      ]
+    },
+    {
+      "name": "target_deleted",
+      "moved_still_exists": false,
+      "redirector_still_exists": true
+    },
+    {
+      "name": "map_cleaned"
+    },
+    {
+      "name": "bytes",
+      "size": 1300,
+      "has_class_mark": true,
+      "has_destination": true
+    }
+  ],
+  "ok": true
+}

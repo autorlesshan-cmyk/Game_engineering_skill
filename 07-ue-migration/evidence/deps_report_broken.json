@@ -1,0 +1,25 @@
+{
+  "asset": "/Game/AI/BT_MonsterFull",
+  "package": "/Game/AI/BT_MonsterFull",
+  "dependencies": [
+    {
+      "path": "/Game/AI/BT_MonsterFull_BB",
+      "exists": false
+    }
+  ],
+  "missing": [
+    "/Game/AI/BT_MonsterFull_BB"
+  ],
+  "modules": [
+    {
+      "path": "/Script/AIModule"
+    },
+    {
+      "path": "/Script/UETasks"
+    }
+  ],
+  "externals": [],
+  "redirectors": [],
+  "independent": false,
+  "ok": true
+}

@@ -1,0 +1,4 @@
+BACKUP /tmp/ue-verify-stash/backup-1 entries=81 existing=80
+INSTALL written=2 unchanged=79 total=81
+INVARIANTS OK hashes=81/81 redirectors=0
+RESULT ok command=install written=2 unchanged=79

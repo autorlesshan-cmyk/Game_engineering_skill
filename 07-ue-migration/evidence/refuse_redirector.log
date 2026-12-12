@@ -1,0 +1,2 @@
+REFUSE[redirector] Content/AI/ZZ_ProbeTarget.uasset: 目标存在悬空重定向器 Content/AI/ZZ_ProbeTarget.uasset -> /Game/AI/ZZ_ProbeTarget_Moved（目标资产缺失，旧路径的引用会在加载/cook 时解析失败）
+PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改

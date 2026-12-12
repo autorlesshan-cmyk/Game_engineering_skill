@@ -1,0 +1,2 @@
+REFUSE[module] UETasks: Source/UETasks/UETasks.Build.cs 缺少依赖模块 AIModule（模块 UETasks 编译或链接会失败）
+PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改

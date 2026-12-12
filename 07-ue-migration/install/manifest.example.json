@@ -1,0 +1,42 @@
+{
+  "_说明": "manifest 模板：受管文件（payload + sha256）+ 三类依赖（asset / module / redirector 前两类在此声明，redirector 由预检扫目标 Content 判定）。真实清单见 install/manifest.json（make_manifest.py 从源工程采集生成）。",
+  "meta": {
+    "name": "ue-bt-monster",
+    "version": "1.0.0",
+    "engine": "5.8",
+    "source_project": "UETasks",
+    "baseline_note": "从源工程采集的交付快照：记录采集时间与来源，四个基线各自独立核对",
+    "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
+  },
+  "files": [
+    {"path": "Content/AI/BT_MonsterFull.uasset", "sha256": "<sha256>"},
+    {"path": "Source/UETasks/UETasks.Build.cs", "sha256": "<sha256>"},
+    {"path": "Config/DefaultGame.ini", "sha256": "<sha256>"},
+    {"path": "Config/DefaultEngine.ini", "sha256": "<sha256>"}
+  ],
+  "asset_requires": [
+    "Content/AI/BT_MonsterFull_BB.uasset",
+    "Content/AI/BT_MonsterPatrol_BB.uasset"
+  ],
+  "module_requires": [
+    {
+      "name": "UETasks",
+      "build_cs": "Source/UETasks/UETasks.Build.cs",
+      "build_deps": ["Core", "CoreUObject", "Engine", "AIModule", "GameplayTasks", "NavigationSystem"],
+      "registration": [
+        {"file": "Source/UETasks/Private/UETasksModule.cpp", "contains": "IMPLEMENT_PRIMARY_GAME_MODULE"}
+      ],
+      "bt_tasks": {
+        "required": ["BTTask_CastSkill", "BTTask_MoveToTarget", "BTTask_SelectTarget"]
+      }
+    }
+  ],
+  "dependencies": [
+    {"id": "project-file", "required": true,
+     "check": {"type": "file_exists", "path": "UETasks.uproject"},
+     "why": "目标必须有自己的 .uproject（模块声明所在）"},
+    {"id": "editor", "required": false,
+     "check": {"type": "ue_editor"},
+     "why": "文件级预检不需要编辑器；安装后的 Asset Registry / -game 验收需要"}
+  ]
+}

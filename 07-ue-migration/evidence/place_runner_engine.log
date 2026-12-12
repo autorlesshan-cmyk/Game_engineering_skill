@@ -1,0 +1,204 @@
+Opening shared memory
+Shared memory doesn't exist, checking legacy lock file
+Checking for a '/tmp/UnrealTraceServer.pid' lock file
+Forking process
+Wait until we know the daemon has started.
+Parent received signal 30
+Daemon signalled successful start
+Forked complete (ret=0)
+LogInit: Display: Running engine for game: UETasks
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogTrace: Display: Control listening on port 1985
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-58902052"
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.4-58902052+++UE5+Release-5.8"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.4"
+LogCsvProfiler: Display: Metadata set : os="macOS 27.2.1 26B131"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M5"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /tmp/ue-mig-b/UETasks.uproject -run=pythonscript -script=/Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py -nullrhi -unattended -nosplash -stdout""
+LogCsvProfiler: Display: Metadata set : loginid="318685762441960eb040ac9a52095e60"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/tmp/ue-mig-b/UETasks.uproject -log=/Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogConfig: Display: Loading VulkanPC ini files took 0.03 seconds
+LogConfig: Display: Loading IOS ini files took 0.03 seconds
+LogConfig: Display: Loading Mac ini files took 0.04 seconds
+LogConfig: Display: Loading Unix ini files took 0.04 seconds
+LogConfig: Display: Loading TVOS ini files took 0.04 seconds
+LogConfig: Display: Loading Linux ini files took 0.05 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.05 seconds
+LogConfig: Display: Loading Android ini files took 0.02 seconds
+LogConfig: Display: Loading Windows ini files took 0.02 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.02 seconds
+Log file: /Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt
+.zshrc is missing. Falling back to .bash_profile.
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 322b
+2026-12-12 17:22:05.495 UnrealEditor-Cmd[4269:74062] [UE4] Shutdown handler: initialize.
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=481067MiB, MaxMemoryAvailable=16384MiB
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+[2026.12.12-09.22.05:585][  0]LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+[2026.12.12-09.22.05:586][  0]LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+[2026.12.12-09.22.05:592][  0]LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.12.12-09.22.05:753][  0]LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : rhiname="Null"
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : gpu=""
+[2026.12.12-09.22.05:806][  0]LogCsvProfiler: Display: Metadata set : gpudriver=""
+[2026.12.12-09.22.05:862][  0]LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+[2026.12.12-09.22.05:862][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+[2026.12.12-09.22.05:862][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+[2026.12.12-09.22.05:862][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+[2026.12.12-09.22.05:862][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+[2026.12.12-09.22.05:862][  0]LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+[2026.12.12-09.22.05:862][  0]LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+[2026.12.12-09.22.05:868][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+[2026.12.12-09.22.05:868][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+[2026.12.12-09.22.05:907][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+[2026.12.12-09.22.05:907][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+[2026.12.12-09.22.05:919][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+[2026.12.12-09.22.05:919][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+[2026.12.12-09.22.05:919][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+[2026.12.12-09.22.05:919][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+[2026.12.12-09.22.05:940][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+[2026.12.12-09.22.05:940][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+[2026.12.12-09.22.05:956][  0]LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+[2026.12.12-09.22.05:978][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+[2026.12.12-09.22.05:978][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+[2026.12.12-09.22.05:978][  0]LogTargetPlatformManager: Display: Building Assets For MacEditor
+[2026.12.12-09.22.06:293][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
+[2026.12.12-09.22.06:293][  0]LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+[2026.12.12-09.22.06:922][  0]LogTemp: Display: /Applications/Xcode.app/Contents/Developer
+
+[2026.12.12-09.22.08:331][  0]LogZenServiceInstance: Display: Zen utility process has been running for 2.0 seconds without completing, still waiting...
+[2026.12.12-09.22.09:333][  0]LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+[2026.12.12-09.22.09:334][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-09.22.09:334][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-09.22.09:334][  0]LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+[2026.12.12-09.22.09:336][  0]LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 4269  --child-id Zen_4269_Startup --detach'
+[2026.12.12-09.22.09:423][  0]LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+[2026.12.12-09.22.09:424][  0]LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+[2026.12.12-09.22.09:427][  0]LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=2279.58MBs, RandomWriteSpeed=617.92MBs. Assigned SpeedClass 'Local'
+[2026.12.12-09.22.09:428][  0]LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+[2026.12.12-09.22.09:428][  0]LogShaderCompilers: Display: No distributed shader compiler controller found
+[2026.12.12-09.22.09:428][  0]LogShaderCompilers: Display: Using 7 local workers for shader compilation
+[2026.12.12-09.22.09:428][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+[2026.12.12-09.22.09:428][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-09.22.09:898][  0]LogEditorDomain: Display: EditorDomain is Disabled
+[2026.12.12-09.22.10:013][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.12.12-09.22.10:013][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.12.12-09.22.10:037][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+[2026.12.12-09.22.10:038][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.12-09.22.10:044][  0]LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+[2026.12.12-09.22.10:044][  0]LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+[2026.12.12-09.22.10:044][  0]LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+[2026.12.12-09.22.10:047][  0]LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+[2026.12.12-09.22.10:054][  0]LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+[2026.12.12-09.22.10:054][  0]LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+[2026.12.12-09.22.10:054][  0]LogMeshReduction: Display: No automatic mesh merging module available
+[2026.12.12-09.22.10:054][  0]LogMeshReduction: Display: No distributed automatic mesh merging module available
+[2026.12.12-09.22.10:111][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../tmp/ue-mig-b/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+[2026.12.12-09.22.10:111][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-09.22.10:111][  0]LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+[2026.12.12-09.22.10:111][  0]LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+[2026.12.12-09.22.10:220][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+[2026.12.12-09.22.10:221][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 873 us
+[2026.12.12-09.22.11:199][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+[2026.12.12-09.22.11:201][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
+[2026.12.12-09.22.13:198][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-09.22.13:198][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-09.22.13:490][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 0 .ref files found, 0 referenced binaries
+[2026.12.12-09.22.13:490][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-09.22.13:490][  0]LogAssetRegistry: Display: FindShardedCacheFiles: 0 via .ref, 0 via migration fallback, 0 total
+[2026.12.12-09.22.13:490][  0]LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../../tmp/ue-mig-b/Intermediate/CachedAssetRegistry.
+[2026.12.12-09.22.13:514][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+[2026.12.12-09.22.13:686][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+[2026.12.12-09.22.14:005][  0]LogCsvProfiler: Display: Metadata set : raytracing="0"
+[2026.12.12-09.22.14:551][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-09.22.14:568][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… took 17.333 ms
+[2026.12.12-09.22.14:568][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-09.22.14:578][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… took 9.597 ms (total: 26.931 ms)
+[2026.12.12-09.22.14:578][  0]LogPythonScriptCommandlet: Display: Running Python script: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py
+[2026.12.12-09.22.14:635][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:57: DeprecationWarning: EditorLevelLibrary: Function 'get_all_level_actors' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Editor Actor Utilities Subsystem
+  actors = unreal.EditorLevelLibrary.get_all_level_actors()
+
+[2026.12.12-09.22.14:635][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:45: DeprecationWarning: EditorLevelLibrary: Function 'destroy_actor' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Editor Actor Utilities Subsystem
+  unreal.EditorLevelLibrary.destroy_actor(actor)
+
+[2026.12.12-09.22.14:636][  0]LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:84: DeprecationWarning: EditorLevelLibrary: Function 'save_current_level' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Level Editor Subsystem
+  saved = unreal.EditorLevelLibrary.save_current_level()
+
+[2026.12.12-09.22.14:639][  0]LogPythonScriptCommandlet: Display: Python script executed successfully
+[2026.12.12-09.22.14:639][  0]LogInit: Display: 
+[2026.12.12-09.22.14:639][  0]LogInit: Display: Warning/Error Summary (Unique only)
+[2026.12.12-09.22.14:639][  0]LogInit: Display: -----------------------------------
+[2026.12.12-09.22.14:639][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:57: DeprecationWarning: EditorLevelLibrary: Function 'get_all_level_actors' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Editor Actor Utilities Subsystem
+  actors = unreal.EditorLevelLibrary.get_all_level_actors()
+
+[2026.12.12-09.22.14:639][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:45: DeprecationWarning: EditorLevelLibrary: Function 'destroy_actor' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Editor Actor Utilities Subsystem
+  unreal.EditorLevelLibrary.destroy_actor(actor)
+
+[2026.12.12-09.22.14:639][  0]LogInit: Display: LogPython: Warning: /Users/hanzijian/Desktop/ue-migration-skill/scripts/ue_place_runner.py:84: DeprecationWarning: EditorLevelLibrary: Function 'save_current_level' on 'EditorLevelLibrary' is deprecated: The Editor Scripting Utilities Plugin is deprecated - Use the function in Level Editor Subsystem
+  saved = unreal.EditorLevelLibrary.save_current_level()
+
+[2026.12.12-09.22.14:639][  0]LogInit: Display: 
+[2026.12.12-09.22.14:639][  0]LogInit: Display: Success - 0 error(s), 3 warning(s)
+[2026.12.12-09.22.14:639][  0]LogInit: Display: 
+Execution of commandlet took:  0.09 seconds, PeakPhysMemoryMB=1168 MB, PeakVirtMemoryMB=483153 MB
+[2026.12.12-09.22.14:724][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 0 .ref files found, 0 referenced binaries
+[2026.12.12-09.22.14:724][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 0 total binaries, 0 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-09.22.14:759][  0]LogShaderCompilers: Display: Exiting ShaderCompilingThread
+2026-12-12 17:22:14.885 UnrealEditor-Cmd[4269:74048] [UE4] Shutdown handler: cleanup.
+Opening shared memory
+Shared memory doesn't exist, checking legacy lock file
+Checking for a '/tmp/UnrealTraceServer.pid' lock file
+Forking process
+Opening shared memory
+Starting the store
+Reading settings from '/Users/hanzijian/UnrealEngine/UnrealTrace/Settings.ini'
+
+Unable to open settings file /Users/hanzijian/UnrealEngine/UnrealTrace/Settings.ini.
+
+Store settings (/Users/hanzijian/UnrealEngine/UnrealTrace/Settings.ini):
+ - Store port: 1989
+ - Recorder port: 1981
+ - Thread count: 0
+ - Sponsored mode: 1
+ - Directory: '/Users/hanzijian/UnrealEngine/UnrealTrace/Store/001'
+Watcher enabled on /Users/hanzijian/UnrealEngine/UnrealTrace/Store/001
+Signalling parent 4270
+Terminating server, no sponsors or connections active.
+Received signal 15
+Daemon is exiting without errors.
+Listening cancelled, closing port...
+Listening cancelled, closing port...

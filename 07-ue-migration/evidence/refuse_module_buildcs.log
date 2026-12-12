@@ -1,0 +1,2 @@
+REFUSE[module] UETasks: 目标缺少 Source/UETasks/UETasks.Build.cs（模块 UETasks 的编译入口缺失，装完会在 Build 时报模块不存在）
+PREFLIGHT FAILED problems=1；拒绝安装，目标未被修改

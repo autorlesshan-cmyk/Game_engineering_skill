@@ -1,0 +1,398 @@
+{
+  "meta": {
+    "name": "ue-bt-monster",
+    "version": "1.0.0",
+    "engine": "5.8",
+    "source_project": "UETasks",
+    "baseline_note": "2026-12-12 从 ~/Documents/ue-cpp 采集（UETasks 模块 + Content/AI 行为树快照；黑板为目标侧契约）",
+    "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
+  },
+  "files": [
+    {
+      "path": "Config/DefaultEngine.ini",
+      "sha256": "bbc5e36c48f4cf4bfd6902ddd9b7f11511735a5c7b81563ae3aa37b69fd8614e"
+    },
+    {
+      "path": "Config/DefaultGame.ini",
+      "sha256": "73d4a51e75a107d18094ea21fc7b76a61159c213a5098505135dae031a3fa9e9"
+    },
+    {
+      "path": "Content/AI/BT_DecorProbe.uasset",
+      "sha256": "7d6b00b59806919d15702fa6414c44386554672885971bf931acf5a7562d0857"
+    },
+    {
+      "path": "Content/AI/BT_DecorProbe2.uasset",
+      "sha256": "903431863a64cac5fd5ea8acce93d218200961fccf7827b796dd356c7c3f8af6"
+    },
+    {
+      "path": "Content/AI/BT_DecorProbeV2.uasset",
+      "sha256": "8bf0bd078500d3b4c47c21985a00e685c336d84fe3e26af872bae01f42a6655d"
+    },
+    {
+      "path": "Content/AI/BT_MonsterAnimEnd.uasset",
+      "sha256": "371382b7a2e173e6585efafff4fd24b8f3ce6006e7f2d9450ccfef72a02776d9"
+    },
+    {
+      "path": "Content/AI/BT_MonsterAttack.uasset",
+      "sha256": "7ae0965681921632dab9661668b72b0d8c0a025912760ea3d7f94d8e21f1ed9f"
+    },
+    {
+      "path": "Content/AI/BT_MonsterCombat.uasset",
+      "sha256": "335b9deab8b27219aaf8e754924c4250a849a3a4b1c30c3015fb81fcb0b3b5ea"
+    },
+    {
+      "path": "Content/AI/BT_MonsterDecorRuntime.uasset",
+      "sha256": "6294cddf138d6e93bf6adb6f3f6dce7a4e11c75a22900178f91488df4feb409a"
+    },
+    {
+      "path": "Content/AI/BT_MonsterDie.uasset",
+      "sha256": "b682c61baf7674cfe7f7545ea537aaa26a7194343827f7914ab6d193ff6b96b0"
+    },
+    {
+      "path": "Content/AI/BT_MonsterFull.uasset",
+      "sha256": "2eb4ded97d1948245ce257b1292a772302d228ce3daaed99e0bffeda06f4c853"
+    },
+    {
+      "path": "Content/AI/BT_MonsterInverterUnsupported.uasset",
+      "sha256": "ae77704d71b26d95166a93df8e7009ff71c5dfb24754235e982d3f68b7593ac1"
+    },
+    {
+      "path": "Content/AI/BT_MonsterMixed.uasset",
+      "sha256": "fffd3e9470b36578b063499aeacff9e7c8dd9f6966cc47e223996f2aee15588e"
+    },
+    {
+      "path": "Content/AI/BT_MonsterMulti.uasset",
+      "sha256": "3b9a4cbc5f6d06f712d9d9d724064dfb20d81f692a23ba345d2ccf3322e49df4"
+    },
+    {
+      "path": "Content/AI/BT_MonsterParity.uasset",
+      "sha256": "9d288938f5e8f9ae03113c3e29ec370530592ca6f2d62718c140b0c56c39f8dd"
+    },
+    {
+      "path": "Content/AI/BT_MonsterParityRuntime.uasset",
+      "sha256": "877ef7ef270e4379288aebab2aa6a8a0bc038fb1a9517b85fd4c85b5c2d6782c"
+    },
+    {
+      "path": "Content/AI/BT_MonsterPatrol.uasset",
+      "sha256": "08e65c246c1cd593bf1a9a6a38b6585bcaacc1882272aef79b40e64af275f425"
+    },
+    {
+      "path": "Content/AI/BT_MonsterStun.uasset",
+      "sha256": "20ac6ac6a26a5f54fa865182141b1272e67842859258f9082b39b5008ff927c2"
+    },
+    {
+      "path": "Content/AI/BT_MonsterSwarm8.uasset",
+      "sha256": "746ea6892437f78eceea0be0ea7be296606e71525ccd9572d8623a167396b4c9"
+    },
+    {
+      "path": "Source/UETasks.Target.cs",
+      "sha256": "8e7ec131520c9ae86adcbf1e1d671df54a01a77726c88cc972553a90726cf16f"
+    },
+    {
+      "path": "Source/UETasks/Private/Composites/BTComposite_Invert.cpp",
+      "sha256": "c8ebd03b281c93b5b181da3739db90881e4106e99c243500d5e0f83da79d9190"
+    },
+    {
+      "path": "Source/UETasks/Private/Composites/BTComposite_ReactiveSelector.cpp",
+      "sha256": "871c3ab88fb187459268ff62898db068051bf7f74fb5c7a01c1364172dc2780e"
+    },
+    {
+      "path": "Source/UETasks/Private/Decorators/BTDecorator_Guard.cpp",
+      "sha256": "a67dfcffe74c425365fdc9d7e9e5ac5dc87f77f262fd054b6fab2e125aca04c9"
+    },
+    {
+      "path": "Source/UETasks/Private/Services/BTService_ReactiveSelectorDriver.cpp",
+      "sha256": "9ae34922667bbcb6fd44f028ff6eeb664e5abb043e15082f02458f0798433d82"
+    },
+    {
+      "path": "Source/UETasks/Private/Skills/UTSkillCooldownSubsystem.cpp",
+      "sha256": "6c9e6576da4a40c73294838d48fef6781703b9043798d99cf78996b6d2b1f939"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTNodeUtils.h",
+      "sha256": "315d3ac05d47ff43015fb5df316247d58627572fbcd926b8ca2ccf966ce839ef"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_AddBlackboard.cpp",
+      "sha256": "74407d01f1eba1b4d57464f26d48d27ba8baa4f66c46e866edb91cafa93822be"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_CastBestSkill.cpp",
+      "sha256": "43f2d2f19ade4ba32f374cf2f4b363b4cf3e3aa88da029fcb7c984fa53a1b6e9"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_CastSkill.cpp",
+      "sha256": "daabf0743200cbc3b28735bac80a051c439e1406afd901305b86ee2368aeac7f"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_CheckBlackboard.cpp",
+      "sha256": "721c81e0b0f750ce87c5a78b49d16b950d8dc080fd55860556e67482583c129a"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_Die.cpp",
+      "sha256": "e0351de40689bd8c943c3df6e0b615d2c0073cd5b5489fb9b10294b2108900e9"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_EnterStun.cpp",
+      "sha256": "37704ad0349228729e79e6eb63b16bc248ab9d8d5b0d2643c2f7d33c2dfcf13c"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_HasTarget.cpp",
+      "sha256": "19094c8166b80b24f8261f1238721e73c701adce3767d93cce9f8fe9e998161d"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_HitBox.cpp",
+      "sha256": "82f382bc8d72edffecc2bb2aa3a31e79a0a98d5fcba403d84eee21d331186b2a"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_IsTargetValid.cpp",
+      "sha256": "d0dbe5b1a7b39fee84ad3e3674e0b6629b60b0dfe591ac27c71ccad876f0a2c5"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_LockTarget.cpp",
+      "sha256": "db25bddd14c503bb49e9178e1bc2a2808bbf8e0f723539b0ebe9f0e2467e0123"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_Log.cpp",
+      "sha256": "a57f4dd28b7f3dce0dc28bb2c756025f8a316ef5c7862e600d7b77231fb155da"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_MoveToTarget.cpp",
+      "sha256": "4a4c84509630fd20df992d35577f38e2a76cc534f109f114f63a3d4fedcfe6c5"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_Patrol.cpp",
+      "sha256": "3d1ebc7859e0082648b2142d29458bd61241c553897f4b89a15610636ecca2db"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_ReturnToSpawn.cpp",
+      "sha256": "71fb5d6df26b006f6e263093966d5f2c64c584f7f3164d7293db97b9ca9f8f1a"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_SelectTarget.cpp",
+      "sha256": "f5ddd7043ac53e4e4e6540656d815b661177c029dd6864935e51a3f3eafc9a24"
+    },
+    {
+      "path": "Source/UETasks/Private/Tasks/BTTask_SetBlackboard.cpp",
+      "sha256": "d788f1a18e087f71c6e61168e516e5efa1aa5af0a6b449dd615c93f9d2a47a9c"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/RuntimeTestRunner.cpp",
+      "sha256": "85d70b3723a120f7dffd3cb91431544f9efdd887daa912fe9504c9e3968151de"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/RuntimeTestRunnerFull.cpp",
+      "sha256": "1027cdb34ab339dfe33f9b8df4d1077c1a2e5411bbed1b096bd0ab189c91a23a"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/RuntimeTestRunnerL4.cpp",
+      "sha256": "58d6b0df31129ae3640663ef52e736c0f34f607e36ba37248ab0ee9bd4a33ca7"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/RuntimeTestRunnerParity.cpp",
+      "sha256": "08c800022884a82aa3a2ca297c7acce988a52b801e10f78d90e6b40d848bfc86"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/TargetDummy.cpp",
+      "sha256": "7c1bdf234b644d8ef9630abec8a3a23c3d3c6a61a7fddc87df49cb1b9594981d"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/TestAgentPawn.cpp",
+      "sha256": "a3d4e6860e7217c743d44d1cf4322ff589603c83aff8c134069cd1276f2ffd53"
+    },
+    {
+      "path": "Source/UETasks/Private/Test/TestGameMode.cpp",
+      "sha256": "0d83a9736a1838b76970aa0e1136b4450defdae699272e1c0a0182aee19eb239"
+    },
+    {
+      "path": "Source/UETasks/Private/UETasksModule.cpp",
+      "sha256": "8ac1319b4fd154c00416e5e2d67190294fc8b62025b58ed69a637cd26a915e7e"
+    },
+    {
+      "path": "Source/UETasks/Public/Composites/BTComposite_Invert.h",
+      "sha256": "6b6770e27868494f8a79a38a8548fb4c7761f9babc3c4ff82455fcc364eb9281"
+    },
+    {
+      "path": "Source/UETasks/Public/Composites/BTComposite_ReactiveSelector.h",
+      "sha256": "0c50b00ca4492ccb211a60b5d6163ae39d352ca4c4e978b824d13d9354817069"
+    },
+    {
+      "path": "Source/UETasks/Public/Decorators/BTDecorator_Guard.h",
+      "sha256": "dcefd51c00289856211a479976f3e362782b9ce16e1899b2e7284f1c05c80865"
+    },
+    {
+      "path": "Source/UETasks/Public/Services/BTService_ReactiveSelectorDriver.h",
+      "sha256": "6721d652c5d664a26e1f2a706d1170d93df3b4174dad3f3e3d219d351b043046"
+    },
+    {
+      "path": "Source/UETasks/Public/Skills/UTSkillCooldownSubsystem.h",
+      "sha256": "26cb598d28dab7a1060851488facc7c628069c5d5f7d09678401397613ebba91"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTParityTypes.h",
+      "sha256": "e244a07b2aa996a46795e05f656a2d2c92d6c3ec953d941f990e0f652f948fe6"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_AddBlackboard.h",
+      "sha256": "1c33dbd58cc9e87b07f9a9ec1ce20d0051dd82b938d02c794a5cf9a6823b7487"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_CastBestSkill.h",
+      "sha256": "446474ae2164d32e55a999e0a40e1f90f9be36e7695e49b83f99f31559048c21"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_CastSkill.h",
+      "sha256": "3d1a148a2ae864ac7a82a520a6697fe7b096f8f88b672e4a6a40f9a22915a958"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_CheckBlackboard.h",
+      "sha256": "3c771d95a0ac073614dfbd02d6b594139dc24e8c47e62059632ebbe8b9297b45"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_Die.h",
+      "sha256": "db3f50d740882334316a3f4c51f7ff6bad3a4742e3f207074e62fe90e981399c"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_EnterStun.h",
+      "sha256": "81d31a94a0cff93cad8fab32014c121349d4c430c55c045b6cecc9a09e9203a0"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_HasTarget.h",
+      "sha256": "053e5df9b3698048eda0bf4842581e43b981fca431a85b274a326fcfb53adc4b"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_HitBox.h",
+      "sha256": "7680b83e5ece89f3380df3f6702898d0155bd9e5d44e3feb6561a9416dbe1757"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_IsTargetValid.h",
+      "sha256": "a4a6cd651c36efc50d4a8953b4dae2803a890ef25ce5edb111eb740b1b3610ab"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_LockTarget.h",
+      "sha256": "85eb7248b6b5983aa0949cdf57c1cc0984e2faf31a5bae93548da174cb0d4800"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_Log.h",
+      "sha256": "dbad1e21a2d2aa0bd5b4e743930aa92e26079a8bde78d3520300bc98dd97e186"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_MoveToTarget.h",
+      "sha256": "78dc4d5baa4fdac1de521b849d2956d5ce6d150c8f20b5ef60f05d41e115e444"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_Patrol.h",
+      "sha256": "e680a09e46df3911aeed5b32da023936db7a524982580e66eab9bb8e16bcb849"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_ReturnToSpawn.h",
+      "sha256": "8c4325f43aac008d6a64403d825ffdf5d73d32fe7cde05a840570e8c207cbd14"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_SelectTarget.h",
+      "sha256": "16bc49b04a9e3d5f441fcf9463f7f401d7504a789f52a123e253e20745e2bdfa"
+    },
+    {
+      "path": "Source/UETasks/Public/Tasks/BTTask_SetBlackboard.h",
+      "sha256": "f49992fa993396a31cd8607e197ac38514e8650b058690b16331af0d23b6b1ab"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/RuntimeTestRunner.h",
+      "sha256": "347b5be4722f3ac6308811ba1a4f1c48e20b140f638c2d94717fb09d335a58f3"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/RuntimeTestRunnerFull.h",
+      "sha256": "1e20da56c3edf19fb0e4780c4c0f3e7e73c425044cb299040bc388c1b75a44dd"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/RuntimeTestRunnerL4.h",
+      "sha256": "9386f8d43fdf98460c0a5617237f5dccfd55ddbac8abe56bf8f1683f4bd76d4a"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/RuntimeTestRunnerParity.h",
+      "sha256": "f21e1bc9acd1aea06f84dc0c1268c4ebfd6b44dcb9881b53491ea3f5ac78b313"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/TargetDummy.h",
+      "sha256": "56a1383190c5377074e0516cf28f57503a1fa049a20b5971652428ccc2be1013"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/TestAgentPawn.h",
+      "sha256": "c85d5d1dfe6bc49462a6734fbdd46cc623962df4cd326f3a22500ea28e9353c6"
+    },
+    {
+      "path": "Source/UETasks/Public/Test/TestGameMode.h",
+      "sha256": "b9ff7da574944af274e5854d73097c84c4bb0148ae6d1881a7134261c75a9649"
+    },
+    {
+      "path": "Source/UETasks/UETasks.Build.cs",
+      "sha256": "9a6e5a713b13229f9dc483c1ded907c946104fe841d017adf5d1684b5b7fc408"
+    },
+    {
+      "path": "Source/UETasksEditor.Target.cs",
+      "sha256": "bd5dfb62f8509f78b8aa2504689acf62e1eb5c5982d6b8b3c540519f249a52cd"
+    }
+  ],
+  "asset_requires": [
+    "Content/AI/BT_MonsterAnimEnd_BB.uasset",
+    "Content/AI/BT_MonsterAttack_BB.uasset",
+    "Content/AI/BT_MonsterCombat_BB.uasset",
+    "Content/AI/BT_MonsterDecorRuntime_BB.uasset",
+    "Content/AI/BT_MonsterDie_BB.uasset",
+    "Content/AI/BT_MonsterFull_BB.uasset",
+    "Content/AI/BT_MonsterInverterUnsupported_BB.uasset",
+    "Content/AI/BT_MonsterMixed_BB.uasset",
+    "Content/AI/BT_MonsterMulti_BB.uasset",
+    "Content/AI/BT_MonsterParityRuntime_BB.uasset",
+    "Content/AI/BT_MonsterParity_BB.uasset",
+    "Content/AI/BT_MonsterPatrol_BB.uasset",
+    "Content/AI/BT_MonsterStun_BB.uasset",
+    "Content/AI/BT_MonsterSwarm8_BB.uasset"
+  ],
+  "module_requires": [
+    {
+      "name": "UETasks",
+      "build_cs": "Source/UETasks/UETasks.Build.cs",
+      "build_deps": [
+        "Core",
+        "CoreUObject",
+        "Engine",
+        "AIModule",
+        "GameplayTasks",
+        "NavigationSystem"
+      ],
+      "registration": [
+        {
+          "file": "Source/UETasks/Private/UETasksModule.cpp",
+          "contains": "IMPLEMENT_PRIMARY_GAME_MODULE"
+        }
+      ],
+      "bt_tasks": {
+        "required": [
+          "BTTask_CastSkill",
+          "BTTask_MoveToTarget",
+          "BTTask_SelectTarget"
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "project-file",
+      "required": true,
+      "check": {
+        "type": "file_exists",
+        "path": "UETasks.uproject"
+      },
+      "why": "目标必须有自己的 .uproject（模块 UETasks 的声明所在）"
+    },
+    {
+      "id": "editor",
+      "required": false,
+      "check": {
+        "type": "ue_editor"
+      },
+      "why": "文件级预检不需要编辑器；安装后的 Asset Registry / -game 验收需要"
+    }
+  ]
+}

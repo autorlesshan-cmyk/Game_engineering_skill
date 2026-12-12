@@ -1,0 +1,11 @@
+{
+  "command": "install",
+  "ok": true,
+  "target": "/tmp/ue-mig-b",
+  "backup_dir": "/tmp/ue-verify-stash/backup-2",
+  "written": 0,
+  "unchanged": 81,
+  "total": 81,
+  "problems": [],
+  "exit": 0
+}
