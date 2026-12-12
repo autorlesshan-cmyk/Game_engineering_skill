@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "name": "示例：弓手（Archer Animation Pack）",
+    "purpose": "UE 美术验收演示资产：带骨架的角色 + 连击动作 FBX（复用 Unity 包数据）",
+    "must_keep": ["持弓姿态轮廓", "箭袋在背、弓在手的挂点关系", "94 骨骼骨架层级"]
+  },
+  "parts": [
+    { "name": "body", "independent": false, "note": "NCG_Mesh 主体 39194 三角面" },
+    { "name": "bow", "independent": true, "note": "弓 5390 三角面；UE 侧挂到手部 Socket，随骨骼跟随" },
+    { "name": "arrow", "independent": true, "note": "箭 88 三角面；发射时从弓弦 Socket 生成" },
+    { "name": "bow_holder", "independent": false, "note": "弓套 518 三角面；挂背部 Socket" }
+  ],
+  "attachments": [
+    { "name": "hand_r_bow", "parent": "hand_r", "offset": [0, 0, 0], "rotation": [0, 0, 0], "scale": 1.0,
+      "ue_socket": true, "note": "UE 侧 = 骨骼网格 hand_r Socket + AttachToComponent(SnapToTarget)，对应 Unity AttachmentPoint" },
+    { "name": "back_quiver", "parent": "spine", "offset": [0, 0.1, -0.05], "rotation": [0, 0, 0], "scale": 1.0,
+      "ue_socket": true }
+  ],
+  "support": { "type": "feet", "point": [0, 0, 0], "note": "脚底平面；承托面=脚底，不是包围盒最低点" },
+  "actions": [
+    { "name": "idle", "duration": 2.0, "loop": true, "hit_frame": null },
+    { "name": "combo_attack_02", "duration": 4.27, "loop": false, "hit_frame": null,
+      "note": "Combo_Attack_02_All.fbx：256 帧 @ 60fps；五段采样见 evidence/five_segment_Combo_Attack_02_All.json" }
+  ],
+  "budget": {
+    "triangles": 45190,
+    "materials": 4,
+    "texture_max": 2048,
+    "bones": 94
+  },
+  "quality": {
+    "silhouette": "三米外可辨认持弓角色轮廓",
+    "detail": "弓与箭袋挂点近景可读，无穿插",
+    "grounding": "双脚与承托面贴合，无浮空"
+  }
+}

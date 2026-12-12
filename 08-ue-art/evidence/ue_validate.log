@@ -1,0 +1,334 @@
+Opening shared memory
+Existing instance is the same age or newer
+LogInit: Display: Running engine for game: UETasks
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-58902052"
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.4-58902052+++UE5+Release-5.8"
+LogTrace: Display: Control listening on port 34284
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.4"
+LogCsvProfiler: Display: Metadata set : os="macOS 27.2.1 26B131"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M5"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /Users/hanzijian/Documents/ue-cpp/UETasks.uproject -ExecutePythonScript="/Users/hanzijian/Desktop/ue-art-skill/scripts/ue_validate.py /Users/hanzijian/Desktop/ue-art-skill/evidence/ue_validate_report.json --path=/Game/AI --ensure-test-cube" -unattended -nosplash -nullrhi -stdout -ScriptErrorsAreFatal""
+LogCsvProfiler: Display: Metadata set : loginid="318685762441960eb040ac9a52095e60"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/Users/hanzijian/Documents/ue-cpp/UETasks.uproject -log=/Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+LogAudio: Display: Pre-Initializing Audio Device Manager...
+LogAudio: Display: AudioInfo: 'OPUS' Registered
+LogAudio: Display: AudioInfo: 'OGG' Registered
+LogAudio: Display: AudioInfo: 'ADPCM' Registered
+LogAudio: Display: AudioInfo: 'PCM' Registered
+LogAudio: Display: AudioInfo: 'BINKA' Registered
+LogAudio: Display: AudioInfo: 'RADA' Registered
+LogAudio: Display: Audio Device Manager Pre-Initialized
+LogAssetRegistry: Display: FindShardedCacheFiles: 1 via .ref, 0 via migration fallback, 1 total
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: LoadCacheFiles: loading 1 cache files, memory-mapping=enabled
+LogConfig: Display: Loading VulkanPC ini files took 0.08 seconds
+LogConfig: Display: Loading Mac ini files took 0.08 seconds
+LogConfig: Display: Loading IOS ini files took 0.08 seconds
+LogConfig: Display: Loading Linux ini files took 0.09 seconds
+LogConfig: Display: Loading TVOS ini files took 0.09 seconds
+LogConfig: Display: Loading Unix ini files took 0.09 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.09 seconds
+LogConfig: Display: Loading Android ini files took 0.04 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.04 seconds
+LogConfig: Display: Loading Windows ini files took 0.05 seconds
+Log file: /Users/hanzijian/Library/Logs/Unreal Engine/UETasksEditor/AutoSDKInfo.txt
+.zshrc is missing. Falling back to .bash_profile.
+LogAssetRegistry: Display: Asset registry cache read as 118.5 MiB from ../../../../../../hanzijian/Documents/ue-cpp/Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_746A769B284CD3742A6CE79C5907298D.bin (memory-mapped=no, platform unsupported)
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Log is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.CSV is disabled for this application
+LogAnalytics: Display: Provider StudioTelemetry.Provider.Horde is disabled for this application
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 327b
+2026-12-12 19:25:08.967 UnrealEditor-Cmd[12289:143591] [UE4] Shutdown handler: initialize.
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=481222MiB, MaxMemoryAvailable=16384MiB
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+[2026.12.12-11.25.09:108][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resx="640"
+[2026.12.12-11.25.09:108][  0]LogCsvProfiler: Display: Metadata set : systemresolution.resy="480"
+[2026.12.12-11.25.09:109][  0]LogHAL: Display: Platform has ~ 16 GB [17179869184 / 17179869184 / 16], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+[2026.12.12-11.25.09:110][  0]LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+[2026.12.12-11.25.09:118][  0]LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+*** Recognized (0x72) family*** (28 cols X 18 rows)
+[2026.12.12-11.25.09:477][  0]LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : rhiname="Null"
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : gpu=""
+[2026.12.12-11.25.09:557][  0]LogCsvProfiler: Display: Metadata set : gpudriver=""
+[2026.12.12-11.25.09:637][  0]LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+[2026.12.12-11.25.09:637][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+[2026.12.12-11.25.09:637][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatDXT
+[2026.12.12-11.25.09:637][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+[2026.12.12-11.25.09:637][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatIntelISPCTexComp
+[2026.12.12-11.25.09:637][  0]LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+[2026.12.12-11.25.09:637][  0]LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+[2026.12.12-11.25.09:648][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+[2026.12.12-11.25.09:648][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+[2026.12.12-11.25.09:711][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+[2026.12.12-11.25.09:711][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+[2026.12.12-11.25.09:731][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+[2026.12.12-11.25.09:732][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+[2026.12.12-11.25.09:732][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+[2026.12.12-11.25.09:732][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+[2026.12.12-11.25.09:762][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+[2026.12.12-11.25.09:762][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+[2026.12.12-11.25.09:784][  0]LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+[2026.12.12-11.25.09:823][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+[2026.12.12-11.25.09:823][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+[2026.12.12-11.25.09:823][  0]LogTargetPlatformManager: Display: Building Assets For MacEditor
+[2026.12.12-11.25.10:267][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2911 MiB)
+[2026.12.12-11.25.10:268][  0]LogZenServiceInstance: Display: Launching zen utility '/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/zen service status'.
+[2026.12.12-11.25.10:726][  0]LogTemp: Display: /Applications/Xcode.app/Contents/Developer
+
+[2026.12.12-11.25.11:592][  0]LogZenServiceInstance: Display: Writing plugin version info to '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugin_versions.json'
+[2026.12.12-11.25.11:592][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/5.8/Saved/Zen/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-11.25.11:592][  0]LogZenServiceInstance: Display: Read zen version cache file from '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen.version', version: '5.8.13-202605190511-macosx-arm64-release-094f62c'
+[2026.12.12-11.25.11:592][  0]LogZenServiceInstance: Display: Installed service at '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver' is up to date
+[2026.12.12-11.25.11:593][  0]LogZenServiceInstance: Display: Launching executable '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zenserver', working dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install', data dir '/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data', args '--port 8558 --data-dir "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Data" --http asio --gc-cache-duration-seconds 1209600 --gc-interval-seconds 21600 --gc-low-diskspace-threshold 2147483648 --cache-bucket-limit-overwrites --quiet --restrict-content-types --allow-external-oidctoken-exe=false --plugins-config "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/zen_plugins_v1.json" --security-config-path "/Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/Zen/Install/security-config.json" --owner-pid 12289  --child-id Zen_12289_Startup --detach'
+[2026.12.12-11.25.11:689][  0]LogZenServiceInstance: Display: Unreal Zen Storage Server HTTP service at http://[::1]:8558 status: OK!.
+[2026.12.12-11.25.11:690][  0]LogDerivedDataCache: Display: ZenLocal: Using ZenServer HTTP service at [::1] with namespace ue.ddc. Status: OK!.
+[2026.12.12-11.25.11:694][  0]LogDerivedDataCache: Display: /Users/hanzijian/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=1982.64MBs, RandomWriteSpeed=367.57MBs. Assigned SpeedClass 'Local'
+[2026.12.12-11.25.11:695][  0]LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+[2026.12.12-11.25.11:695][  0]LogShaderCompilers: Display: No distributed shader compiler controller found
+[2026.12.12-11.25.11:695][  0]LogShaderCompilers: Display: Using 7 local workers for shader compilation
+[2026.12.12-11.25.11:695][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-cpp/Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+[2026.12.12-11.25.11:695][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-11.25.12:567][  0]LogAssetRegistry: Display: AssetDataGatherer spent 0.000s loading caches from ../../../../../../hanzijian/Documents/ue-cpp/Intermediate/CachedAssetRegistry.
+[2026.12.12-11.25.12:571][  0]LogEditorDomain: Display: EditorDomain is Disabled
+[2026.12.12-11.25.12:786][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.12.12-11.25.12:786][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.12.12-11.25.12:829][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+[2026.12.12-11.25.12:831][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.12-11.25.12:839][  0]LogTextureEncodingSettings: Display: Texture Encode Speed: FinalIfAvailable (editor).
+[2026.12.12-11.25.12:839][  0]LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+[2026.12.12-11.25.12:839][  0]LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+[2026.12.12-11.25.12:843][  0]LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+[2026.12.12-11.25.12:860][  0]LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+[2026.12.12-11.25.12:860][  0]LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+[2026.12.12-11.25.12:860][  0]LogMeshReduction: Display: No automatic mesh merging module available
+[2026.12.12-11.25.12:860][  0]LogMeshReduction: Display: No distributed automatic mesh merging module available
+[2026.12.12-11.25.12:969][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../hanzijian/Documents/ue-cpp/Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+[2026.12.12-11.25.12:969][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.12.12-11.25.12:969][  0]LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+[2026.12.12-11.25.12:969][  0]LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+[2026.12.12-11.25.13:118][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+[2026.12.12-11.25.13:119][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.149 ms
+[2026.12.12-11.25.14:465][  0]LogUdpMessaging: Display: Unicast socket bound to '0.0.0.0:65476'.
+[2026.12.12-11.25.14:465][  0]LogUdpMessaging: Display: Added local interface '192.168.124.6' to multicast group '230.0.0.1:6666'
+[2026.12.12-11.25.14:465][  0]LogUdpMessaging: Display: Added local interface '172.19.0.1' to multicast group '230.0.0.1:6666'
+[2026.12.12-11.25.14:465][  0]LogUdpMessaging: Display: Added local interface '127.0.0.1' to multicast group '230.0.0.1:6666'
+[2026.12.12-11.25.14:465][  0]LogUdpMessaging: Display: Using asynchronous task graph for message deserialization.
+[2026.12.12-11.25.14:841][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+[2026.12.12-11.25.14:844][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
+[2026.12.12-11.25.18:634][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-11.25.18:634][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:391][  0]LogAutomationTest: Error: Condition failed
+[2026.12.12-11.25.19:441][  0]LogAnalytics: Display: [UEEditor.Rocket.Release] AnalyticsET::StartSession ( APIServer = https://datarouter.ol.epicgames.com/datarouter/api/v1/public/data. AppVersion = 5.8.4-58902052+++UE5+Release-5.8 )
+[2026.12.12-11.25.19:442][  0]LogAudio: Display: Initializing Audio Device Manager...
+[2026.12.12-11.25.19:442][  0]LogAudio: Display: Loading Default Audio Settings Objects...
+[2026.12.12-11.25.19:442][  0]LogAudio: Display: No default SoundConcurrencyObject specified (or failed to load).
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: Audio Device Manager Initialized
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: Creating Audio Device:                 Id: 1, Scope: Shared, Realtime: True
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: bUseRenderScheduler set to true.
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: Audio Mixer Platform Settings:
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Sample Rate:						  48000
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Callback Buffer Frame Size Requested: 1024
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Callback Buffer Frame Size To Use:	  1024
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Number of buffers to queue:			  2
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Max Channels (voices):				  32
+[2026.12.12-11.25.19:443][  0]LogAudioMixer: Display: 	Number of Async Source Workers:		  0
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: AudioDevice MaxSources: 32
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: Audio Spatialization Plugin: None (built-in).
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: Audio Reverb Plugin: None (built-in).
+[2026.12.12-11.25.19:443][  0]LogAudio: Display: Audio Occlusion Plugin: None (built-in).
+[2026.12.12-11.25.19:443][  0]LogAudioMixerAudioUnit: Display: Bytes per submitted buffer: 8192
+[2026.12.12-11.25.19:475][  0]LogAudioMixerAudioUnit: Warning: Error querying Sample Rate: 2003332927
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Initializing audio mixer using platform API: 'CoreAudio'
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Using Audio Hardware Device Unknown
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Initializing Sound Submixes...
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Creating Master Submix 'MasterSubmixDefault'
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Creating Master Submix 'MasterReverbSubmixDefault'
+[2026.12.12-11.25.19:519][  0]LogAudioMixer: Display: Output buffers initialized: Frames=1024, Channels=2, Samples=2048, InstanceID=1
+[2026.12.12-11.25.19:527][  0]LogAudioMixer: Display: Starting AudioMixerPlatformInterface::RunInternal(), InstanceID=1
+[2026.12.12-11.25.19:530][  0]LogAudio: Display: Audio Device (ID: 1) registered with world 'Untitled'.
+[2026.12.12-11.25.19:562][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+[2026.12.12-11.25.19:593][  0]LogSourceControl: Display: Uncontrolled Changelist persistency file loaded ../../../../../../hanzijian/Documents/ue-cpp/Saved/SourceControl/UncontrolledChangelists.json
+[2026.12.12-11.25.20:497][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+[2026.12.12-11.25.21:222][  0]LogCsvProfiler: Display: Metadata set : raytracing="0"
+[2026.12.12-11.25.22:238][  0]LogCore: Display: InsightsEditor module auto-connecting to local trace server...
+[2026.12.12-11.25.22:306][  0]LogInit: Display: Engine is initialized. Leaving FEngineLoop::Init()
+[2026.12.12-11.25.22:325][  0]LogAudio: Display: Audio Device unregistered from world 'Untitled'.
+[2026.12.12-11.25.22:327][  0]LogAudio: Display: Audio Device (ID: 1) registered with world 'TestMap'.
+[2026.12.12-11.25.22:373][  0]LogPlacementMode: Display: The Asset Registry is not yet fully loaded so some placeable classes might be missing.
+[2026.12.12-11.25.22:630][  0]LogSlate: Display: Synchronously lazy loading font file '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' with subface index 0 in Game thread.
+[2026.12.12-11.25.22:630][  0]LogSlate: Display: Took 0.000118 seconds to synchronously load lazily loaded font '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' (155K) on Game thread.
+[2026.12.12-11.25.22:630][  0]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' subface 0 in Game thread.
+[2026.12.12-11.25.22:630][  0]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.12.12-11.25.23:079][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-11.25.23:105][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… took 25.264 ms
+[2026.12.12-11.25.23:105][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-11.25.23:116][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… took 11.383 ms (total: 36.648 ms)
+[2026.12.12-11.25.23:381][  1]LogAssetRegistry: Display: Starting OnFilesLoaded.Broadcast
+[2026.12.12-11.25.23:386][  1]LogPlacementMode: Display: The Asset Registry is done with its initial scan, the list of placeable classes has been updated.
+[2026.12.12-11.25.23:407][  1]LogAssetRegistry: Display: Completed OnFilesLoaded.Broadcast: 0.026s
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Synchronously lazy loading font file '../../../Engine/Content/Slate/Fonts/DroidSansFallback.ttf' with subface index 0 in Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Took 0.000458 seconds to synchronously load lazily loaded font '../../../Engine/Content/Slate/Fonts/DroidSansFallback.ttf' (3848K) on Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file '../../../Engine/Content/Slate/Fonts/DroidSansFallback.ttf' subface 0 in Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/DroidSansFallback.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Synchronously lazy loading font file '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' with subface index 0 in Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Took 0.000064 seconds to synchronously load lazily loaded font '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' (160K) on Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Freetype font face in memory successfully created with synchronously loaded raw font file '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' subface 0 in Game thread.
+[2026.12.12-11.25.23:414][  1]LogSlate: Display: Font face '../../../Engine/Content/Slate/Fonts/Roboto-Bold.ttf' subface index 0 successfully added to font face map in Game thread.
+[2026.12.12-11.25.23:458][  2]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.23:458][  2]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.23:494][  2]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.23:496][  2]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.23:514][  2]LogStreaming: Display: FlushAsyncLoading(356): 1 QueuedPackages, 0 AsyncPackages
+[2026.12.12-11.25.23:907][  2]LogContentValidation: Display: Starting to validate 32 assets (0 associated objects such as actors)
+[2026.12.12-11.25.23:908][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_DecorProbe.uasset: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:909][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_DecorProbe2.uasset: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:909][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_DecorProbeV2.uasset: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:909][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterMulti_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterMulti_BB
+[2026.12.12-11.25.23:909][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterStun_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterStun_BB
+[2026.12.12-11.25.23:909][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterParity_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterParity_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterFull_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterFull_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterDie_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterDie_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterMixed_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterMixed_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterSwarm8_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterSwarm8_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterDecorRuntime_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterDecorRuntime_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterAttack_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterAttack_BB
+[2026.12.12-11.25.23:910][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterInverterUnsupported_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterInverterUnsupported_BB
+[2026.12.12-11.25.23:914][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterPatrol_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterPatrol_BB
+[2026.12.12-11.25.23:915][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterCombat_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterCombat_BB
+[2026.12.12-11.25.23:915][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterAnimEnd_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterAnimEnd_BB
+[2026.12.12-11.25.23:915][  2]AssetCheck: Warning: [AssetLog] /Users/hanzijian/Documents/ue-cpp/Content/AI/BT_MonsterParityRuntime_BB.uasset: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterParityRuntime_BB
+[2026.12.12-11.25.24:012][  4]LogAnalytics: Display: [UEEditor.Rocket.Release] AnalyticsET::EndSession
+[2026.12.12-11.25.24:012][  4]LogAudio: Display: Beginning Audio Device Manager Shutdown (Module: AudioMixerCoreAudio)...
+[2026.12.12-11.25.24:012][  4]LogAudio: Display: Destroying 1 Remaining Audio Device(s)...
+[2026.12.12-11.25.24:012][  4]LogAudio: Display: Audio Device unregistered from world 'TestMap'.
+[2026.12.12-11.25.24:013][  4]LogAudio: Display: Shutting down audio device while 1 references to it are still alive. For more information, compile with INSTRUMENT_AUDIODEVICE_HANDLES.
+[2026.12.12-11.25.24:017][  4]LogAudio: Display: Audio Device Manager Shutdown
+[2026.12.12-11.25.24:027][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:028][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:069][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:069][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:099][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:099][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:141][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:142][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:180][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:180][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:215][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:215][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:249][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:249][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:283][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:284][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:318][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:318][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:352][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:352][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:386][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:386][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:420][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:420][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:454][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:454][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:489][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:489][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:563][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.12.12-11.25.24:563][  4]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.12.12-11.25.24:735][  4]LogShaderCompilers: Display: Exiting ShaderCompilingThread
+2026-12-12 19:25:28.937 UnrealEditor-Cmd[12289:143535] [UE4] Shutdown handler: cleanup.
+
+==== 以下为编辑器日志中的 [UE-VALIDATE] 与 Data Validation 关键行（LogPython） ====
+[2026.12.12-11.25.13:651][  0]LogPython: Python enabled via IPythonScriptPlugin::ForceEnablePythonAtRuntime: ./../Plugins/Experimental/PythonScriptPlugin/Source/PythonScriptPlugin/Private/EditorUtilities/EditorPythonExecuter.cpp(196:4) static void FEditorPythonExecuter::OnStartupModule()
+[2026.12.12-11.25.20:208][  0]LogPython: Using Python 3.11.8
+[2026.12.12-11.25.20:497][  0]LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+[2026.12.12-11.25.23:079][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-11.25.23:105][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py…… took 25.264 ms
+[2026.12.12-11.25.23:105][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… started...
+[2026.12.12-11.25.23:112][  0]LogPython: registering <class 'ControlRigWorkflows.workflow_deformation_rig_preset.provider'>
+[2026.12.12-11.25.23:116][  0]LogPython: Display: 正在运行启动脚本/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py…… took 11.383 ms (total: 36.648 ms)
+[2026.12.12-11.25.23:514][  2]LogPython: [UE-VALIDATE] engine=5.8.4-58902052+++UE5+Release-5.8 scan_path=/Game/AI report=/Users/hanzijian/Desktop/ue-art-skill/evidence/ue_validate_report.json ensure_cube=True
+[2026.12.12-11.25.23:516][  2]LogPython: [UE-VALIDATE] ensure_test_cube -> /Game/AI/SM_TestCube.SM_TestCube
+[2026.12.12-11.25.23:527][  2]LogPython: [UE-VALIDATE] registry 下 /Game/AI 共 32 个资产
+[2026.12.12-11.25.23:537][  2]LogPython: [UE-VALIDATE]   OK    SM_TestCube (StaticMesh)
+[2026.12.12-11.25.23:550][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterMulti (BehaviorTree)
+[2026.12.12-11.25.23:560][  2]LogPython: [UE-VALIDATE]   WARN  BT_DecorProbe: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:573][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterPatrol (BehaviorTree)
+[2026.12.12-11.25.23:585][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterStun (BehaviorTree)
+[2026.12.12-11.25.23:597][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterAttack (BehaviorTree)
+[2026.12.12-11.25.23:609][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterDie (BehaviorTree)
+[2026.12.12-11.25.23:621][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterSwarm8 (BehaviorTree)
+[2026.12.12-11.25.23:632][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterInverterUnsupported (BehaviorTree)
+[2026.12.12-11.25.23:643][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterDecorRuntime (BehaviorTree)
+[2026.12.12-11.25.23:654][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterAnimEnd (BehaviorTree)
+[2026.12.12-11.25.23:664][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterMixed (BehaviorTree)
+[2026.12.12-11.25.23:677][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterParity (BehaviorTree)
+[2026.12.12-11.25.23:688][  2]LogPython: [UE-VALIDATE]   WARN  BT_DecorProbe2: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:701][  2]LogPython: [UE-VALIDATE]   WARN  BT_DecorProbeV2: 行为树未设置黑板（BlackboardAsset 为空）：任务里用到黑板键时运行期会失败
+[2026.12.12-11.25.23:712][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterParityRuntime (BehaviorTree)
+[2026.12.12-11.25.23:723][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterCombat (BehaviorTree)
+[2026.12.12-11.25.23:733][  2]LogPython: [UE-VALIDATE]   OK    BT_MonsterFull (BehaviorTree)
+[2026.12.12-11.25.23:744][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterMulti_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterMulti_BB
+[2026.12.12-11.25.23:754][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterStun_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterStun_BB
+[2026.12.12-11.25.23:765][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterParity_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterParity_BB
+[2026.12.12-11.25.23:777][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterFull_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterFull_BB
+[2026.12.12-11.25.23:789][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterDie_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterDie_BB
+[2026.12.12-11.25.23:800][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterMixed_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterMixed_BB
+[2026.12.12-11.25.23:812][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterSwarm8_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterSwarm8_BB
+[2026.12.12-11.25.23:824][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterDecorRuntime_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterDecorRuntime_BB
+[2026.12.12-11.25.23:836][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterAttack_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterAttack_BB
+[2026.12.12-11.25.23:849][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterInverterUnsupported_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterInverterUnsupported_BB
+[2026.12.12-11.25.23:860][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterPatrol_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterPatrol_BB
+[2026.12.12-11.25.23:872][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterCombat_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterCombat_BB
+[2026.12.12-11.25.23:882][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterAnimEnd_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterAnimEnd_BB
+[2026.12.12-11.25.23:895][  2]LogPython: [UE-VALIDATE]   WARN  BT_MonsterParityRuntime_BB: 命名前缀不符合约定：BlackboardData 应使用 BB_ 前缀，实际名为 BT_MonsterParityRuntime_BB
+[2026.12.12-11.25.23:915][  2]LogPython: [UE-VALIDATE] EditorValidatorSubsystem: checked=32 valid=32 invalid=0 warnings=17 skipped=0 unable=0
+[2026.12.12-11.25.23:918][  2]LogPython: [UE-VALIDATE] 结构统计 class_counts={"StaticMesh": 1, "BehaviorTree": 17, "BlackboardData": 14}
+[2026.12.12-11.25.23:929][  2]LogPython: [UE-VALIDATE] 结构统计 static_meshes=1 skeletal_meshes=0
+[2026.12.12-11.25.23:941][  2]LogPython: [UE-VALIDATE]   静态网格 SM_TestCube triangles=12 vertices=24 materials=0 lods=1 sockets=['Sock_Prop']
+[2026.12.12-11.25.23:952][  2]LogPython: [UE-VALIDATE] ===DATA_VALIDATION=== 校验 32 个资产、15 通过/17 警告
+[2026.12.12-11.25.23:963][  2]LogPython: [UE-VALIDATE] REPORT_WRITTEN /Users/hanzijian/Desktop/ue-art-skill/evidence/ue_validate_report.json

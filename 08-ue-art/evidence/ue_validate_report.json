@@ -1,0 +1,263 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "path": "/Game/AI",
+  "assets_total": 32,
+  "validated": 32,
+  "passed": 15,
+  "warned": 17,
+  "errored": 0,
+  "editor_validator_subsystem": {
+    "return": 17,
+    "checked": 32,
+    "valid": 32,
+    "invalid": 0,
+    "warnings": 17,
+    "skipped": 0,
+    "unable": 0
+  },
+  "class_counts": {
+    "StaticMesh": 1,
+    "BehaviorTree": 17,
+    "BlackboardData": 14
+  },
+  "static_meshes": [
+    {
+      "name": "SM_TestCube",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 0,
+      "lods": 1,
+      "sockets": [
+        "Sock_Prop"
+      ]
+    }
+  ],
+  "skeletal_meshes": [],
+  "per_asset": [
+    {
+      "name": "SM_TestCube",
+      "class": "StaticMesh",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterMulti",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_DecorProbe",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterPatrol",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterStun",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterAttack",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterDie",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterSwarm8",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterInverterUnsupported",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterDecorRuntime",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterAnimEnd",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterMixed",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterParity",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_DecorProbe2",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_DecorProbeV2",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterParityRuntime",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterCombat",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterFull",
+      "class": "BehaviorTree",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "name": "BT_MonsterMulti_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterStun_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterParity_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterFull_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterDie_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterMixed_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterSwarm8_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterDecorRuntime_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterAttack_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterInverterUnsupported_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterPatrol_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterCombat_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterAnimEnd_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    },
+    {
+      "name": "BT_MonsterParityRuntime_BB",
+      "class": "BlackboardData",
+      "passed": true,
+      "errors": 0,
+      "warnings": 1
+    }
+  ],
+  "summary_line": "校验 32 个资产、15 通过/17 警告"
+}

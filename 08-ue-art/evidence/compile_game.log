@@ -1,0 +1,249 @@
+Setting up bundled DotNet SDK
+/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll UETasks Mac Development -project=/Users/hanzijian/Documents/ue-cpp/UETasks.uproject -NoUBA
+Log file: /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (10 physical cores, 10 logical cores)
+  Executing up to 10 processes, one per physical core
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Invalidating makefile for UETasks (ispc deleted)
+/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/MetalShaderConverter.build.cs: warning: Referenced directory '/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/include/metal_irconverter_ext' does not exist.
+Compiling with Mac SDK 27.2, minimum Target OS version 14.00
+Building UETasks...
+===== Toolchain Information =====
+Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  Apple clang version 21.0.0 (clang-2100.4.1.1) Target: arm64-apple-darwin27.2.0 Thread model: posix InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+[Adaptive Build] Excluded from UETasks unity file: UETasksModule.cpp, BTTask_MoveToTarget.cpp, BTTask_AddBlackboard.cpp, BTTask_Patrol.cpp, BTTask_HasTarget.cpp, BTTask_CastSkill.cpp, BTTask_Die.cpp, BTTask_SelectTarget.cpp, BTTask_CheckBlackboard.cpp, BTTask_CastBestSkill.cpp, BTTask_LockTarget.cpp, BTTask_IsTargetValid.cpp, BTTask_HitBox.cpp, BTTask_ReturnToSpawn.cpp, BTTask_EnterStun.cpp, BTTask_Log.cpp, BTTask_SetBlackboard.cpp, RuntimeTestRunner.cpp, TestGameMode.cpp, TargetDummy.cpp, TestAgentPawn.cpp, ArtWiringProbe.cpp, RuntimeTestRunnerL4.cpp, RuntimeTestRunnerFull.cpp, RuntimeTestRunnerParity.cpp, BTDecorator_Guard.cpp, ArtWiring.cpp, BTComposite_ReactiveSelector.cpp, BTComposite_Invert.cpp, UTSkillCooldownSubsystem.cpp, BTService_ReactiveSelectorDriver.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 37 action(s)
+  CPU 10 physical cores, 10 logical cores
+  Memory 16 GB physical, 14.17 GB/16 GB committed
+  UBA Storage capacity 40 GB
+[1/37] Compile [Apple] SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.h [NoUba]
+[2/37] Compile [Apple] BTService_ReactiveSelectorDriver.cpp [NoUba]
+[3/37] Compile [Apple] BTComposite_ReactiveSelector.cpp [NoUba]
+[4/37] Compile [Apple] BTComposite_Invert.cpp [NoUba]
+[5/37] Compile [Apple] ArtWiringProbe.cpp [NoUba]
+[6/37] Compile [Apple] BTTask_AddBlackboard.cpp [NoUba]
+[7/37] Compile [Apple] ArtWiring.cpp [NoUba]
+[8/37] Compile [Apple] BTDecorator_Guard.cpp [NoUba]
+[9/37] Compile [Apple] BTTask_CastSkill.cpp [NoUba]
+[10/37] Compile [Apple] BTTask_CheckBlackboard.cpp [NoUba]
+[11/37] Compile [Apple] BTTask_CastBestSkill.cpp [NoUba]
+[12/37] Compile [Apple] BTTask_EnterStun.cpp [NoUba]
+[13/37] Compile [Apple] BTTask_Die.cpp [NoUba]
+[14/37] Compile [Apple] BTTask_Log.cpp [NoUba]
+[15/37] Compile [Apple] BTTask_HitBox.cpp [NoUba]
+[16/37] Compile [Apple] BTTask_HasTarget.cpp [NoUba]
+[17/37] Compile [Apple] BTTask_IsTargetValid.cpp [NoUba]
+[18/37] Compile [Apple] BTTask_LockTarget.cpp [NoUba]
+[19/37] Compile [Apple] BTTask_MoveToTarget.cpp [NoUba]
+[20/37] Compile [Apple] BTTask_Patrol.cpp [NoUba]
+[21/37] Compile [Apple] BTTask_ReturnToSpawn.cpp [NoUba]
+[22/37] Compile [Apple] BTTask_SelectTarget.cpp [NoUba]
+[23/37] Compile [Apple] BTTask_SetBlackboard.cpp [NoUba]
+[24/37] Compile [Apple] RuntimeTestRunner.cpp [NoUba]
+[25/37] Compile [Apple] TargetDummy.cpp [NoUba]
+[26/37] Compile [Apple] TestAgentPawn.cpp [NoUba]
+[27/37] Compile [Apple] Module.UETasks.cpp [NoUba]
+[28/37] Compile [Apple] RuntimeTestRunnerFull.cpp [NoUba]
+[29/37] Compile [Apple] RuntimeTestRunnerParity.cpp [NoUba]
+[30/37] Compile [Apple] TestGameMode.cpp [NoUba]
+[31/37] Compile [Apple] RuntimeTestRunnerL4.cpp [NoUba]
+[32/37] Compile [Apple] UETasksModule.cpp [NoUba]
+[33/37] Compile [Apple] UTSkillCooldownSubsystem.cpp [NoUba]
+[34/37] Link [Apple] UETasks [NoUba]
+[35/37] Updating version file: /Users/hanzijian/Documents/ue-cpp/Intermediate/Build/Versions.xcconfig [NoUba]
+[36/37] ApplePostBuildSync Executing PostBuildSync [/Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks] [NoUba]
+Discovering modules, targets and source code for project...
+Adding projects for all targets...
+Adding projects for all targets took 0.25s
+Adding projects for all game projects took 0.00s
+Adding projects for all modules took 0.82s
+/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/MetalShaderConverter.build.cs: warning: Referenced directory '/Users/Shared/Epic Games/UE_5.8/Engine/Source/ThirdParty/Apple/MetalShaderConverter/include/metal_irconverter_ext' does not exist.
+Compiling with Mac SDK 27.2, minimum Target OS version 14.00
+Adding additional Xcode project info took 0.75s
+Writing project files...
+Writing xcode workspace /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace
+Writing project files... 100%
+Writing project files took 0.20s
+params: UBT_NO_POST_DEPLOY=true /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -workspace "/Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace" -scheme "UETasks" -configuration "Development" -destination generic/platform="macOS" CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION=YES  -allowProvisioningUpdates UE_XCODE_BUILD_MODE=PostBuildSync -hideShellScriptEnvironment
+No certs of truth reported, skipping certificate verification...
+Known Apple certificate for this team is installed!
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -workspace /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFiles/UETasks_Mac_UETasks.xcworkspace -scheme UETasks -configuration Development -destination generic/platform=macOS CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION=YES -allowProvisioningUpdates UE_XCODE_BUILD_MODE=PostBuildSync -hideShellScriptEnvironment
+
+Build settings from command line:
+    CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES
+    UE_XCODE_BUILD_MODE = PostBuildSync
+
+2026-12-12 19:26:17.679 xcodebuild[12786:145506] [MT] IDESchemeActionsInvocationRecord: Device <IDEOSXSupportCore.IDEMacPlaceholder: 0x79ce0b5540 (Any Mac | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+Run pre-actions
+
+SchemeAction Touch\ UBT\ generated\ tiles /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/SchemeScriptAction-dglKz0.sh
+    cd /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/
+    /bin/sh -c /var/folders/cw/tpw3q45d3y920tsmd_k78lbw0000gn/T/SchemeScriptAction-dglKz0.sh
+
+ComputePackagePrebuildTargetDependencyGraph
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'UETasks' in project 'UETasks (Mac)' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: a59c85c5d6531f4125d64dbb5fa54578
+Build description path: /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac/build/XCBuildData/a59c85c5d6531f4125d64dbb5fa54578.xcbuilddata
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/Script-1CC83B5B539471B601B9A14D.sh (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/Script-1CC83B5B539471B601B9A14D.sh
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.DependencyMetadataFileList (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.DependencyStaticMetadataFileList (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.DependencyStaticMetadataFileList
+
+MkDir /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources
+
+WriteAuxiliaryFile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/DerivedSources/Entitlements.plist (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    write-file /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/DerivedSources/Entitlements.plist
+
+MkDir /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app
+
+MkDir /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents
+
+ProcessProductPackaging /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Sandbox.Server.entitlements /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+
+    Entitlements:
+
+    {
+}
+
+    builtin-productPackagingUtility /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Sandbox.Server.entitlements -entitlements -format xml -o /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent
+
+ProcessProductPackaging /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Sandbox.Server.entitlements /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+
+    Entitlements:
+
+    {
+    "com.apple.security.app-sandbox" = 1;
+    "com.apple.security.get-task-allow" = 1;
+    "com.apple.security.network.client" = 1;
+    "com.apple.security.network.server" = 1;
+}
+
+    builtin-productPackagingUtility /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Sandbox.Server.entitlements -entitlements -format xml -o /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent
+
+ProcessProductPackagingDER /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app-Simulated.xcent.der (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /usr/bin/derq query -f xml -i /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent -o /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app-Simulated.xcent.der --raw
+
+ProcessProductPackagingDER /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/UETasks.app.xcent.der (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /usr/bin/derq query -f xml -i /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent -o /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent.der --raw
+
+MkDir /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/assetcatalog_output/unthinned (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/unthinned
+
+MkDir /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/mkdir -p /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned
+
+CpResource /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources/UEMetadata /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/UEMetadata (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/UEMetadata /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources
+
+CompileAssetCatalogVariant thinned /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /Applications/Xcode.app/Contents/Developer/usr/bin/actool /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets --compile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --enable-on-demand-resources NO --development-region English --target-device mac --minimum-deployment-target 14.00 --platform macosx
+/* com.apple.actool.compilation-results */
+/Users/hanzijian/Documents/ue-cpp/Binaries/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned
+/Users/hanzijian/Documents/ue-cpp/Binaries/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned/AppIcon.icns
+/Users/hanzijian/Documents/ue-cpp/Binaries/UETasks (Mac).build/Mac/UETasks.build/assetcatalog_output/thinned/Assets.car
+
+
+LinkAssetCatalog /Users/Shared/Epic\ Games/UE_5.8/Engine/Build/Mac/Resources/Assets.xcassets (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-linkAssetCatalog --thinned /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/thinned --thinned-dependencies /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist_unthinned --output /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources --plist-output /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources/AppIcon.icns (in target 'UETasks' from project 'UETasks (Mac)')
+note: Emplaced /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Resources/Assets.car (in target 'UETasks' from project 'UETasks (Mac)')
+
+ProcessInfoPlistFile /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Info.plist /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Info.Template.plist (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-infoPlistUtility /Users/hanzijian/Documents/ue-cpp/Build/Mac/Resources/Info.Template.plist -producttype com.apple.product-type.application -genpkginfo /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/PkgInfo -expandbuildsettings -format xml -platform macosx -additionalcontentfile /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/assetcatalog_generated_info.plist -o /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/Info.plist
+
+PhaseScriptExecution Copy\ Executable\ and\ Staged\ Data\ into\ .app /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ (Mac).build/Mac/UETasks.build/Script-1CC83B5B539471B601B9A14D.sh (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /bin/sh -c /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\\\ \\\(Mac\\\).build/Mac/UETasks.build/Script-1CC83B5B539471B601B9A14D.sh
+Copying executable and any standalone dylibs into /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/MacOS but do not overwrite unless src is newer
+Syncing /Users/hanzijian/Documents/ue-cpp/Saved/StagedBuilds/Mac to /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app/Contents/UE
+
+CodeSign /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+
+    Signing Identity:     "Sign to Run Locally"
+
+    /usr/bin/codesign --force --sign - --entitlements /Users/hanzijian/Documents/ue-cpp/Binaries/UETasks\ \(Mac\).build/Mac/UETasks.build/UETasks.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app
+/Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-RegisterExecutionPolicyException /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app
+
+Validate /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-validationUtility /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+Touch /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    /usr/bin/touch -c /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app
+
+RegisterWithLaunchServices /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app (in target 'UETasks' from project 'UETasks (Mac)')
+    cd /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac
+    builtin-lsregisterurl --record-path /Users/hanzijian/Documents/ue-cpp/Intermediate/ProjectFilesMac/build/XCBuildData/registered-launchservices.txt -- /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks.app
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Documents/ue-cpp/Binaries/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/hanzijian/Documents/ue-cpp/Binaries/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
+[37/37] WriteMetadata UETasks.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 62.72 seconds
+Output binary: /Users/hanzijian/Documents/ue-cpp/Binaries/Mac/UETasks
+Deploying UETasks Mac Development...
+Deploying now!
+
+Result: Succeeded
+Total execution time: 66.24 seconds
+Trace written to file /Users/hanzijian/Library/Application Support/Epic/UnrealBuildTool/Trace.uba with size 11.0kb

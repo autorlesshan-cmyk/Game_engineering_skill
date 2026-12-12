@@ -1,0 +1,89 @@
+[
+  {
+    "file": "/tmp/archer-work/fbx/Combo_Attack_02_All.fbx",
+    "fps": 60,
+    "meshes": [],
+    "armatures": [
+      {
+        "name": "root",
+        "bones": 94
+      }
+    ],
+    "actions": [
+      {
+        "name": "root|Take 001|BaseLayer",
+        "start": 1.0,
+        "end": 256.0,
+        "frames": 256.0
+      }
+    ]
+  },
+  {
+    "file": "/tmp/archer-work/fbx/9CG_Archer.fbx",
+    "fps": 24,
+    "meshes": [
+      {
+        "name": "Arrow_M",
+        "triangles": 88,
+        "vertices": 51,
+        "uv_layers": [
+          "map1"
+        ],
+        "materials": [
+          "lambert5"
+        ],
+        "vertex_groups": 0
+      },
+      {
+        "name": "Bow_Holder_M",
+        "triangles": 518,
+        "vertices": 301,
+        "uv_layers": [
+          "map1"
+        ],
+        "materials": [
+          "lambert4"
+        ],
+        "vertex_groups": 0
+      },
+      {
+        "name": "NCG_Mesh",
+        "triangles": 39194,
+        "vertices": 19913,
+        "uv_layers": [
+          "map1"
+        ],
+        "materials": [
+          "M_NCG"
+        ],
+        "vertex_groups": 74
+      },
+      {
+        "name": "Bow",
+        "triangles": 5390,
+        "vertices": 2837,
+        "uv_layers": [
+          "map1"
+        ],
+        "materials": [
+          "lambert3"
+        ],
+        "vertex_groups": 2
+      }
+    ],
+    "armatures": [
+      {
+        "name": "root",
+        "bones": 94
+      }
+    ],
+    "actions": [
+      {
+        "name": "root|Take 001|BaseLayer",
+        "start": 1.0,
+        "end": 2.0,
+        "frames": 2.0
+      }
+    ]
+  }
+]
