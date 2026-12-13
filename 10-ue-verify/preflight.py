@@ -96,6 +96,56 @@ def check_oneDrive(kit_dir: Path):
     return ("info", "onedrive", "不在 OneDrive 目录")
 
 
+
+
+def check_dotnet(ue_root=None):
+    """UE 的 UnrealBuildTool 是 .NET 程序：本机 .NET 版本不够时，
+    Build.bat 会误报成 "Platform Win64 is not a valid platform to build"。
+    这里提前读 UBT 的 runtimeconfig.json 拿到目标框架，再核对本机已装的运行时。"""
+    import json
+    import re
+    import subprocess
+    if not ue_root:
+        return ("info", "dotnet", "未提供引擎根目录，跳过 .NET 检查")
+    rc = Path(ue_root) / "Engine" / "Binaries" / "DotNET" / "UnrealBuildTool" / "UnrealBuildTool.runtimeconfig.json"
+    if not rc.is_file():
+        return ("info", "dotnet", "未找到 UBT runtimeconfig.json，跳过检查")
+    try:
+        cfg = json.loads(rc.read_text(encoding="utf-8"))
+        fw = cfg.get("runtimeOptions", {}).get("framework", {})
+        name = fw.get("name", "")
+        ver = str(fw.get("version", ""))
+    except Exception as exc:
+        return ("warn", "dotnet", "解析 UBT runtimeconfig 失败：%r" % exc)
+    major = ver.split(".")[0] if ver else ""
+    if not major:
+        return ("info", "dotnet", "UBT 未声明目标框架版本")
+    try:
+        out = subprocess.run(["dotnet", "--list-runtimes"], capture_output=True, text=True, timeout=60)
+        listing = (out.stdout or "") + (out.stderr or "")
+    except Exception:
+        listing = ""
+    have = set()
+    for m in re.finditer(r"Microsoft\.NETCore\.App (\d+)\.", listing):
+        have.add(int(m.group(1)))
+    if not listing:
+        return ("warn", "dotnet",
+                "无法执行 dotnet --list-runtimes（可能未装 .NET）。\n"
+                "  UE 的 UBT 需要 .NET %s，请安装：https://dotnet.microsoft.com/download/dotnet/%s.0" % (ver, major))
+    if int(major) in have:
+        return ("info", "dotnet", ".NET %s 可用（本机已有 %s）"
+                % (ver, ", ".join(str(x) + ".x" for x in sorted(have))))
+    return ("fail", "dotnet",
+            "本机 .NET 版本不足：UBT 需要 .NET %s，已装的是 %s。\n"
+            "  这正是 Build.bat 误报 'Platform Win64 is not a valid platform to build' 的原因。\n"
+            "  请安装 .NET %s SDK（不是 Runtime）：\n"
+            "    https://dotnet.microsoft.com/download/dotnet/%s.0\n"
+            "  或 winget install Microsoft.DotNet.SDK.%s\n"
+            "  装完重启，再双击 run.bat。"
+            % (ver, ", ".join(str(x) + ".x" for x in sorted(have)) or "无",
+               major, major, major))
+
+
 def check_engine(module, project_hint=None):
     """引擎探测：复用 ue-toolkit 的 ue_env。"""
     try:
@@ -124,8 +174,16 @@ def run_all(kit_dir, module=None):
         results.append(check_visual_studio())
     else:
         results.append(("info", "vs", "非 Windows 平台，跳过 Visual Studio 检查"))
+    engine = None
     if module is not None:
         results.append(check_engine(module))
+        try:
+            ue, _src = module.probe()
+            engine = (ue or {}).get("root")
+        except Exception:
+            engine = None
+    if IS_WIN:
+        results.append(check_dotnet(engine))
     failures = [r for r in results if r[0] == "fail"]
     warnings = [r for r in results if r[0] == "warn"]
     return {"ok": not failures, "results": results,

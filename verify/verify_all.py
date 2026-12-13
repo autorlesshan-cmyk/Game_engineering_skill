@@ -653,7 +653,8 @@ def find_dist_bundles(bases):
         except OSError:
             continue
         for name in names:
-            if not name.startswith("实验工具分发包"):
+            # Windows 解压可能把中文目录名弄乱码，因此也接受 ASCII 别名（dist-tool-*）
+            if not (name.startswith("实验工具分发包") or name.lower().startswith("dist-tool")):
                 continue
             path = os.path.join(base, name)
             if not os.path.isdir(path):
