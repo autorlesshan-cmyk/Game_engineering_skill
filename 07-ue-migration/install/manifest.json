@@ -4,7 +4,7 @@
     "version": "1.1.0",
     "engine": "5.8",
     "source_project": "UETasks",
-    "baseline_note": "v1.1.5 UE5.9 格式串修复后重建",
+    "baseline_note": "v1.1.7 新增 UTBtEditorTools",
     "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
   },
   "files": [
@@ -397,12 +397,20 @@
       "sha256": "39928f14fac23781a1e8533d7f3b8350c3db8b74459423c81a36149e21fdf2c5"
     },
     {
+      "path": "Source/UETasksEditor/Private/UTBtEditorTools.cpp",
+      "sha256": "9084f9089a342c0bb22308937b6b04844e627ab7c571c96b66493de0222fe29a"
+    },
+    {
       "path": "Source/UETasksEditor/Public/Art/UArtAssetTools.h",
       "sha256": "54f4d2fc2ab3f7d39b67bbaa5a9c106ca4b51e63e320a1a9e3deae6eedc185cc"
     },
     {
       "path": "Source/UETasksEditor/Public/Art/UArtAssetValidator.h",
       "sha256": "fe0e2ee6850bc7a68f846f51a4cf416e4a3834a8877b072fd092e86f70f0f836"
+    },
+    {
+      "path": "Source/UETasksEditor/Public/UTBtEditorTools.h",
+      "sha256": "fb6981dec7ef108577bcc5af7624acf292250e3668b017228c32ed6a05e8dc72"
     },
     {
       "path": "Source/UETasksEditor/UETasksEditor.Build.cs",

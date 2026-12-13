@@ -41,48 +41,74 @@ def load_tree():
         return json.load(fh)
 
 
+def _keys_via_property(bb):
+    """返回 (属性名, 数组)；5.9 上可能全部失败，交由 C++ 工具兜底。"""
+    for name in ("keys", "Keys", "blackboard_keys", "BlackboardKeys"):
+        try:
+            arr = bb.get_editor_property(name)
+            if arr is not None:
+                return name, arr
+        except Exception:
+            continue
+    return None, None
+
+
 def make_blackboard(name, keys):
     bb_path = f"{ASSET_DIR}/{name}_BB"
     if unreal.EditorAssetLibrary.does_asset_exist(bb_path):
         bb = unreal.EditorAssetLibrary.load_asset(bb_path)
     else:
-        bb = unreal.AssetToolsHelpers.get_asset_tools().create_asset(f"{name}_BB", ASSET_DIR, unreal.BlackboardData, None)
+        bb = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            f"{name}_BB", ASSET_DIR, unreal.BlackboardData, None)
 
     type_map = {"Object": "BlackboardKeyType_Object", "Float": "BlackboardKeyType_Float",
                 "Vector": "BlackboardKeyType_Vector", "Bool": "BlackboardKeyType_Bool",
                 "Int": "BlackboardKeyType_Int", "String": "BlackboardKeyType_String",
                 "Name": "BlackboardKeyType_Name", "Class": "BlackboardKeyType_Class",
                 "Rotator": "BlackboardKeyType_Rotator", "Enum": "BlackboardKeyType_Enum"}
-    bb.modify()          # 让属性变更进入事务/脏标记
-    # UE 5.9 起属性名可能区分大小写或改过名；按候选逐个尝试，全失败时给出可用 API
-    arr = None
-    _err = []
-    for _name in ("keys", "Keys", "blackboard_keys", "BlackboardKeys"):
-        try:
-            arr = bb.get_editor_property(_name)
-            if arr is not None:
-                break
-        except Exception as exc:
-            _err.append("%s: %s" % (_name, exc))
-    if arr is None:
-        _api = [n for n in dir(unreal.BlackboardData) if not n.startswith("_")][:25]
-        raise RuntimeError("找不到 BlackboardData 的 keys 属性；尝试过 %s；可用 API=%s"
-                           % ("; ".join(_err), _api))
-    have = [str(k.get_editor_property("entry_name")) for k in arr]
+    bb.modify()
+    prop_name, arr = _keys_via_property(bb)
     added = []
-    for spec_key in keys:
-        key_name = spec_key.get("key")
-        if key_name in have:
-            continue
-        cls_name = type_map.get(spec_key.get("type", "Float"), "BlackboardKeyType_Float")
-        cls = unreal.load_class(None, f"/Script/AIModule.{cls_name}")
-        entry = unreal.BlackboardEntry()
-        entry.set_editor_property("entry_name", key_name)
-        if cls:
-            entry.set_editor_property("key_type", unreal.new_object(cls, outer=bb))
-        arr.append(entry)
-        added.append(key_name)
-    bb.set_editor_property("keys", arr)
+
+    if arr is not None:
+        # 5.4~5.8 路径：直接写反射属性
+        have = [str(k.get_editor_property("entry_name")) for k in arr]
+        for spec_key in keys:
+            key_name = spec_key.get("key")
+            if key_name in have:
+                continue
+            cls_name = type_map.get(spec_key.get("type", "Float"), "BlackboardKeyType_Float")
+            cls = unreal.load_class(None, f"/Script/AIModule.{cls_name}")
+            entry = unreal.BlackboardEntry()
+            entry.set_editor_property("entry_name", key_name)
+            if cls:
+                entry.set_editor_property("key_type", unreal.new_object(cls, outer=bb))
+            arr.append(entry)
+            added.append(key_name)
+        bb.set_editor_property(prop_name, arr)
+    else:
+        # 5.9+ 路径：反射属性拿不到，走 C++ 工具（UETasksEditor 模块）直接写 UBlackboardData::Keys
+        tool = getattr(unreal, "UTBtEditorTools", None)
+        if tool is None:
+            raise RuntimeError(
+                "本引擎上拿不到 BlackboardData.keys 属性，且工程里没有 UTBtEditorTools。"
+                "请确认 UETasksEditor 模块已编译（含 Source/UETasksEditor/Private/UTBtEditorTools.cpp）。")
+        have = [str(n) for n in tool.get_blackboard_key_names(bb)]
+        for spec_key in keys:
+            key_name = spec_key.get("key")
+            if key_name in have:
+                continue
+            type_name = spec_key.get("type", "Float")
+            ok = tool.add_blackboard_key(bb, unreal.Name(key_name), unreal.Name(type_name))
+            if ok:
+                added.append(key_name)
+            else:
+                report["unsupported"].append("黑板键 %s (type=%s)" % (key_name, type_name))
+        have = [str(n) for n in tool.get_blackboard_key_names(bb)]
+        report["blackboard_keys_via_cpp"] = have
+        if not have:
+            raise RuntimeError("C++ 工具写黑板键失败：%s" % have)
+
     try:
         bb.post_edit_change()
     except Exception:
