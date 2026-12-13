@@ -1,0 +1,99 @@
+# 视觉证据 · 幸福里 5-2002（五层）· 15 房间 / 22 接口
+# case=real-rooms-5f  script=scripts/render_plan_overlay.py  version=2.5.0
+# generated_at=2026-12-13 11:56:30
+# python=3.12.14  pillow=12.3.0  script_args=scripts/render_plan_overlay.py --all
+
+## 输入
+[INPUT] plan.json: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/plan.json
+        sha256=19a44c48c9f1626c99c0a0dd73f134e415933374e8aff82986933108e5995ef5
+[INPUT] measured.json: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/measured.json
+        sha256=71339adb4d5e7bdea38eb3d6f21d2ad90b823f17f7d6d5a319922eaab5b46863
+[INPUT] drawing: /Users/hanzijian/Desktop/游戏技能集/05-素材/幸福里5-2002(2)(2).pdf
+        sha256=291be0a9756df12141b98157c12df31deb7c936f3340c54f224bfb96adcde898
+
+[CALIB] pdf_page_rotate=270 (content-stream coords are used; spec calibration defined in same space)
+## 标定交叉核对（图纸 ↔ spec.py）
+[CALIB] PASS pt_per_mm == spec.S: 0.0462255 vs 0.0462255
+[CALIB] PASS origin[0] == spec.ORIGIN_X_PT: 90.1 vs 90.1
+[CALIB] PASS origin[1] == spec.ORIGIN_Y_PT: 135.0 vs 135.0
+
+## 对位量测（图纸墙线 ↔ 白模墙体，容差 250mm）
+[ALIGN] 5F drawing_samples=7127 d2b_p50=0.2mm d2b_p95=1789.2mm d2b_le_tol=83.4% b2d_p50=0.4mm b2d_p95=83.2mm b2d_le_tol=98.7%
+[ALIGN] 5F windows p95=40.6mm le_tol=100.0% unmatched=0
+[ALIGN] 5F unmatched_built id=INT-mbathE kind=solid rect=(5608, 5727, 20882, 22053)
+
+## 接口判定
+[IFACE] total=22 pass=16 block=6 mismatch=0 missing=0
+[IFACE] 5F/5F-D01 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D02 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D03 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D04 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D05 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D06 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D07 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D08 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D09 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-D10 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-W01 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-W02 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-W03 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-W04 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-W05 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-W06 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 5F/5F-K01 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-K02 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-K03 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-K04 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-K05 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 5F/5F-K06 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+
+## 走访
+[WALK] source=Unity CharacterController 实测
+[WALK] route_points=1472
+[WALK] rooms_reached=15
+[WALK] rooms_total=15
+[WALK] stuck=0
+[WALK] nudges=0
+[WALK] sim_time_s=152.016
+
+## 图像机器校验（Pillow 解码 + 尺寸/颜色/大小断言）
+[IMAGE] overlay-real-rooms-5f.png 1800x2898 120.5KB
+[CHECK] PASS overlay-real-rooms-5f.png :: PNG 文件存在且魔数正确 :: overlay-real-rooms-5f.png
+[CHECK] PASS overlay-real-rooms-5f.png :: 文件大小≥50KB :: 120.5KB
+[CHECK] PASS overlay-real-rooms-5f.png :: Pillow 完整解码 :: 1800x2898
+[CHECK] PASS overlay-real-rooms-5f.png :: 宽度≥1600px :: 1800px
+[CHECK] PASS overlay-real-rooms-5f.png :: 高度≥1000px :: 2898px
+[CHECK] PASS overlay-real-rooms-5f.png :: 非空白像素≥2% :: 11036/144900 = 7.6%
+[CHECK] PASS overlay-real-rooms-5f.png :: 有图纸线稿数据 :: items=611
+[CHECK] PASS overlay-real-rooms-5f.png :: 图纸线稿像素（蓝）≥500 :: 6949
+[CHECK] PASS overlay-real-rooms-5f.png :: 白模墙像素（橙）≥500 :: 15575
+[CHECK] PASS overlay-real-rooms-5f.png :: 图纸线稿与白模墙同时可见 :: blue=6949 orange=15575
+[COLOR] overlay-real-rooms-5f.png :: {'blue': 6949, 'orange': 15575, 'teal': 2572, 'green': 15, 'red': 1066, 'yellow': 2318, 'purple': 1589, 'pink': 5536}
+[IMAGE] interfaces-real-rooms-5f.png 1800x2898 113.1KB
+[CHECK] PASS interfaces-real-rooms-5f.png :: PNG 文件存在且魔数正确 :: interfaces-real-rooms-5f.png
+[CHECK] PASS interfaces-real-rooms-5f.png :: 文件大小≥50KB :: 113.1KB
+[CHECK] PASS interfaces-real-rooms-5f.png :: Pillow 完整解码 :: 1800x2898
+[CHECK] PASS interfaces-real-rooms-5f.png :: 宽度≥1600px :: 1800px
+[CHECK] PASS interfaces-real-rooms-5f.png :: 高度≥1000px :: 2898px
+[CHECK] PASS interfaces-real-rooms-5f.png :: 非空白像素≥2% :: 9772/144900 = 6.7%
+[CHECK] PASS interfaces-real-rooms-5f.png :: 绿色（可通行）像素≥200 :: 2544
+[CHECK] PASS interfaces-real-rooms-5f.png :: 红色（阻挡）像素≥200 :: 1287
+[CHECK] PASS interfaces-real-rooms-5f.png :: 无黄色标记（无不一致项） :: 15
+[CHECK] PASS interfaces-real-rooms-5f.png :: 接口标注数 == 接口总数 :: 22/22
+[CHECK] PASS interfaces-real-rooms-5f.png :: 接口标注无重复 :: unique=22
+[CHECK] PASS interfaces-real-rooms-5f.png :: 无缺测接口 :: missing=0
+[COLOR] interfaces-real-rooms-5f.png :: {'blue': 0, 'orange': 1308, 'teal': 2565, 'green': 2544, 'red': 1287, 'yellow': 15, 'purple': 0, 'pink': 17}
+[IMAGE] walkthrough-real-rooms-5f.png 1800x2898 115.7KB
+[CHECK] PASS walkthrough-real-rooms-5f.png :: PNG 文件存在且魔数正确 :: walkthrough-real-rooms-5f.png
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 文件大小≥50KB :: 115.7KB
+[CHECK] PASS walkthrough-real-rooms-5f.png :: Pillow 完整解码 :: 1800x2898
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 宽度≥1600px :: 1800px
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 高度≥1000px :: 2898px
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 非空白像素≥2% :: 64811/144900 = 44.7%
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 走访轨迹像素≥500 :: route~5709
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 房间标注数 == 房间数 :: 15/15
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 有走访数据 :: unity_path
+[CHECK] PASS walkthrough-real-rooms-5f.png :: 单层有逐帧轨迹点 :: 1472
+[COLOR] walkthrough-real-rooms-5f.png :: {'blue': 3932, 'orange': 15, 'teal': 354, 'green': 145, 'red': 15, 'yellow': 0, 'purple': 5, 'pink': 1757}
+
+[RESULT] PASS all images

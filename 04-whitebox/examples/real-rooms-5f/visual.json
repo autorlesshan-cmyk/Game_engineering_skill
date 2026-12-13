@@ -1,0 +1,29 @@
+{
+  "_comment": "视觉证据配置（v2.5.0）。标定值必须与 spec.py 一致；render_plan_overlay.py 会交叉核对，不一致直接报错，不允许手工拖图对齐。",
+  "case": "real-rooms-5f",
+  "title": "幸福里 5-2002（五层）· 15 房间 / 22 接口",
+  "level": "5F",
+  "built": {"kind": "spec", "module": "spec.py"},
+  "drawing": {
+    "kind": "pdf",
+    "path": "~/Desktop/游戏技能集/05-素材/幸福里5-2002(2)(2).pdf",
+    "path_env": "WB_HAPPY_PDF",
+    "layers": {
+      "walls": ["oc1", "oc2"],
+      "windows": ["oc3"],
+      "doors": ["oc11", "oc17"],
+      "rails": ["oc4"]
+    },
+    "calibration": {
+      "origin_pt": [90.1, 135.0],
+      "pt_per_mm": 0.0462255,
+      "note": "x_mm=(x_pt-90.10)/S，z_mm=(y_pt-135.00)/S；S=0.0462255 pt/mm，原点=西外墙面/右段南外墙面；取自 spec.py 标定"
+    }
+  },
+  "walkthrough": {
+    "kind": "unity_path",
+    "path": "evidence/walkthrough.json",
+    "label": "Unity Play 连续走访实测轨迹（CharacterController 实走，非胶囊扫掠）"
+  },
+  "clip_margin_mm": 1100
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": "视觉证据配置（v2.5.0）。标定值必须与 spec.py 一致；render_plan_overlay.py 会交叉核对，不一致直接报错，不允许手工拖图对齐。",
+  "case": "schmidt-2f",
+  "title": "Schmidt-Lademann House（1958）· 两层 / 34 接口 + 楼梯",
+  "built": {"kind": "plan"},
+  "drawing": {
+    "kind": "svg",
+    "path": "source/schmidt-lademann-house-floor-plan.svg",
+    "mm_per_unit": 30.0,
+    "split_y": 360.0,
+    "below": "2F",
+    "above": "1F",
+    "floor_refs": {"1F": 680.0, "2F": 309.0},
+    "crosscheck_refs": {"1F": "Z0_G", "2F": "Z0_F"},
+    "note": "原图上下排了两层：y<360 为 FIRST FLOOR(2F)，y>=360 为 GROUND FLOOR(1F)；x_mm=x*K，z_mm=(y_ref-y)*K，K=30 mm/图元"
+  },
+  "walkthrough": {
+    "kind": "spec_route",
+    "module": "spec.py",
+    "data": "evidence/multifloor_walkthrough.json",
+    "label": "spec.expand_route() 展开的连续走访路线（134 站；Unity 实走逐腿 ok=Y，卡点 0）"
+  },
+  "clip_margin_mm": 900
+}

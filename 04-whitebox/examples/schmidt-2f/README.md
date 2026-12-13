@@ -113,10 +113,24 @@ python3 scripts/check_interfaces.py examples/schmidt-2f/plan.json examples/schmi
 | `validate_model.py` | 2D 预检（接口通道、路线穿墙/踩空、楼梯高差） |
 | `BuildWbMulti.cs` / `WbMulti.cs` | Unity 编辑期铺场景 / 播放器内实测+走访 |
 | `run_unity.sh` | 一键复现 |
-| `evidence/` | 全部实测证据 |
+| `visual.json` | 视觉证据配置（SVG 标定/图层/走访源；与 spec.py 交叉核对） |
+| `visual/` | **视觉证据**：`overlay-schmidt-2f.png`（图纸↔白模）、`interfaces-schmidt-2f.png`（接口着色）、`walkthrough-schmidt-2f.png`（走访）+ `visual-report-schmidt-2f.md` |
+| `evidence/` | 全部实测证据（含 `visual_schmidt-2f.log/.json` 机器校验日志） |
 | `measured.json` | 多层实测汇总（对账输入） |
 
-## 8. 简化项（如实标注）
+## 8. 视觉证据（v2.5.0）
+
+```bash
+python3 scripts/render_plan_overlay.py --case examples/schmidt-2f
+```
+
+- `visual/overlay-schmidt-2f.png`：图纸 SVG 线稿（蓝，半透明）叠加两层白模墙体投影（橙/窗青绿），
+  250mm 内找不到对应标黄；量测 p50 = 1F 0.6mm / 2F 0.0mm；
+- `visual/interfaces-schmidt-2f.png`：34 条接口按实测着色（绿19/红15/黄0/灰0），标注接口 ID；
+- `visual/walkthrough-schmidt-2f.png`：134 站连续路线 + 15/15 空间到达点 + 楼梯上下行用时；
+- 机器校验（Pillow 尺寸/颜色/大小/标注数断言）明细：`evidence/visual_schmidt-2f.log`。
+
+## 9. 简化项（如实标注）
 
 - 西侧凉棚/烧烤台/壁炉只做体块与地坪，不做家具、材质、软装；
 - 厨房与餐厅之间的 PASSTHRU 按开放边（图上为柜台线而非墙）；
@@ -125,8 +139,9 @@ python3 scripts/check_interfaces.py examples/schmidt-2f/plan.json examples/schmi
 - 省略二层 x=522~590, y=104~126 的壁柜隔墙（判为柜体隔板），以保持过道/浴室/卧室门连通；
 - 楼梯按图面梯段位置与长度建**直跑梯**（12 级）；1F 的 `UP` 与 2F 的 `D` 按同一部梯的两段剖切处理。
 
-## 9. 未验证项
+## 10. 未验证项
 
 - UE 侧多层**未做**（本次按要求只做 Unity 侧；`ue-whitebox-skill` 仍是单层）；
 - 图纸为 1959 年杂志草图的重绘版，尺寸由标准件反推（±5%），不是原设计尺寸；
-- 无渲染截图（batchmode + nullrhi 不渲染）；目视核对用 `parse_overlay.svg` / `model_plan.svg`。
+- 无渲染截图（batchmode + nullrhi 不渲染）；目视核对用 `parse_overlay.svg` / `model_plan.svg`，
+  以及 `visual/overlay-schmidt-2f.png`（纯几何投影，不是渲染图）。

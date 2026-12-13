@@ -1,0 +1,318 @@
+{
+ "case": "real-rooms-5f",
+ "generated_at": "2026-12-13 11:56:29",
+ "version": "2.5.0",
+ "cmd": "scripts/render_plan_overlay.py --all",
+ "layout": {
+  "width": 1800,
+  "height": 2898,
+  "scale_px_per_m": 98.68
+ },
+ "images": {
+  "overlay": {
+   "path": "overlay-real-rooms-5f.png",
+   "width": 1800,
+   "height": 2898,
+   "bytes": 123380,
+   "sha256": "4688019d94ab5484a9eebb295e0f186ad99c101d3970ad15cbc8af97732739b2",
+   "nonwhite": 11036,
+   "sample": 144900,
+   "colors": {
+    "blue": 6949,
+    "orange": 15575,
+    "teal": 2572,
+    "green": 15,
+    "red": 1066,
+    "yellow": 2318,
+    "purple": 1589,
+    "pink": 5536
+   },
+   "yellow_px": 2318,
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "overlay-real-rooms-5f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "120.5KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "1800x2898"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "1800px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "2898px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "11036/144900 = 7.6%"
+    ],
+    [
+     "有图纸线稿数据",
+     true,
+     "items=611"
+    ],
+    [
+     "图纸线稿像素（蓝）≥500",
+     true,
+     "6949"
+    ],
+    [
+     "白模墙像素（橙）≥500",
+     true,
+     "15575"
+    ],
+    [
+     "图纸线稿与白模墙同时可见",
+     true,
+     "blue=6949 orange=15575"
+    ]
+   ]
+  },
+  "interfaces": {
+   "path": "interfaces-real-rooms-5f.png",
+   "width": 1800,
+   "height": 2898,
+   "bytes": 115771,
+   "sha256": "de31644b34ace737c0047434a307939ea5ac2caf359fafcc0e85e60194d766a6",
+   "nonwhite": 9772,
+   "sample": 144900,
+   "colors": {
+    "blue": 0,
+    "orange": 1308,
+    "teal": 2565,
+    "green": 2544,
+    "red": 1287,
+    "yellow": 15,
+    "purple": 0,
+    "pink": 17
+   },
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "interfaces-real-rooms-5f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "113.1KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "1800x2898"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "1800px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "2898px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "9772/144900 = 6.7%"
+    ],
+    [
+     "绿色（可通行）像素≥200",
+     true,
+     "2544"
+    ],
+    [
+     "红色（阻挡）像素≥200",
+     true,
+     "1287"
+    ],
+    [
+     "无黄色标记（无不一致项）",
+     true,
+     "15"
+    ],
+    [
+     "接口标注数 == 接口总数",
+     true,
+     "22/22"
+    ],
+    [
+     "接口标注无重复",
+     true,
+     "unique=22"
+    ],
+    [
+     "无缺测接口",
+     true,
+     "missing=0"
+    ]
+   ]
+  },
+  "walkthrough": {
+   "path": "walkthrough-real-rooms-5f.png",
+   "width": 1800,
+   "height": 2898,
+   "bytes": 118508,
+   "sha256": "2d5726461e2696376bfe02e535fff2fd223a6d2afbe5528812828ef8cc57f91b",
+   "nonwhite": 64811,
+   "sample": 144900,
+   "colors": {
+    "blue": 3932,
+    "orange": 15,
+    "teal": 354,
+    "green": 145,
+    "red": 15,
+    "yellow": 0,
+    "purple": 5,
+    "pink": 1757
+   },
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "walkthrough-real-rooms-5f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "115.7KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "1800x2898"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "1800px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "2898px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "64811/144900 = 44.7%"
+    ],
+    [
+     "走访轨迹像素≥500",
+     true,
+     "route~5709"
+    ],
+    [
+     "房间标注数 == 房间数",
+     true,
+     "15/15"
+    ],
+    [
+     "有走访数据",
+     true,
+     "unity_path"
+    ],
+    [
+     "单层有逐帧轨迹点",
+     true,
+     "1472"
+    ]
+   ]
+  }
+ },
+ "alignment": {
+  "5F": {
+   "drawing_points": 7127,
+   "drawing_to_built": {
+    "mean": 205.3,
+    "p50": 0.2,
+    "p95": 1789.2,
+    "max": 3416.7,
+    "le_tol_pct": 83.4
+   },
+   "built_to_drawing": {
+    "mean": 13.7,
+    "p50": 0.4,
+    "p95": 83.2,
+    "max": 937.6,
+    "le_tol_pct": 98.7
+   },
+   "windows": {
+    "points": 290,
+    "p95": 40.6,
+    "le_tol_pct": 100.0,
+    "unmatched_rects": 0
+   },
+   "tol_mm": 250.0,
+   "restrict_mm": [
+    -600,
+    15465,
+    -1595,
+    22892
+   ],
+   "drawing_bbox": [
+    0.4326616261586358,
+    14864.955489935208,
+    -994.2564169127431,
+    22291.59230294967
+   ],
+   "model_bbox": [
+    0,
+    14865,
+    -995,
+    22292
+   ],
+   "unmatched_built": [
+    {
+     "rect": [
+      5608,
+      5727,
+      20882,
+      22053
+     ],
+     "id": "INT-mbathE",
+     "kind": "solid"
+    }
+   ]
+  }
+ },
+ "interfaces": {
+  "counts": {
+   "pass": 16,
+   "block": 6,
+   "mismatch": 0,
+   "missing": 0,
+   "total": 22
+  },
+  "status_count": {
+   "pass": 16,
+   "block": 6,
+   "mismatch": 0,
+   "missing": 0
+  }
+ },
+ "walk": {
+  "source": "Unity CharacterController 实测",
+  "route_points": 1472,
+  "rooms_reached": 15,
+  "rooms_total": 15,
+  "stuck": 0,
+  "nudges": 0,
+  "sim_time_s": 152.016
+ },
+ "warnings": []
+}

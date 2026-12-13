@@ -1,0 +1,369 @@
+{
+ "case": "schmidt-2f",
+ "generated_at": "2026-12-13 11:56:30",
+ "version": "2.5.0",
+ "cmd": "scripts/render_plan_overlay.py --all",
+ "layout": {
+  "width": 3000,
+  "height": 1385,
+  "scale_px_per_m": 84.38
+ },
+ "images": {
+  "overlay": {
+   "path": "overlay-schmidt-2f.png",
+   "width": 3000,
+   "height": 1385,
+   "bytes": 133552,
+   "sha256": "ddc908ae14f55e6d38588fe3664bbf6ae7b2a51ab4a688e6dd41d7f0e123d9a6",
+   "nonwhite": 7637,
+   "sample": 115000,
+   "colors": {
+    "blue": 6577,
+    "orange": 3201,
+    "teal": 5108,
+    "green": 15,
+    "red": 802,
+    "yellow": 583,
+    "purple": 2451,
+    "pink": 4156
+   },
+   "yellow_px": 583,
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "overlay-schmidt-2f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "130.4KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "3000x1385"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "3000px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "1385px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "7637/115000 = 6.6%"
+    ],
+    [
+     "有图纸线稿数据",
+     true,
+     "items=285"
+    ],
+    [
+     "图纸线稿像素（蓝）≥500",
+     true,
+     "6577"
+    ],
+    [
+     "白模墙像素（橙）≥500",
+     true,
+     "3201"
+    ],
+    [
+     "图纸线稿与白模墙同时可见",
+     true,
+     "blue=6577 orange=3201"
+    ]
+   ]
+  },
+  "interfaces": {
+   "path": "interfaces-schmidt-2f.png",
+   "width": 3000,
+   "height": 1385,
+   "bytes": 132547,
+   "sha256": "b9195a5602e81203352750730921622acf763baa45c5adb60313417a4b3152df",
+   "nonwhite": 7663,
+   "sample": 115000,
+   "colors": {
+    "blue": 0,
+    "orange": 2972,
+    "teal": 1925,
+    "green": 1905,
+    "red": 2938,
+    "yellow": 15,
+    "purple": 0,
+    "pink": 30
+   },
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "interfaces-schmidt-2f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "129.4KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "3000x1385"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "3000px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "1385px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "7663/115000 = 6.7%"
+    ],
+    [
+     "绿色（可通行）像素≥200",
+     true,
+     "1905"
+    ],
+    [
+     "红色（阻挡）像素≥200",
+     true,
+     "2938"
+    ],
+    [
+     "无黄色标记（无不一致项）",
+     true,
+     "15"
+    ],
+    [
+     "接口标注数 == 接口总数",
+     true,
+     "34/34"
+    ],
+    [
+     "接口标注无重复",
+     true,
+     "unique=34"
+    ],
+    [
+     "无缺测接口",
+     true,
+     "missing=0"
+    ]
+   ]
+  },
+  "walkthrough": {
+   "path": "walkthrough-schmidt-2f.png",
+   "width": 3000,
+   "height": 1385,
+   "bytes": 142612,
+   "sha256": "1e9744cd827a4c62e488c378c7b7349ee3312bbdec6a3fd5b53793a1ffd2068e",
+   "nonwhite": 42230,
+   "sample": 115000,
+   "colors": {
+    "blue": 3315,
+    "orange": 0,
+    "teal": 401,
+    "green": 174,
+    "red": 0,
+    "yellow": 0,
+    "purple": 3303,
+    "pink": 0
+   },
+   "checks": [
+    [
+     "PNG 文件存在且魔数正确",
+     true,
+     "walkthrough-schmidt-2f.png"
+    ],
+    [
+     "文件大小≥50KB",
+     true,
+     "139.3KB"
+    ],
+    [
+     "Pillow 完整解码",
+     true,
+     "3000x1385"
+    ],
+    [
+     "宽度≥1600px",
+     true,
+     "3000px"
+    ],
+    [
+     "高度≥1000px",
+     true,
+     "1385px"
+    ],
+    [
+     "非空白像素≥2%",
+     true,
+     "42230/115000 = 36.7%"
+    ],
+    [
+     "走访轨迹像素≥500",
+     true,
+     "route~6618"
+    ],
+    [
+     "房间标注数 == 房间数",
+     true,
+     "15/15"
+    ],
+    [
+     "有走访数据",
+     true,
+     "spec_route"
+    ],
+    [
+     "多层路线点数=实测 route_points",
+     true,
+     "134"
+    ]
+   ]
+  }
+ },
+ "alignment": {
+  "1F": {
+   "drawing_points": 1111,
+   "drawing_to_built": {
+    "mean": 223.3,
+    "p50": 0.6,
+    "p95": 2028.4,
+    "max": 3720.2,
+    "le_tol_pct": 85.5
+   },
+   "built_to_drawing": {
+    "mean": 45.1,
+    "p50": 2.2,
+    "p95": 227.5,
+    "max": 918.8,
+    "le_tol_pct": 95.4
+   },
+   "windows": {
+    "points": 398,
+    "p95": 165.2,
+    "le_tol_pct": 100.0,
+    "unmatched_rects": 0
+   },
+   "tol_mm": 250.0,
+   "restrict_mm": [
+    2454.0,
+    21057.0,
+    -480.0,
+    9558.0
+   ],
+   "drawing_bbox": [
+    3053.6000036599976,
+    20679.19956302,
+    122.40884693937687,
+    8959.208626019377
+   ],
+   "model_bbox": [
+    3054.0,
+    20457.0,
+    120.0,
+    8958.0
+   ],
+   "unmatched_built": [
+    {
+     "rect": [
+      3240.0,
+      5883.0,
+      210.0,
+      900.0
+     ],
+     "id": "1F-WALL-FP2",
+     "kind": "solid"
+    }
+   ]
+  },
+  "2F": {
+   "drawing_points": 624,
+   "drawing_to_built": {
+    "mean": 82.4,
+    "p50": 0.0,
+    "p95": 557.2,
+    "max": 1014.8,
+    "le_tol_pct": 86.2
+   },
+   "built_to_drawing": {
+    "mean": 36.9,
+    "p50": 33.0,
+    "p95": 76.2,
+    "max": 499.0,
+    "le_tol_pct": 98.5
+   },
+   "windows": {
+    "points": 454,
+    "p95": 28.6,
+    "le_tol_pct": 100.0,
+    "unmatched_rects": 0
+   },
+   "tol_mm": 250.0,
+   "restrict_mm": [
+    8742.0,
+    22500.0,
+    -1680.0,
+    9600.0
+   ],
+   "drawing_bbox": [
+    6699.199912519999,
+    21898.39953254,
+    -5.991428100621192,
+    8974.808347379378
+   ],
+   "model_bbox": [
+    9342.0,
+    21900.0,
+    -1080.0,
+    9000.0
+   ],
+   "unmatched_built": []
+  }
+ },
+ "interfaces": {
+  "counts": {
+   "pass": 19,
+   "block": 15,
+   "mismatch": 0,
+   "missing": 0,
+   "total": 34
+  },
+  "status_count": {
+   "pass": 19,
+   "block": 15,
+   "mismatch": 0,
+   "missing": 0
+  }
+ },
+ "walk": {
+  "source": "spec.expand_route()（与实测 route_points=134 一致；逐腿实测距离见 log）",
+  "route_points": 134,
+  "planned_length_m": 151.51,
+  "planned_length_excl_stair_m": 145.99,
+  "measured_length_m": 168.82,
+  "rooms_reached": 15,
+  "rooms_total": 15,
+  "stair_up_ok": true,
+  "stair_down_ok": true,
+  "stair_up_time_s": 2.31,
+  "stair_down_time_s": 2.33,
+  "stair_up_length_m": 2.76,
+  "stair_down_length_m": 2.75,
+  "stuck": 0,
+  "nudges": 0
+ },
+ "warnings": []
+}

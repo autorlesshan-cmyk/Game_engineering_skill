@@ -1,0 +1,120 @@
+# 视觉证据 · Schmidt-Lademann House（1958）· 两层 / 34 接口 + 楼梯
+# case=schmidt-2f  script=scripts/render_plan_overlay.py  version=2.5.0
+# generated_at=2026-12-13 11:56:31
+# python=3.12.14  pillow=12.3.0  script_args=scripts/render_plan_overlay.py --all
+
+## 输入
+[INPUT] plan.json: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/schmidt-2f/plan.json
+        sha256=967e45585d866ca8c75bb2c5f9c2238284e003e0a49fb11186914d63e1b15e43
+[INPUT] measured.json: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/schmidt-2f/measured.json
+        sha256=f3293bec636e1873e8fa8817f95faebee2f36f740343f0e9279a9f01ccb470ce
+[INPUT] drawing: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/schmidt-2f/source/schmidt-lademann-house-floor-plan.svg
+        sha256=82497a13ca3b69a9026a53a1b6fc5dd76e03672f722e075f95d70ec5ee28ffeb
+
+## 标定交叉核对（图纸 ↔ spec.py）
+[CALIB] PASS mm_per_unit == spec.K: 30.0 vs 30.0
+[CALIB] PASS floor_refs[1F] == spec.Z0_G: 680.0 vs 680.0
+[CALIB] PASS floor_refs[2F] == spec.Z0_F: 309.0 vs 309.0
+
+## 对位量测（图纸墙线 ↔ 白模墙体，容差 250mm）
+[ALIGN] 1F drawing_samples=1111 d2b_p50=0.6mm d2b_p95=2028.4mm d2b_le_tol=85.5% b2d_p50=2.2mm b2d_p95=227.5mm b2d_le_tol=95.4%
+[ALIGN] 1F windows p95=165.2mm le_tol=100.0% unmatched=0
+[ALIGN] 1F unmatched_built id=1F-WALL-FP2 kind=solid rect=(3240.0, 5883.0, 210.0, 900.0)
+[ALIGN] 2F drawing_samples=624 d2b_p50=0.0mm d2b_p95=557.2mm d2b_le_tol=86.2% b2d_p50=33.0mm b2d_p95=76.2mm b2d_le_tol=98.5%
+[ALIGN] 2F windows p95=28.6mm le_tol=100.0% unmatched=0
+
+## 接口判定
+[IFACE] total=34 pass=19 block=15 mismatch=0 missing=0
+[IFACE] 1F/1F-D01 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D02 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D03 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D04 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D05 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D06 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-D07 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-K01 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-K02 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-K03 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 1F/1F-W01 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W02 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W03 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W04 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W05 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W06 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W07 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-W08 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 1F/1F-S01 kind=stair expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D01 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D02 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D03 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D04 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D05 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D06 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-D07 kind=door expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-K01 kind=open expect=pass fwd=pass rev=pass status=pass id_color=可通行
+[IFACE] 2F/2F-W01 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W02 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W03 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W04 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W05 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W06 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+[IFACE] 2F/2F-W07 kind=win expect=block fwd=block rev=block status=block id_color=阻挡
+
+## 走访
+[WALK] source=spec.expand_route()（与实测 route_points=134 一致；逐腿实测距离见 log）
+[WALK] route_points=134
+[WALK] planned_length_m=151.51
+[WALK] planned_length_excl_stair_m=145.99
+[WALK] measured_length_m=168.82
+[WALK] rooms_reached=15
+[WALK] rooms_total=15
+[WALK] stair_up_ok=True
+[WALK] stair_down_ok=True
+[WALK] stair_up_time_s=2.31
+[WALK] stair_down_time_s=2.33
+[WALK] stair_up_length_m=2.76
+[WALK] stair_down_length_m=2.75
+[WALK] stuck=0
+[WALK] nudges=0
+
+## 图像机器校验（Pillow 解码 + 尺寸/颜色/大小断言）
+[IMAGE] overlay-schmidt-2f.png 3000x1385 130.4KB
+[CHECK] PASS overlay-schmidt-2f.png :: PNG 文件存在且魔数正确 :: overlay-schmidt-2f.png
+[CHECK] PASS overlay-schmidt-2f.png :: 文件大小≥50KB :: 130.4KB
+[CHECK] PASS overlay-schmidt-2f.png :: Pillow 完整解码 :: 3000x1385
+[CHECK] PASS overlay-schmidt-2f.png :: 宽度≥1600px :: 3000px
+[CHECK] PASS overlay-schmidt-2f.png :: 高度≥1000px :: 1385px
+[CHECK] PASS overlay-schmidt-2f.png :: 非空白像素≥2% :: 7637/115000 = 6.6%
+[CHECK] PASS overlay-schmidt-2f.png :: 有图纸线稿数据 :: items=285
+[CHECK] PASS overlay-schmidt-2f.png :: 图纸线稿像素（蓝）≥500 :: 6577
+[CHECK] PASS overlay-schmidt-2f.png :: 白模墙像素（橙）≥500 :: 3201
+[CHECK] PASS overlay-schmidt-2f.png :: 图纸线稿与白模墙同时可见 :: blue=6577 orange=3201
+[COLOR] overlay-schmidt-2f.png :: {'blue': 6577, 'orange': 3201, 'teal': 5108, 'green': 15, 'red': 802, 'yellow': 583, 'purple': 2451, 'pink': 4156}
+[IMAGE] interfaces-schmidt-2f.png 3000x1385 129.4KB
+[CHECK] PASS interfaces-schmidt-2f.png :: PNG 文件存在且魔数正确 :: interfaces-schmidt-2f.png
+[CHECK] PASS interfaces-schmidt-2f.png :: 文件大小≥50KB :: 129.4KB
+[CHECK] PASS interfaces-schmidt-2f.png :: Pillow 完整解码 :: 3000x1385
+[CHECK] PASS interfaces-schmidt-2f.png :: 宽度≥1600px :: 3000px
+[CHECK] PASS interfaces-schmidt-2f.png :: 高度≥1000px :: 1385px
+[CHECK] PASS interfaces-schmidt-2f.png :: 非空白像素≥2% :: 7663/115000 = 6.7%
+[CHECK] PASS interfaces-schmidt-2f.png :: 绿色（可通行）像素≥200 :: 1905
+[CHECK] PASS interfaces-schmidt-2f.png :: 红色（阻挡）像素≥200 :: 2938
+[CHECK] PASS interfaces-schmidt-2f.png :: 无黄色标记（无不一致项） :: 15
+[CHECK] PASS interfaces-schmidt-2f.png :: 接口标注数 == 接口总数 :: 34/34
+[CHECK] PASS interfaces-schmidt-2f.png :: 接口标注无重复 :: unique=34
+[CHECK] PASS interfaces-schmidt-2f.png :: 无缺测接口 :: missing=0
+[COLOR] interfaces-schmidt-2f.png :: {'blue': 0, 'orange': 2972, 'teal': 1925, 'green': 1905, 'red': 2938, 'yellow': 15, 'purple': 0, 'pink': 30}
+[IMAGE] walkthrough-schmidt-2f.png 3000x1385 139.3KB
+[CHECK] PASS walkthrough-schmidt-2f.png :: PNG 文件存在且魔数正确 :: walkthrough-schmidt-2f.png
+[CHECK] PASS walkthrough-schmidt-2f.png :: 文件大小≥50KB :: 139.3KB
+[CHECK] PASS walkthrough-schmidt-2f.png :: Pillow 完整解码 :: 3000x1385
+[CHECK] PASS walkthrough-schmidt-2f.png :: 宽度≥1600px :: 3000px
+[CHECK] PASS walkthrough-schmidt-2f.png :: 高度≥1000px :: 1385px
+[CHECK] PASS walkthrough-schmidt-2f.png :: 非空白像素≥2% :: 42230/115000 = 36.7%
+[CHECK] PASS walkthrough-schmidt-2f.png :: 走访轨迹像素≥500 :: route~6618
+[CHECK] PASS walkthrough-schmidt-2f.png :: 房间标注数 == 房间数 :: 15/15
+[CHECK] PASS walkthrough-schmidt-2f.png :: 有走访数据 :: spec_route
+[CHECK] PASS walkthrough-schmidt-2f.png :: 多层路线点数=实测 route_points :: 134
+[COLOR] walkthrough-schmidt-2f.png :: {'blue': 3315, 'orange': 0, 'teal': 401, 'green': 174, 'red': 0, 'yellow': 0, 'purple': 3303, 'pink': 0}
+
+[RESULT] PASS all images
