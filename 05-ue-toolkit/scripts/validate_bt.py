@@ -189,8 +189,17 @@ def main():
             have = []
             try:
                 have = [e.get_editor_property("entry_name") for e in bb.get_editor_property("keys")]
-            except Exception as exc:
-                report["issues"].append(f"黑板键读取失败: {exc}")
+            except Exception:
+                # UE 5.9 反射里没有 keys 属性：走 C++ 工具读（与写入路径一致）
+                tool = getattr(unreal, "UTBtEditorTools", None)
+                if tool is not None:
+                    try:
+                        have = [str(n) for n in tool.get_blackboard_key_names(bb)]
+                    except Exception as exc:
+                        report["issues"].append(f"黑板键读取失败（C++ 兜底也失败）: {exc}")
+                else:
+                    report["issues"].append(
+                        "黑板键读取失败：本引擎无 keys 属性，且工程未编译 UTBtEditorTools")
             missing = [k for k in wanted_keys if k not in have]
             if missing:
                 # UE 5.8 Python 未暴露 BlackboardKeyType 子类，键只能在编辑器里补
