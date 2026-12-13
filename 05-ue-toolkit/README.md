@@ -1,8 +1,8 @@
 # ue-toolkit
 
-> ## 状态：v1.9.0（2026-12-13）——真实骨骼动画时钟 + 骨骼 Socket 跟随：36/36 机器断言
+> ## 状态：v1.9.1（2026-12-13）——真实骨骼动画时钟 + 骨骼 Socket 跟随：36/36 机器断言
 >
-> v1.9.0 把此前标注「没做（无骨骼 FBX）」的两件事**真做真验**：
+> v1.9.1 把此前标注「没做（无骨骼 FBX）」的两件事**真做真验**：
 > **① `animEnd` 从模拟时钟换成真实骨骼动画时钟**（真实 `AnimSequence` 在 AI 的 `SkeletalMeshComponent`
 > 上 `PlayAnimation`，`AnimLength = GetPlayLength()`，`animNorm = 动画实例已播放时长/真实长度`；
 > 未配置动画资产时回退旧模拟时钟，日志带 `clock=real|simulated`）；
@@ -133,13 +133,13 @@ C++ 编译:        animEnd 3 动作 + GameMode 3 动作，Result: Succeeded，0 
 L4 机器校验:     evidence/ue_runtime_l4.log → 91/91 checks passed（四用例全 PASS）    ✅
 打包运行 8s:     macOS Development .app 跑 BT_MonsterAnimEnd，hits=4、4/4 切回 0.400  ✅
 单元测试:        生成器参数 13/13、UE 环境探测 21/21                                ✅
-v1.9.0 真实导入:  SK_Archer 97 骨骼 + WeaponSocket@hand_r 1 个；AS_Combo_02 4.250s/255 帧/60fps；
+v1.9.1 真实导入:  SK_Archer 97 骨骼 + WeaponSocket@hand_r 1 个；AS_Combo_02 4.250s/255 帧/60fps；
                  AS_Idle 10.000s/240 帧；三条资产同一 Skeleton（新进程回读）          ✅
-v1.9.0 animEnd:  clock=real play=1 animtime=1；defer 1.400s/0.329 → switch 1.700s/0.400（5/5）；
+v1.9.1 animEnd:  clock=real play=1 animtime=1；defer 1.400s/0.329 → switch 1.700s/0.400（5/5）；
                  回退 -btsimulatedfallback：clock=simulated play=0（旧路径仍在）      ✅
-v1.9.0 Socket:   SK_Archer WeaponSocket@hand_r 挂道具播放 AS_Combo_02：10 采样
+v1.9.1 Socket:   SK_Archer WeaponSocket@hand_r 挂道具播放 AS_Combo_02：10 采样
                  max_disp=214.295cm、max_error=0.000000cm（阈值 1e-3）、PASS=1        ✅
-v1.9.0 机器校验: scripts/verify_realanim.py → 36/36 PASS                              ✅
+v1.9.1 机器校验: scripts/verify_realanim.py → 36/36 PASS                              ✅
 ```
 
 逐层通过标准与未验证项见 `docs/acceptance-matrix.md`。
@@ -161,12 +161,12 @@ v1.9.0 机器校验: scripts/verify_realanim.py → 36/36 PASS                  
   其中 `ReactiveSelector`/`Guard` 是**等价替代**（用 UE 装饰器条件 + 组合节点/装饰器机制），语义差异见 `docs/ue-mapping.md`；
 - ~~动画同步没有实现~~ → **已补**：v1.6.0 `CastSkill` 支持 `animEnd`（收招挂起到动画进度到点），
   实测切回进度 0.400；
-- ~~UE 侧没有真实动画资产~~ → **已解决**：v1.9.0 真实导入 94 骨骼 Archer FBX（UE RefSkeleton 97），
+- ~~UE 侧没有真实动画资产~~ → **已解决**：v1.9.1 真实导入 94 骨骼 Archer FBX（UE RefSkeleton 97），
   `animEnd` 走真实播放时钟（`clock=real animtime=1`），回退路径保留；
 - ~~打包后运行未验证~~ → **已验**：v1.6.0 macOS Development 打包产物跑通（见 `docs/acceptance-matrix.md` L5）；
-- **只做单节点 `PlayAnimation`**：AnimBP 状态机 / Montage / Notify / Retarget 未验（v1.9.0 边界）；
+- **只做单节点 `PlayAnimation`**：AnimBP 状态机 / Montage / Notify / Retarget 未验（v1.9.1 边界）；
 - **`CastBestSkill` 未接真实动画**：多技能各自绑定不同剪辑未验；
-- **打包后真实动画未验**：v1.9.0 真实动画只在编辑器 `-game -nullrhi` 跑过，打包证据仍是 v1.6.0 模拟时钟；
+- **打包后真实动画未验**：v1.9.1 真实动画只在编辑器 `-game -nullrhi` 跑过，打包证据仍是 v1.6.0 模拟时钟；
 - **多骨骼 Socket / 多剪辑未验**：只验证 `WeaponSocket@hand_r` + `AS_Combo_02`，Socket 旋转跟随未断言；
 - **`animEnd` 的强制切回分支**（`reason=skill-end`）只有代码路径，运行期未构造"剪辑比技能长"用例；
 - **Windows 打包 / Shipping / 签名公证未验**：只做了 macOS Development；

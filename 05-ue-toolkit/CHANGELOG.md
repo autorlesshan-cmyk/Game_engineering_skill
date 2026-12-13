@@ -1,3 +1,24 @@
+## 1.9.1 — Windows + UE 5.9 兼容（2026-12-13）
+
+Windows 侧首次在 **UE 5.9** 上跑通四条验收线（同一套件版本，单次运行 4/4 PASS）。
+
+### 修复
+- **格式串编译错误**：UE 5.9 编译期校验 `TCheckedFormatString` 变严格，`UE_ARRAY_COUNT`
+  用 `%d` 打印报 C7595 → 加 `static_cast<int32>`（WbProbeRunner 2 处）。
+- **黑板键反射不可用**：5.9 上 `BlackboardData.get_editor_property("keys")` 报
+  `Failed to find property 'keys'` → 新增编辑器模块工具 **`UTBtEditorTools`**
+  （`AddBlackboardKey` / `GetBlackboardKeyNames`），生成与校验两条路径都改为
+  "先试反射属性，失败走 C++ 直接写 `UBlackboardData::Keys`"。
+
+### 环境前置（Windows）
+- .NET 10（UBT 运行需要；缺了会误报 `Platform Win64 is not a valid platform`）
+- Windows SDK 10.0.22621.0（UE 5.9 要求；缺了会报 `SDK validation failed`）
+- Visual Studio 2022 + MSVC
+
+### 证据
+- `docs/windows-verification/UE-Windows-UE5.9-4of4-20261213-170631.md`
+  （编译 56s、四条线全 PASS、套件版本 20261213-1659）
+
 # 变更记录
 
 ## 1.9.0 — 真实骨骼动画时钟 + 骨骼 Socket 跟随（真跑真验，36/36 机器断言）
