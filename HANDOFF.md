@@ -49,7 +49,7 @@ Windows 上的目录约定：仓库 clone 到 `D:\game-engineering-skill\`，验
 |---|---|
 | .NET 版本 | 已装 .NET 10，UBT 能启动 |
 | 引擎完整性 | UE 5.9 安装完整（Build.version / UnrealEditor.modules 都在） |
-| **当前卡点** | **缺 Windows SDK 10.0.22621.0** |
+| **当前卡点** | ~~缺 Windows SDK~~ 已装；现在卡 **5.9 编译期格式串检查**（已修 2 处 + 清单重建，待验证） |
 
 UBT 原话：
 
@@ -58,7 +58,17 @@ Platform Win64 is not a valid platform to build. SDK validation failed:
   Sdk: not found. Required version 10.0.22621.0.
 ```
 
-**修复**：Visual Studio Installer → 修改 → 单个组件 → 勾选 `Windows 11 SDK (10.0.22621.0)`。
+**已修复**：装上 Windows 11 SDK 10.0.22621.0 后 UBT 正常启动。
+
+**新卡点（2026-12-13 15:03 报告）**：UE 5.9 编译期格式串校验报错
+
+```
+WbProbeRunner.cpp(153): error C7595: TCheckedFormatStringPrivate<...,int,unsigned __int64>
+```
+
+**已修**：`UE_ARRAY_COUNT` 用 `%d` 打印的两处加 `static_cast<int32>`；迁移清单按新源码重建（v1.1.5）；
+UE 白盒验收的 Unity 包参照改为相对定位（打包布局可用），`skills.tsv`/`git tag` 断言在分发副本里跳过。
+本地（UE 5.8）编译与 24/24 断言已复验通过。
 
 装完后在 `D:\skill-verify-all\` 双击 `run-all.bat`，UE 部分预计还要处理 **5.8 → 5.9 的 API 差异**（我们的代码按 5.8 写）。
 

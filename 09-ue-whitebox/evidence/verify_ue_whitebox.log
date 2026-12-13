@@ -1,5 +1,5 @@
-# UE 关卡白盒验收 2026-12-13 03:47:58
-skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill
+# UE 关卡白盒验收 2026-12-13 15:19:27
+skill_root=/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-whitebox-skill
 [PASS] 包结构 — 12 个必需文件齐全
 [PASS] plan.json 与 Unity 包逐字节一致 — sha256=19a44c48c9f1…
 [PASS] measured.json 22 接口双向实测+证据 — 22 条全部与期望一致

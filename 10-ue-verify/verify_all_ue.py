@@ -180,6 +180,8 @@ def base_env(ue, project_dir):
     if ue.get("editor"):
         env["UE_BIN"] = str(ue["editor"])
     env["UE_PROJECT"] = str(Path(project_dir) / "UETasks.uproject")
+    # 分发副本不含 .git：让"git tag / skills.tsv"这类仓库级断言显式跳过而不是失败
+    env.setdefault("WB_NO_GIT", "1")
     return env
 
 

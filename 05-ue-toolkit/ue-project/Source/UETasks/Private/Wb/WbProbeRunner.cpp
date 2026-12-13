@@ -150,9 +150,9 @@ void AWbProbeRunner::RunMeasurement()
 				S.Name, bHit ? TEXT("block") : TEXT("LEAK"), *Blocker, Center.X, Center.Y);
 			UE_LOG(LogTemp, Log, TEXT("[WBPROBE] SOLID %s -> %s"), S.Name, bHit ? TEXT("block") : TEXT("LEAK"));
 		}
-		SolidLog += FString::Printf(TEXT("合计 %d/%d 判阻挡\n"), Ok, UE_ARRAY_COUNT(Solids));
+		SolidLog += FString::Printf(TEXT("合计 %d/%d 判阻挡\n"), Ok, static_cast<int32>(UE_ARRAY_COUNT(Solids)));
 		FFileHelper::SaveStringToFile(SolidLog, *(EvDir / TEXT("5F-SOLID-selftest.txt")), FFileHelper::EEncodingOptions::ForceUTF8);
-		UE_LOG(LogTemp, Log, TEXT("[WBPROBE] 实墙自检 %d/%d"), Ok, UE_ARRAY_COUNT(Solids));
+		UE_LOG(LogTemp, Log, TEXT("[WBPROBE] 实墙自检 %d/%d"), Ok, static_cast<int32>(UE_ARRAY_COUNT(Solids)));
 	}
 
 	// ---- 22 接口双向实测 ----

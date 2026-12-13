@@ -4,7 +4,7 @@
     "version": "1.1.0",
     "engine": "5.8",
     "source_project": "UETasks",
-    "baseline_note": "v1.1.4 WITH_EDITOR 修复后重建",
+    "baseline_note": "v1.1.5 UE5.9 格式串修复后重建",
     "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
   },
   "files": [
@@ -230,7 +230,7 @@
     },
     {
       "path": "Source/UETasks/Private/Wb/WbProbeRunner.cpp",
-      "sha256": "df4fd5e89ce0dbd2b5ca3a26ad696ee4a7866693c70deef2bdc975dd33367465"
+      "sha256": "966968736f1ee3037b412a7176d5581990030a64b74249245da3aa3965faba4c"
     },
     {
       "path": "Source/UETasks/Private/Wb/WbWalkerPawn.cpp",
