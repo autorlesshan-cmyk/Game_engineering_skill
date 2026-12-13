@@ -7,6 +7,6 @@ PASS 结构统计：静态网格 SM_TestCube tris=12 verts=24 mats=0 lods=1 sock
 PASS 制作单校验 check_recipe.py | OK: assets/recipe.example.json（0 个警告）
 PASS Blender FBX 结构审计 | 网格=4 骨架=2（骨骼=[94, 94]） 动作=2
 PASS 五段动作采样（起/触达/极值/回收/结束） | keys=['start', 'contact', 'extreme', 'recover', 'end'] frames=[10, 71, 80, 81, 256] clip=Combo_Attack_02_All fps=60.0 bones=94
-PASS 五段动作采样 PNG | /Users/hanzijian/Desktop/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.png（228606 字节）
+PASS 五段动作采样 PNG | /Users/hanzijian/Desktop/游戏技能集/01-代码/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.png（228606 字节）
 
 RESULT: 10 PASS / 0 FAIL

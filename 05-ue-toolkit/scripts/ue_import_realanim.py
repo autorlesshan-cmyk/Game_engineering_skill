@@ -4,7 +4,7 @@
 
 素材来源（可用环境变量覆盖）：
     ARCHER_FBX_DIR   含 9CG_Archer.fbx / Combo_Attack_02_All.fbx / Idle.fbx 的目录
-                     默认 /tmp/archer-fbx（由 ~/Desktop/Archer Animation Pack 1.0.unitypackage 解包得到）
+                     默认 /tmp/archer-fbx（由 ~/Desktop/游戏技能集/05-素材/Archer Animation Pack 1.0.unitypackage 解包得到）
 
 导入目标：
     /Game/Archer/SK_Archer    ← 9CG_Archer.fbx（骨骼网格 + Skeleton）
@@ -445,7 +445,7 @@ def main(argv):
         expected = frames / fps if fps > 0 else -1.0
         REPORT["checks"]["combo_length_matches_frames_over_fps"] = abs(combo["stats"]["length"] - expected) < 0.02
         REPORT["checks"]["combo_expected_length"] = round(expected, 4)
-        REPORT["checks"]["five_segment_duration_s"] = 4.25  # ~/Desktop/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.json
+        REPORT["checks"]["five_segment_duration_s"] = 4.25  # ~/Desktop/游戏技能集/01-代码/ue-art-skill/evidence/five_segment_Combo_Attack_02_All.json
         REPORT["checks"]["combo_matches_five_segment"] = abs(combo["stats"]["length"] - 4.25) < 0.05
         REPORT["checks"]["bones_near_94"] = 90 <= entry["stats"]["bones"] <= 100
         log("checks combo_len=%.4f expected=%.4f five_segment=4.25 bones=%d" % (

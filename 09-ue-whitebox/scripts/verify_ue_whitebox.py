@@ -31,13 +31,13 @@ from pathlib import Path
 
 DEFAULT_UNITY_PLAN = (
     os.environ.get("WB_UNITY_PLAN", "").strip()
-    or os.path.join(os.path.expanduser("~/Desktop/plan-to-playable-whitebox-v2"),
+    or os.path.join(os.path.expanduser("~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2"),
                     "examples/real-rooms-5f/plan.json"))
 DEFAULT_SKILLS_TSV = (
     os.environ.get("WB_SKILLS_TSV", "").strip()
     or os.path.expanduser("~/Desktop/game-engineering-skill/skills.tsv"))
 
-UNITY_ROOT = os.path.expanduser("~/Desktop/plan-to-playable-whitebox-v2")
+UNITY_ROOT = os.path.expanduser("~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2")
 DEFAULT_UNITY_MULTI = (
     os.environ.get("WB_UNITY_MULTI", "").strip()
     or os.path.join(UNITY_ROOT, "examples/schmidt-2f"))

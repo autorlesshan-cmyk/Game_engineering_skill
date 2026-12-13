@@ -216,4 +216,4 @@ python3 scripts/check_interfaces.py examples/schmidt-2f/plan.json examples/schmi
 - `references/case-same-plan.md`：同一张图纸、两个引擎的对照案例（单层 22 接口 + **两层 34 接口/楼梯/走访**
   Unity vs UE 对照表 + 不一致项解释）。
 - `scripts/check_interfaces.py`：引擎无关对账脚本（与 Unity 包同文件）。
-- Unity 孪生包 `~/Desktop/plan-to-playable-whitebox-v2/`：标定/追线/取证过程与 rooms.md 全记录。
+- Unity 孪生包 `~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/`：标定/追线/取证过程与 rooms.md 全记录。

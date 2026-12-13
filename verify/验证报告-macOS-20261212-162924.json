@@ -3,7 +3,7 @@
   "tool": {
     "name": "skill-verify-kit",
     "version": "1.2",
-    "script": "/Users/hanzijian/Desktop/skill-verify-kit/verify_all.py"
+    "script": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/verify_all.py"
   },
   "generated_at": "2026-12-12T16:29:24+08:00",
   "generated_at_local": "2026-12-12 16:29:24 +0800",
@@ -27,7 +27,7 @@
       "install_root": "/Applications/Unity/Hub/Editor/2022.3.62f3c1",
       "mono_dir": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MonoBleedingEdge/bin",
       "source": "common",
-      "probe": "/Users/hanzijian/Desktop/behavior-skill-v2/scripts/unity_env.py",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2/scripts/unity_env.py",
       "raw": {
         "ok": true,
         "platform": "macOS",
@@ -49,7 +49,7 @@
       "version": "5.3",
       "path": "/Users/hanzijian/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender",
       "source": "common",
-      "probe": "/Users/hanzijian/Desktop/natural-language-game-art-v2/scripts/blender_env.py",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/natural-language-game-art-v2/scripts/blender_env.py",
       "raw": {
         "ok": true,
         "platform": "macOS",
@@ -67,7 +67,7 @@
       "path": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
       "root": "/Users/Shared/Epic Games/UE_5.8",
       "source": "common",
-      "probe": "/Users/hanzijian/Desktop/ue-toolkit/scripts/ue_env.py",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-toolkit/scripts/ue_env.py",
       "raw": {
         "ok": true,
         "platform": "macOS",
@@ -260,8 +260,8 @@
       "summary": "34/34 个文件与清单一致",
       "synthetic": false,
       "output_tail": [
-        "校验目录：/Users/hanzijian/Desktop/实验工具分发包",
-        "校验清单：/Users/hanzijian/Desktop/实验工具分发包/分发校验清单.json（34 条）",
+        "校验目录：/Users/hanzijian/Desktop/游戏技能集/实验数据/实验工具分发包",
+        "校验清单：/Users/hanzijian/Desktop/游戏技能集/实验数据/实验工具分发包/分发校验清单.json（34 条）",
         "",
         "清单外 3 项（仅提示，不改变一致性结论）：",
         "  - 同步工具运行记录/窗口运行-2bd29a38258740d6a5234ac04d13dc84/地址.json",
@@ -498,7 +498,7 @@
   "exit_code": 0,
   "duration_sec": 53.243,
   "report": {
-    "markdown": "/Users/hanzijian/Desktop/skill-verify-kit/验证报告-macOS-20261212-162924.md",
-    "json": "/Users/hanzijian/Desktop/skill-verify-kit/验证报告-macOS-20261212-162924.json"
+    "markdown": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/验证报告-macOS-20261212-162924.md",
+    "json": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/验证报告-macOS-20261212-162924.json"
   }
 }

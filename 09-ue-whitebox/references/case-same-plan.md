@@ -1,8 +1,8 @@
 # 案例：同一张图纸、两个引擎 —— 幸福里 5-2002（五层）整层白盒
 
-> 图纸：`~/Desktop/幸福里5-2002(2)(2).pdf`（矢量 PDF，AutoCAD 出图）
-> Unity 孪生包：`~/Desktop/plan-to-playable-whitebox-v2/examples/real-rooms-5f/`（skills.tsv #04）
-> 本包（UE）：`~/Desktop/ue-whitebox-skill/`（skills.tsv #09）
+> 图纸：`~/Desktop/游戏技能集/05-素材/幸福里5-2002(2)(2).pdf`（矢量 PDF，AutoCAD 出图）
+> Unity 孪生包：`~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/`（skills.tsv #04）
+> 本包（UE）：`~/Desktop/游戏技能集/01-代码/ue-whitebox-skill/`（skills.tsv #09）
 > 结论先行：**两引擎用同一份冻结清单、同一份对账脚本、同一份坐标数据，22 接口双向实测逐条一致，
 > 对账各自 exit 0；走访均 15/15 房间、0 卡死，模拟用时相差 <1%。**
 >
@@ -124,7 +124,7 @@
 > 图：**Schmidt-Lademann house floor plan**（Frank-Peter Schmidt-Lademann，CC BY-SA 4.0，
 > [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Schmidt-Lademann_house_floor_plan.svg)，
 > 1958 年 Iwan Iwanoff 设计；矢量 SVG，含 1F/2F 两张平面与 UP/D 楼梯箭头）
-> Unity 孪生包：`~/Desktop/plan-to-playable-whitebox-v2/examples/schmidt-2f/`（v2.4.0）
+> Unity 孪生包：`~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/schmidt-2f/`（v2.4.0）
 > 本包（UE）：`examples/schmidt-2f/`（v1.1.0）
 > 结论先行：两引擎用**同一份** `spec.py`（唯一数据源）与 `plan.json`（sha256 `967e4558…` 逐字节一致）、
 > **同一个** `check_interfaces.py`（多层版逐字节一致）；**34 接口双向实测逐条一致**（18 pass + 15 block +

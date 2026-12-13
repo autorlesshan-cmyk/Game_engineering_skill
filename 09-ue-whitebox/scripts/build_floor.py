@@ -19,7 +19,7 @@
     6. 保存 /Game/Maps/Wb5F，写 evidence/build_floor.log + build_floor.json。
 
 环境变量：
-    WB_UE_OUT  输出根（默认 ~/Desktop/ue-whitebox-skill）
+    WB_UE_OUT  输出根（默认 ~/Desktop/游戏技能集/01-代码/ue-whitebox-skill）
     WB_SPEC    Unity spec.py 路径（默认 Unity 包 examples/real-rooms-5f/spec.py）
 """
 import json
@@ -29,9 +29,9 @@ import traceback
 
 import unreal
 
-OUT = os.environ.get("WB_UE_OUT", os.path.expanduser("~/Desktop/ue-whitebox-skill"))
+OUT = os.environ.get("WB_UE_OUT", os.path.expanduser("~/Desktop/游戏技能集/01-代码/ue-whitebox-skill"))
 DEFAULT_SPEC = os.path.expanduser(
-    "~/Desktop/plan-to-playable-whitebox-v2/examples/real-rooms-5f/spec.py")
+    "~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/spec.py")
 SPEC_PATH = os.environ.get("WB_SPEC", DEFAULT_SPEC)
 
 EVIDENCE = os.path.join(OUT, "evidence")

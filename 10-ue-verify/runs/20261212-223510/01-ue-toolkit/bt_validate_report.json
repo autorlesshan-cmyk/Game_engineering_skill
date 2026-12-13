@@ -1,5 +1,5 @@
 {
-  "spec": "/Users/hanzijian/Desktop/ue-verify-kit/runs/20261212-223510/01-ue-toolkit/monster_melee.json",
+  "spec": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-verify-kit/runs/20261212-223510/01-ue-toolkit/monster_melee.json",
   "asset": "/Game/AI/BT_MonsterMelee",
   "checks": [
     {

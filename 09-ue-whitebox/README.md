@@ -45,7 +45,7 @@
 `WbProbeRunner`/`WbWalkerPawn`，PythonScriptPlugin 已启用）、Unity 孪生包在默认路径。
 
 ```bash
-cd ~/Desktop/ue-whitebox-skill
+cd ~/Desktop/游戏技能集/01-代码/ue-whitebox-skill
 UE="/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd"
 PJ=~/Documents/ue-cpp/UETasks.uproject
 

@@ -96,7 +96,7 @@ python3 scripts/gen_manifest.py <目录> --flat -o <清单.json>
 在真实分发包目录（34 条清单）上运行：
 
 ```text
-$ python3 scripts/check_dist.py ~/Desktop/实验工具分发包
+$ python3 scripts/check_dist.py ~/Desktop/游戏技能集/实验数据/实验工具分发包
 校验目录：.../实验工具分发包
 校验清单：.../实验工具分发包/分发校验清单.json（34 条）
 

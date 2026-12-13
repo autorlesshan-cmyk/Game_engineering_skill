@@ -54,7 +54,7 @@
 ### 生成 → 校验 → 依赖（`run_ue.py` 一键三步）
 
 ```bash
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_full.json /Game/AI
 # 1/3 生成行为树 rc=0
 # 2/3 校验结构 rc=0
@@ -271,7 +271,7 @@ v1.5.0 补完最后 9 个节点：`SetBlackboard` / `CheckBlackboard` / `AddBlac
 ### 生成 → 校验（两棵树全 true）
 
 ```bash
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_parity.json /Game/AI
 ## bt_build_report.json:    ok=True issues=[]（unsupported=[] warnings=[]）
 ## bt_validate_report.json: ok=True，13/13 全 true
@@ -385,7 +385,7 @@ UE 侧没有真实 Animator，用**可测动画时钟** `animNorm = 施放经过
 ### 生成 → 校验（animEnd 树）
 
 ```bash
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_animend.json /Game/AI
 ## bt_build_report.json:    ok=True issues=[]（props_applied 有 anim_end=0.4 / anim_clip_name=Combo_Attack_02_All / anim_length=4.25）
 ## bt_validate_report.json: ok=True，10/10（含 "CastSkill animEnd 参数跨进程一致"）
@@ -619,7 +619,7 @@ v1.7.0 的 L4 Multi 只验了 4 AI / 10s（`casts=13 hits=13 minDist=169.7`）�
 ### 生成 → 校验（8 AI 对位树）
 
 ```bash
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_swarm8.json /Game/AI
 # 1/3 生成 rc=0 / 2/3 校验 rc=0 / 3/3 依赖 rc=0
 # bt_build_report.json:    ok=True issues=[]
@@ -652,7 +652,7 @@ DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_swarm8_report.json" \
   -game -nullrhi -unattended -nosplash -stdout
 
 # 3) 机器校验
-cd ~/Desktop/ue-toolkit && python3 scripts/verify_swarm8.py
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit && python3 scripts/verify_swarm8.py
 ```
 
 - 8 只 AI 出生在 Dummy（`(2000,2000,0)`）半径 600 的 8 等分圆上，行为树按 `0.8s` 错开启动
@@ -734,7 +734,7 @@ v1.9.0 把此前标注「没做（无骨骼 FBX）」的两件事**真做真验*
 
 ### 素材与导入（真 FBX 进 UE）
 
-素材：`~/Desktop/Archer Animation Pack 1.0.unitypackage`（172 MB）解包后的 3 个 FBX，
+素材：`~/Desktop/游戏技能集/05-素材/Archer Animation Pack 1.0.unitypackage`（172 MB）解包后的 3 个 FBX，
 放在 `/tmp/archer-fbx/`（`ARCHER_FBX_DIR` 可覆盖）：
 
 | 文件 | 字节 | 用途 |
@@ -854,7 +854,7 @@ defer（animNorm=0.329）→ **switch（animNorm=0.400，目标 0.400±0.05）**
 ### 机器校验
 
 ```bash
-cd ~/Desktop/ue-toolkit && python3 scripts/verify_realanim.py
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit && python3 scripts/verify_realanim.py
 # PASS 36 / FAIL 0（退出码 0）
 ```
 

@@ -36,7 +36,7 @@ import unreal
 SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.environ.get("WB_UE_OUT", os.path.join(SKILL_ROOT, "examples", "schmidt-2f"))
 DEFAULT_SPEC = os.path.expanduser(
-    "~/Desktop/plan-to-playable-whitebox-v2/examples/schmidt-2f/spec.py")
+    "~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/schmidt-2f/spec.py")
 SPEC_PATH = os.environ.get("WB_SPEC", DEFAULT_SPEC)
 EVIDENCE = os.path.join(OUT, "evidence")
 MAP_PATH = "/Game/Maps/WbMulti2F"

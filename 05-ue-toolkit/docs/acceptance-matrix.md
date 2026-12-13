@@ -34,7 +34,7 @@
 ### 怎么验
 
 ```bash
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 python3 run_ue.py ~/Documents/ue-cpp/UETasks.uproject trees/monster_animend.json /Game/AI
 # 1/3 生成 → 2/3 校验 → 3/3 依赖，三步 rc=0
 ```
@@ -210,7 +210,7 @@ UE="/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd"
 PROJ="$HOME/Documents/ue-cpp/UETasks.uproject"
 
 # 1) 导入真实骨骼 FBX（幂等；从 unitypackage 解包到 /tmp/archer-fbx）
-cd ~/Desktop/ue-toolkit
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit
 "$UE" "$PROJ" -ExecutePythonScript="scripts/ue_import_realanim.py /tmp/realanim/import_report.json" \
   -unattended -nosplash -nullrhi -stdout
 
@@ -282,7 +282,7 @@ DSH_RUN_SECONDS=5 DSH_DESTROY_AT=-1 DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_
   -game -nullrhi -unattended -nosplash -stdout
 
 # 3) 机器校验（4 个用例的日志拼在 evidence/ue_runtime_l4.log）
-cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit && python3 scripts/verify_l4_evidence.py
 ```
 
 本轮四个用例参数：

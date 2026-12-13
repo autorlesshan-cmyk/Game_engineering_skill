@@ -231,7 +231,7 @@ def line_whitebox(env, project_dir, pkg, workdir, timeout, temp_base=None):
     """ue-whitebox-skill：证据断言 + Unity 孪生计划对账（外部参照缺失时用随包参照）。"""
     env = dict(env)
     default_plan = os.path.expanduser(
-        "~/Desktop/plan-to-playable-whitebox-v2/examples/real-rooms-5f/plan.json")
+        "~/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/plan.json")
     kit_plan = KIT / "references" / "plan-to-playable-whitebox-v2" / "examples" / \
         "real-rooms-5f" / "plan.json"
     if not Path(default_plan).is_file() and kit_plan.is_file():

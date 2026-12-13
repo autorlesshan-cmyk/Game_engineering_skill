@@ -110,7 +110,7 @@ clip=Combo_Attack_02_All，60 fps，256 帧，4.25s，骨架 root（94 骨骼）
 ## 4. archer FBX 来源（v1.0.0：本工程没有骨骼 FBX 的如实处理；v1.1.0 已真实导入）
 
 `/tmp/archer-work/*.fbx` 首次不存在，从
-`~/Desktop/Archer Animation Pack 1.0.unitypackage` 重新解包：
+`~/Desktop/游戏技能集/05-素材/Archer Animation Pack 1.0.unitypackage` 重新解包：
 
 ```bash
 mkdir -p /tmp/archer-work && cd /tmp/archer-work && tar -xzf ~/Desktop/'Archer Animation Pack 1.0.unitypackage'
@@ -124,7 +124,7 @@ for d in */; do p=$(head -1 "$d/pathname"); [[ "$p" == *.fbx* ]] && cp "$d/asset
 
 ## 4b. v1.1.0 更新：真实骨骼 FBX 已导入并验证骨骼 Socket
 
-v1.0.0 时本工程没有骨骼 FBX；v1.1.0 从 `~/Desktop/Archer Animation Pack 1.0.unitypackage`
+v1.0.0 时本工程没有骨骼 FBX；v1.1.0 从 `~/Desktop/游戏技能集/05-素材/Archer Animation Pack 1.0.unitypackage`
 解包，把 3 个真实 FBX 导入 UE 工程（`scripts/ue_import_realanim.py`）：
 
 | 资产 | 结果 |

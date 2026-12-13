@@ -33,7 +33,7 @@ DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_swarm8_report.json" \
 "$UE/Binaries/Mac/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject \
   -run=pythonscript -script=ue-project/place_tree_runner.py -nullrhi -unattended -nosplash -stdout
 # 然后 -game 跑 /Game/Maps/TestMap：日志在 ~/Library/Logs/UETasks/UETasks.log
-# 机器校验：cd ~/Desktop/ue-toolkit && python3 scripts/verify_swarm8.py
+# 机器校验：cd ~/Desktop/游戏技能集/01-代码/ue-toolkit && python3 scripts/verify_swarm8.py
 ```
 
 > 扩到 16：只改 `DSH_AI_COUNT=16`（`AiCount` 上限 32；必要时调 `DSH_SWARM_RADIUS` 拉开出生点）即可，
@@ -186,7 +186,7 @@ DSH_PLACE_OUT="$HOME/Documents/ue-cpp/place_l4_stun_report.json" \
 # 跑 + 机器校验
 "$UE/Binaries/Mac/UnrealEditor-Cmd" ~/Documents/ue-cpp/UETasks.uproject /Game/Maps/TestMap \
   -game -nullrhi -unattended -nosplash -stdout
-cd ~/Desktop/ue-toolkit && python3 scripts/verify_l4_evidence.py
+cd ~/Desktop/游戏技能集/01-代码/ue-toolkit && python3 scripts/verify_l4_evidence.py
 ```
 
 运行期 runner（v1.5.0）：

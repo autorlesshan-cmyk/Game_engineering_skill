@@ -9,7 +9,7 @@
 > **② 骨骼 Socket 随骨骼动画跟随**（`SK_Archer` 97 骨骼，`WeaponSocket@hand_r` 挂道具，
 > 真实播放 `AS_Combo_02`，10 次采样位移 **214.295cm**、与 `GetSocketTransform` 误差 **0.000000cm**）。
 >
-> 素材来自 `~/Desktop/Archer Animation Pack 1.0.unitypackage` 解包：`9CG_Archer.fbx` →
+> 素材来自 `~/Desktop/游戏技能集/05-素材/Archer Animation Pack 1.0.unitypackage` 解包：`9CG_Archer.fbx` →
 > `/Game/Archer/SK_Archer`（97 骨骼）、`Combo_Attack_02_All.fbx` → `AS_Combo_02`
 > （**4.250s / 255 帧 / 60fps**，与五段采样证据一致）、`Idle.fbx` → `AS_Idle`（10.000s）。
 > 运行期（`-game -nullrhi`）：12s 内 5 次完整施放，全部 `clock=real animtime=1 playIdle=1`，

@@ -8,7 +8,8 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DESKTOP="$(dirname "$HERE")"
+DESKTOP="$(dirname "$HERE")"          # 01-代码
+BUNDLE="$(dirname "$DESKTOP")"          # 游戏技能集
 MANIFEST="$HERE/skills.tsv"
 DO_COMMIT=0; DO_PUSH=0
 for arg in "$@"; do
@@ -39,9 +40,9 @@ if [ -d "$DESKTOP/skill-verify-kit" ]; then
   rsync -a --delete "${EXC[@]}" "$DESKTOP/skill-verify-kit/" "$HERE/verify/"
   echo "同步 skill-verify-kit -> verify"
 fi
-if [ -f "$DESKTOP/Skill完成度总览.md" ]; then
+if [ -f "$BUNDLE/04-文档/Skill完成度总览.md" ]; then
   mkdir -p "$HERE/docs"
-  cp "$DESKTOP/Skill完成度总览.md" "$HERE/docs/完成度总览.md"
+  cp "$BUNDLE/04-文档/Skill完成度总览.md" "$HERE/docs/完成度总览.md"
   echo "同步 完成度总览.md -> docs/"
 fi
 

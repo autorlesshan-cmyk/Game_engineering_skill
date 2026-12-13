@@ -15,4 +15,4 @@ skill_root=/Users/hanzijian/Desktop/ue-whitebox-skill
 [PASS] skills.tsv 已登记 ue-whitebox-skill
 
 结果：13/13 PASS，全部 PASS
-日志已写入 /Users/hanzijian/Desktop/ue-whitebox-skill/evidence/verify_ue_whitebox.log
+日志已写入 /Users/hanzijian/Desktop/游戏技能集/01-代码/ue-whitebox-skill/evidence/verify_ue_whitebox.log
