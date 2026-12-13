@@ -204,9 +204,11 @@ def diagnose_engine(ue):
     if ubt.is_file():
         log = _P(os.environ.get("TEMP", "/tmp")) / "ubt_query.txt"
         try:
-            rc = run_cmd(["dotnet", str(ubt), "-Mode=QueryTargets",
-                          "-Project=" + str(_P(ue.get("_project_dir") or ".") )],
-                         str(log), timeout=120)
+            proj_dir = _P(ue.get("_project_dir") or ".")
+            uproj_candidates = list(proj_dir.glob("*.uproject")) if proj_dir.is_dir() else []
+            proj_arg = ("-Project=" + str(uproj_candidates[0])) if uproj_candidates else ""
+            argv = ["dotnet", str(ubt), "-Mode=QueryTargets"] + ([proj_arg] if proj_arg else [])
+            rc = run_cmd(argv, str(log), timeout=120)
             out["ubt_query_rc"] = rc
             out["ubt_query_tail"] = read_text_any(log)[-2000:]
         except Exception as exc:
@@ -244,7 +246,8 @@ def build(project_dir, ue, log_path, timeout=2400):
         alt_log = str(log_path) + ".ubt-direct.log"
         alt_rc, alt_lines = build_via_ubt_direct(project_dir, ue, alt_log, timeout)
         error_lines = ["[Build.bat 报平台无效，已尝试 UnrealBuildTool.exe 备用入口：rc=%s]" % alt_rc]
-        error_lines += alt_lines
+        error_lines += ["---- 备用入口输出 ----"] + alt_lines
+        error_lines += ["---- 原 Build.bat 日志末尾 ----"] + all_lines[-25:]
         return (alt_rc if alt_rc not in (None,) else rc), error_lines[-40:]
     if not error_lines:
         # 没有匹配到错误关键字时，保留原始尾部，避免报告出现空的错误块

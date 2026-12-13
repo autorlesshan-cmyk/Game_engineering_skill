@@ -146,6 +146,80 @@ def check_dotnet(ue_root=None):
                major, major, major))
 
 
+
+
+def _installed_windows_sdks():
+    """枚举本机已装的 Windows SDK 版本（Windows Kits Include 目录）。"""
+    import os as _os
+    roots = []
+    for env in ("ProgramFiles(x86)", "ProgramFiles"):
+        base = _os.environ.get(env)
+        if base:
+            roots.append(Path(base) / "Windows Kits" / "10" / "Include")
+    versions = set()
+    for root in roots:
+        try:
+            if not root.is_dir():
+                continue
+            for child in root.iterdir():
+                if child.is_dir() and child.name[:2].isdigit():
+                    versions.add(child.name)
+        except OSError:
+            continue
+    return sorted(versions)
+
+
+def _required_windows_sdk(ue_root):
+    """从引擎自带的 Windows_SDK.json 读 UE 期望的 SDK 版本。"""
+    import json
+    p = Path(ue_root) / "Engine" / "Config" / "Windows" / "Windows_SDK.json"
+    if not p.is_file():
+        return None, None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None, None
+    # 结构：{"Windows": {...}} 或直接 {"MinVersion": ...}
+    node = data.get("Windows", data) if isinstance(data, dict) else {}
+    if not isinstance(node, dict):
+        return None, None
+    return node.get("MinVersion"), node.get("MaxVersion")
+
+
+def check_windows_sdk(ue_root=None):
+    """UE 5.9 要求 Windows SDK 10.0.22621.0；缺了 UBT 会误报成
+    "Platform Win64 is not a valid platform to build"（SDK validation failed）。"""
+    if not IS_WIN:
+        return ("info", "win-sdk", "非 Windows 平台，跳过 Windows SDK 检查")
+    if not ue_root:
+        return ("info", "win-sdk", "未提供引擎根目录，跳过 Windows SDK 检查")
+    need_min, need_max = _required_windows_sdk(ue_root)
+    have = _installed_windows_sdks()
+    if not need_min:
+        return ("info", "win-sdk", "引擎未声明 Windows SDK 版本，已装：%s"
+                % (", ".join(have) or "未检测到"))
+    if not have:
+        return ("fail", "win-sdk",
+                "本机未检测到 Windows SDK（引擎要求 %s）。\n"
+                "  用 Visual Studio Installer 安装：\n"
+                "    修改 → 单个组件 → 搜索 %s → 勾选 Windows 11 SDK\n"
+                "  或独立安装：https://developer.microsoft.com/windows/downloads/windows-sdk/"
+                % (need_min, need_min.split(".")[-1][:5]))
+    # 只要有一个 >= MinVersion 即可（按数值比较）
+    def key(v):
+        return tuple(int(x) for x in v.split(".") if x.isdigit())
+    ok = any(key(v) >= key(need_min) for v in have if v[:1].isdigit())
+    if ok:
+        return ("info", "win-sdk", "Windows SDK 满足要求（要求 %s，已装 %s）"
+                % (need_min, ", ".join(have)))
+    return ("fail", "win-sdk",
+            "Windows SDK 版本不足：引擎要求 >= %s，本机只有 %s。\n"
+            "  用 Visual Studio Installer 安装：\n"
+            "    修改 → 单个组件 → 搜索 %s → 勾选 Windows 11 SDK\n"
+            "  装完不用重启，重新双击 run.bat。"
+            % (need_min, ", ".join(have), need_min))
+
+
 def check_engine(module, project_hint=None):
     """引擎探测：复用 ue-toolkit 的 ue_env。"""
     try:
@@ -184,6 +258,7 @@ def run_all(kit_dir, module=None):
             engine = None
     if IS_WIN:
         results.append(check_dotnet(engine))
+        results.append(check_windows_sdk(engine))
     failures = [r for r in results if r[0] == "fail"]
     warnings = [r for r in results if r[0] == "warn"]
     return {"ok": not failures, "results": results,
