@@ -54,7 +54,20 @@ def make_blackboard(name, keys):
                 "Name": "BlackboardKeyType_Name", "Class": "BlackboardKeyType_Class",
                 "Rotator": "BlackboardKeyType_Rotator", "Enum": "BlackboardKeyType_Enum"}
     bb.modify()          # 让属性变更进入事务/脏标记
-    arr = bb.get_editor_property("keys")
+    # UE 5.9 起属性名可能区分大小写或改过名；按候选逐个尝试，全失败时给出可用 API
+    arr = None
+    _err = []
+    for _name in ("keys", "Keys", "blackboard_keys", "BlackboardKeys"):
+        try:
+            arr = bb.get_editor_property(_name)
+            if arr is not None:
+                break
+        except Exception as exc:
+            _err.append("%s: %s" % (_name, exc))
+    if arr is None:
+        _api = [n for n in dir(unreal.BlackboardData) if not n.startswith("_")][:25]
+        raise RuntimeError("找不到 BlackboardData 的 keys 属性；尝试过 %s；可用 API=%s"
+                           % ("; ".join(_err), _api))
     have = [str(k.get_editor_property("entry_name")) for k in arr]
     added = []
     for spec_key in keys:

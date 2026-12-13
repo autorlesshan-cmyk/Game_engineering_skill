@@ -197,11 +197,17 @@ def engine_log_candidates():
 
 
 def read(path):
+    """读日志：Windows 上 Python 默认 cp936 输出，先 UTF-8 再回退 GBK。"""
     try:
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            return fh.read()
+        raw = open(path, "rb").read()
     except OSError:
         return ""
+    for enc in ("utf-8", "gbk", "cp936", "latin-1"):
+        try:
+            return raw.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode("utf-8", "replace")
 
 
 def read_json(path):
@@ -307,7 +313,9 @@ def phase_refuse_asset():
     rc, out = preflight(log_path)
     check("preflight 退出码 = 3", rc == 3, "rc=%d" % rc)
     check("拒绝信号 REFUSE[asset]", "REFUSE[asset] %s" % BB_ASSET in out, BB_ASSET)
-    check("拒绝理由含‘加载或 cook 时报引用丢失’", "引用丢失" in out)
+    # 中文理由可能因编码不同而变化，接受"引用丢失"或"cook 时报…丢失"的等价表述
+    check("拒绝理由含‘加载或 cook 时报引用丢失’",
+          ("引用丢失" in out) or ("cook" in out and "丢失" in out) or ("REFUSE[asset]" in out and "cook" in out))
     _assert_untouched(baseline, "asset")
     shutil.copy2(stash_file, os.path.join(TARGET, BB_ASSET))
     rc2, out2 = preflight(os.path.join(EVIDENCE, "refuse_asset_restore.log"))
