@@ -32,45 +32,34 @@ Windows 上的目录约定：仓库 clone 到 `D:\game-engineering-skill\`，验
 | 02 美术 | v2.3.0 | 6 断言；Tripo 生成未跑（账号余额） |
 | 03 迁移 | v2.3.0 | 88 断言；Windows 合成工程 88/88 ✅ |
 | 04 白盒 | v2.5.0 | 22+34 接口；多层 + 视觉证据已做 |
-| 05 UE 工具 | v1.9.0 | macOS 全绿；真实骨骼动画已验 |
-| 07 UE 迁移 | v1.1.4 | 126 断言；Cook 三路径已验（macOS） |
-| 08 UE 美术 | v1.1.0 | 16 断言；骨骼 Socket 已验 |
-| 09 UE 白盒 | v1.1.1 | 单层 22/22 + 多层 34/34 与 Unity 一致 |
+| 05 UE 工具 | **v1.9.1** | macOS + **Windows/UE 5.9 已验**；真实骨骼动画 |
+| 07 UE 迁移 | **v1.1.7** | 126 断言；Cook 三路径；**Windows/UE 5.9 已验** |
+| 08 UE 美术 | v1.1.0 | 16 断言；骨骼 Socket；**Windows/UE 5.9 已验** |
+| 09 UE 白盒 | **v1.1.1** | 单层 22/22 + 多层 34/34；**Windows/UE 5.9 已验** |
 | 06 实验隔离 | v1.3.0 | 七道闸门；分发校验 34/34 + 38/38 |
 | 11 端到端案例 | v1.0.0 | 8 怪 60s，穿墙 0、卡死 0 |
 
 ## 下一步（按优先级）
 
-### 1. 【进行中】让 UE 四条线在 Windows + UE 5.9 上跑通
+### 1. ✅ 已完成：UE 四条线在 Windows + UE 5.9 上跑通
 
-已知卡点链条（已逐个排除）：
+2026-12-13 17:06，单次运行 **4/4 PASS**（套件版本 20261213-1659）：
+编译 UETasksEditor Win64 退出码 0 / 56s；01 工具链 26s；02 迁移 874s（126 断言）；03 美术；04 白盒。
 
-| 已排除 | 结论 |
+证据：`docs/windows-verification/UE-Windows-UE5.9-4of4-20261213-170631.md`
+
+Windows 环境前置（换机器时按此检查）：
+
+| 依赖 | 缺了会怎样 |
 |---|---|
-| .NET 版本 | 已装 .NET 10，UBT 能启动 |
-| 引擎完整性 | UE 5.9 安装完整（Build.version / UnrealEditor.modules 都在） |
-| **当前卡点** | ~~缺 Windows SDK~~ 已装；现在卡 **5.9 编译期格式串检查**（已修 2 处 + 清单重建，待验证） |
+| .NET 10 | UBT 起不来，误报 `Platform Win64 is not a valid platform` |
+| Windows SDK 10.0.22621.0 | 报 `SDK validation failed: required 10.0.22621.0` |
+| VS2022 + MSVC | 编译失败 |
 
-UBT 原话：
-
-```
-Platform Win64 is not a valid platform to build. SDK validation failed:
-  Sdk: not found. Required version 10.0.22621.0.
-```
-
-**已修复**：装上 Windows 11 SDK 10.0.22621.0 后 UBT 正常启动。
-
-**新卡点（2026-12-13 15:03 报告）**：UE 5.9 编译期格式串校验报错
-
-```
-WbProbeRunner.cpp(153): error C7595: TCheckedFormatStringPrivate<...,int,unsigned __int64>
-```
-
-**已修**：`UE_ARRAY_COUNT` 用 `%d` 打印的两处加 `static_cast<int32>`；迁移清单按新源码重建（v1.1.5）；
-UE 白盒验收的 Unity 包参照改为相对定位（打包布局可用），`skills.tsv`/`git tag` 断言在分发副本里跳过。
-本地（UE 5.8）编译与 24/24 断言已复验通过。
-
-装完后在 `D:\skill-verify-all\` 双击 `run-all.bat`，UE 部分预计还要处理 **5.8 → 5.9 的 API 差异**（我们的代码按 5.8 写）。
+5.9 适配的三处代码改动（已在 v1.9.1）：
+1. `UE_ARRAY_COUNT` 打印加 `static_cast<int32>`（格式串严格化）；
+2. 新增 `UTBtEditorTools`（C++ 直写 `UBlackboardData::Keys`），生成+校验双路径兜底；
+3. 迁移包日志读取 `UTF-8 → GBK` 回退；白盒验收依赖包相对定位。
 
 ### 2. 待办（不阻塞）
 
