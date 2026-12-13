@@ -41,6 +41,10 @@ import time
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent
+try:
+    KIT_VERSION = (KIT / "VERSION").read_text(encoding="utf-8").strip()
+except Exception:
+    KIT_VERSION = "unknown"
 sys.path.insert(0, str(KIT))
 
 import bootstrap  # noqa: E402  复用探测/准备/编译逻辑
@@ -344,6 +348,7 @@ def write_reports(run_dir, report):
     out.append("- 平台：%s（%s）" % (env.get("platform"), env.get("machine", "")))
     out.append("- Python：%s" % env.get("python"))
     out.append("- 套件目录：`%s`" % report["meta"]["kit"])
+    out.append("- **套件版本：%s**" % report["meta"].get("kit_version", "unknown"))
     kind_note = ""
     ev = [ln for ln in lines if ln.get("kind") == "evidence"]
     if ev:
@@ -552,6 +557,7 @@ def main(argv=None):
     print("UE 四条 Skill 一键验收（verify_all_ue.py）")
     print("平台：%s" % PLATFORM_LABEL)
     print("套件：%s" % KIT)
+    print("套件版本：%s" % KIT_VERSION)
     print("=" * 78)
 
     # 定位四个包
@@ -568,6 +574,7 @@ def main(argv=None):
 
     report = {
         "meta": {"timestamp": timestamp, "platform": PLATFORM_LABEL, "kit": str(KIT),
+                 "kit_version": KIT_VERSION,
                  "datetime": time.strftime("%Y-%m-%d %H:%M:%S %z")},
         "env": {}, "build": {}, "lines": [],
     }

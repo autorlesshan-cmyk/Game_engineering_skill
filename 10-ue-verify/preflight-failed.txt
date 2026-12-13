@@ -1,0 +1,9 @@
+## 0. 环境自检
+
+- [OK] python：Python 3.12.14（/Users/hanzijian/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3）
+- [FAIL] path：解压路径含中文或非 ASCII 字符：/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-verify-kit
+    UE 构建工具链对非 ASCII 路径支持不稳定。
+    请把包解压到纯英文路径，例如 D:\ue-verify\
+- [OK] onedrive：不在 OneDrive 目录
+- [OK] space：剩余空间：230.5 GB
+- [OK] vs：非 Windows 平台，跳过 Visual Studio 检查
