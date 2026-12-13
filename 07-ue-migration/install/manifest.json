@@ -4,7 +4,7 @@
     "version": "1.1.0",
     "engine": "5.8",
     "source_project": "UETasks",
-    "baseline_note": "2026-12-12 从 ~/Documents/ue-cpp 采集（UETasks 模块 + Content/AI 行为树快照；黑板为目标侧契约）",
+    "baseline_note": "v1.1.4 WITH_EDITOR 修复后重建",
     "delivery_unit": "Content/AI 行为树 + Source/UETasks 模块 + Config 配置"
   },
   "files": [
@@ -30,7 +30,7 @@
     },
     {
       "path": "Content/AI/BT_MonsterAnimEnd.uasset",
-      "sha256": "371382b7a2e173e6585efafff4fd24b8f3ce6006e7f2d9450ccfef72a02776d9"
+      "sha256": "42c8693d9e3a4711363f415abe65ede0a67c5fa0a607b694bb23d43ed0d3cff1"
     },
     {
       "path": "Content/AI/BT_MonsterAttack.uasset",
@@ -85,8 +85,16 @@
       "sha256": "746ea6892437f78eceea0be0ea7be296606e71525ccd9572d8623a167396b4c9"
     },
     {
+      "path": "Content/AI/SM_TestCube.uasset",
+      "sha256": "c61e5b0c274c127ebf4d85869d09e070b663ae09eef0be1a23e8a85eb2d12da6"
+    },
+    {
       "path": "Source/UETasks.Target.cs",
       "sha256": "8e7ec131520c9ae86adcbf1e1d671df54a01a77726c88cc972553a90726cf16f"
+    },
+    {
+      "path": "Source/UETasks/Private/Art/ArtWiring.cpp",
+      "sha256": "96878c154859ac4e58c42a556242a797147d09119fd14ebcca035c0523c31f4e"
     },
     {
       "path": "Source/UETasks/Private/Composites/BTComposite_Invert.cpp",
@@ -122,7 +130,7 @@
     },
     {
       "path": "Source/UETasks/Private/Tasks/BTTask_CastSkill.cpp",
-      "sha256": "daabf0743200cbc3b28735bac80a051c439e1406afd901305b86ee2368aeac7f"
+      "sha256": "2a8e4e74099e216d0271a9f3b7e6c5cb2e64ba06b844e926581949d2837f4319"
     },
     {
       "path": "Source/UETasks/Private/Tasks/BTTask_CheckBlackboard.cpp",
@@ -177,6 +185,10 @@
       "sha256": "d788f1a18e087f71c6e61168e516e5efa1aa5af0a6b449dd615c93f9d2a47a9c"
     },
     {
+      "path": "Source/UETasks/Private/Test/ArtWiringProbe.cpp",
+      "sha256": "afddbf6aa0396a64f0ba2a4894d6bb668233bc5b53e97d60d02b0a31379863f1"
+    },
+    {
       "path": "Source/UETasks/Private/Test/RuntimeTestRunner.cpp",
       "sha256": "85d70b3723a120f7dffd3cb91431544f9efdd887daa912fe9504c9e3968151de"
     },
@@ -193,20 +205,40 @@
       "sha256": "08c800022884a82aa3a2ca297c7acce988a52b801e10f78d90e6b40d848bfc86"
     },
     {
+      "path": "Source/UETasks/Private/Test/SkeletalSocketProbe.cpp",
+      "sha256": "710f0d04e5c1ae7c87ff6b59873e4c33515afe37f068be2ac4a6d5db02fb2fbe"
+    },
+    {
       "path": "Source/UETasks/Private/Test/TargetDummy.cpp",
       "sha256": "7c1bdf234b644d8ef9630abec8a3a23c3d3c6a61a7fddc87df49cb1b9594981d"
     },
     {
       "path": "Source/UETasks/Private/Test/TestAgentPawn.cpp",
-      "sha256": "a3d4e6860e7217c743d44d1cf4322ff589603c83aff8c134069cd1276f2ffd53"
+      "sha256": "f5a815d1e61c922c2a95187abd7e053fcd4dab9ba9abd62a9ac02275a442f321"
     },
     {
       "path": "Source/UETasks/Private/Test/TestGameMode.cpp",
-      "sha256": "0d83a9736a1838b76970aa0e1136b4450defdae699272e1c0a0182aee19eb239"
+      "sha256": "5991a0009a67db8520b0840c08af123aae3216bee526989240d644c05066861a"
     },
     {
       "path": "Source/UETasks/Private/UETasksModule.cpp",
       "sha256": "8ac1319b4fd154c00416e5e2d67190294fc8b62025b58ed69a637cd26a915e7e"
+    },
+    {
+      "path": "Source/UETasks/Private/Wb/WbMulti.cpp",
+      "sha256": "8333ff41b9436b4018ff08c393e8ce434d0a18ce1234893be5e34f7c08f4b529"
+    },
+    {
+      "path": "Source/UETasks/Private/Wb/WbProbeRunner.cpp",
+      "sha256": "df4fd5e89ce0dbd2b5ca3a26ad696ee4a7866693c70deef2bdc975dd33367465"
+    },
+    {
+      "path": "Source/UETasks/Private/Wb/WbWalkerPawn.cpp",
+      "sha256": "5ed5d8b01c05cf6ba4f569cbe9683704b95a126dadf3ae65e90e435559e88f42"
+    },
+    {
+      "path": "Source/UETasks/Public/Art/ArtWiring.h",
+      "sha256": "686abd5585ace181dd676dfc7dfe8eebb5c135e2864a27b5cd5c268114ac0304"
     },
     {
       "path": "Source/UETasks/Public/Composites/BTComposite_Invert.h",
@@ -242,7 +274,7 @@
     },
     {
       "path": "Source/UETasks/Public/Tasks/BTTask_CastSkill.h",
-      "sha256": "3d1a148a2ae864ac7a82a520a6697fe7b096f8f88b672e4a6a40f9a22915a958"
+      "sha256": "cc6dc4d194b61d7c6c2eb0be6624ab6ed56a6d0d88ea017ecc7d9e9c8f28131c"
     },
     {
       "path": "Source/UETasks/Public/Tasks/BTTask_CheckBlackboard.h",
@@ -297,6 +329,10 @@
       "sha256": "f49992fa993396a31cd8607e197ac38514e8650b058690b16331af0d23b6b1ab"
     },
     {
+      "path": "Source/UETasks/Public/Test/ArtWiringProbe.h",
+      "sha256": "d376895254d47dc3245d2d1a7d22a4d86ac1cbdbb66ac8ff4fa198322ac9f317"
+    },
+    {
       "path": "Source/UETasks/Public/Test/RuntimeTestRunner.h",
       "sha256": "347b5be4722f3ac6308811ba1a4f1c48e20b140f638c2d94717fb09d335a58f3"
     },
@@ -313,24 +349,64 @@
       "sha256": "f21e1bc9acd1aea06f84dc0c1268c4ebfd6b44dcb9881b53491ea3f5ac78b313"
     },
     {
+      "path": "Source/UETasks/Public/Test/SkeletalSocketProbe.h",
+      "sha256": "40ba0e23b634c4dbfe725dc56a29742b378aba9db8feba1811187de0d55824ed"
+    },
+    {
       "path": "Source/UETasks/Public/Test/TargetDummy.h",
       "sha256": "56a1383190c5377074e0516cf28f57503a1fa049a20b5971652428ccc2be1013"
     },
     {
       "path": "Source/UETasks/Public/Test/TestAgentPawn.h",
-      "sha256": "c85d5d1dfe6bc49462a6734fbdd46cc623962df4cd326f3a22500ea28e9353c6"
+      "sha256": "313af2efa542bd1d753b30f711a5485dd2845f41af8c1a35c6f9857b10746801"
     },
     {
       "path": "Source/UETasks/Public/Test/TestGameMode.h",
-      "sha256": "b9ff7da574944af274e5854d73097c84c4bb0148ae6d1881a7134261c75a9649"
+      "sha256": "d3d20d02eb5fec8b993318c3611a530e6a266858241164992b75ca858445a61b"
+    },
+    {
+      "path": "Source/UETasks/Public/Wb/WbMulti.h",
+      "sha256": "ebe2b773c60fdd276761f6584ebea6710e8f8381ffe439694c1fca75b1a06a84"
+    },
+    {
+      "path": "Source/UETasks/Public/Wb/WbProbeRunner.h",
+      "sha256": "c76b0fb9971bb11bf7f3194244dcc095d5524b4c51a9a5efe8d1676b88c6393e"
+    },
+    {
+      "path": "Source/UETasks/Public/Wb/WbWalkerPawn.h",
+      "sha256": "9846d9e97e4320d7218aee656b376749d0ce78c3a11a90c6ccf8f2aa8ad9aeaf"
     },
     {
       "path": "Source/UETasks/UETasks.Build.cs",
-      "sha256": "9a6e5a713b13229f9dc483c1ded907c946104fe841d017adf5d1684b5b7fc408"
+      "sha256": "d333f0cfd43838c34eb7afecae0a1931266aed77d37fd9b2c8dfac6dd20d233c"
     },
     {
       "path": "Source/UETasksEditor.Target.cs",
       "sha256": "bd5dfb62f8509f78b8aa2504689acf62e1eb5c5982d6b8b3c540519f249a52cd"
+    },
+    {
+      "path": "Source/UETasksEditor/Private/Art/UArtAssetTools.cpp",
+      "sha256": "45afdb46de3324cf3ef1d5f1c93698b3bd1d621ebb85a23e0482bff68b7e6553"
+    },
+    {
+      "path": "Source/UETasksEditor/Private/Art/UArtAssetValidator.cpp",
+      "sha256": "153338529ef2e9ab3ef582f62809521af886bff46b9d3716f0bf195b903296ce"
+    },
+    {
+      "path": "Source/UETasksEditor/Private/UETasksEditorModule.cpp",
+      "sha256": "39928f14fac23781a1e8533d7f3b8350c3db8b74459423c81a36149e21fdf2c5"
+    },
+    {
+      "path": "Source/UETasksEditor/Public/Art/UArtAssetTools.h",
+      "sha256": "54f4d2fc2ab3f7d39b67bbaa5a9c106ca4b51e63e320a1a9e3deae6eedc185cc"
+    },
+    {
+      "path": "Source/UETasksEditor/Public/Art/UArtAssetValidator.h",
+      "sha256": "fe0e2ee6850bc7a68f846f51a4cf416e4a3834a8877b072fd092e86f70f0f836"
+    },
+    {
+      "path": "Source/UETasksEditor/UETasksEditor.Build.cs",
+      "sha256": "b8f8cb28366bbeeba65327e5f64856ddf72396cb2ad2de3d099c70b8a746e002"
     }
   ],
   "asset_requires": [

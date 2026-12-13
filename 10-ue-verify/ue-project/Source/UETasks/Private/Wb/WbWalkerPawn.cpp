@@ -10,6 +10,17 @@
 #include "CollisionShape.h"
 #include "Engine/OverlapResult.h"
 
+// 打包（game target）没有编辑器标签 API：统一退化为 GetName()。
+// 之前只在 Editor 目标编译，导致 cook 时 game 目标链接/编译失败。
+static FString WbActorLabel(const AActor* A)
+{
+#if WITH_EDITOR
+    return A ? A->GetActorLabel() : FString();
+#else
+    return A ? A->GetName() : FString();
+#endif
+}
+
 const float AWbWalkerPawn::Speed = 120.f;        // cm/s（Unity 1.2 m/s）
 const float AWbWalkerPawn::ArriveTol = 12.f;     // cm（Unity 0.12m）
 const float AWbWalkerPawn::RoomTol = 100.f;      // cm（题设 < 1.0m）
@@ -262,7 +273,7 @@ bool AWbWalkerPawn::CapsuleBlocked(const FVector& Dir, float Dist, FString& OutB
 	if (bHit)
 	{
 		OutBlocker = FString::Printf(TEXT("%s(%s)@%.1f"), *GetNameSafe(Hit.GetActor()),
-			*GetActorLabel(Hit.GetActor()), Hit.Distance);
+			*WbActorLabel(Hit.GetActor()), Hit.Distance);
 	}
 	return bHit;
 }

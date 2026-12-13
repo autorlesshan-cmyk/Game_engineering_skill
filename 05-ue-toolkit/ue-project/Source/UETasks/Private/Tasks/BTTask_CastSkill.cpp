@@ -6,6 +6,10 @@
 #include "Skills/UTSkillCooldownSubsystem.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
+#include "Engine/SkeletalMesh.h"
 
 namespace
 {
@@ -21,13 +25,33 @@ namespace
         float StartTime = -1.f;
         float LastEndTime = -100000.f;
 
-        // ---- animEnd 动画时钟（v1.6.0）----
-        /** 本次施放解析后的剪辑长度（秒）：AnimLength>0 用它，否则 Duration / AnimEnd 反推 */
+        // ---- animEnd 动画时钟（v1.6.0 模拟 / v1.9.0 真实动画）----
+        /** 本次施放解析后的剪辑长度（秒）：real 用真实剪辑长度，否则 AnimLength>0 用它，再否则反推 */
         float AnimLength = 0.f;
         /** 本次施放 clamp 到 0~1 的 animEnd */
         float AnimEnd = 1.f;
         /** 本次施放最近一次记录的动画归一化进度 */
         float AnimNorm = 0.f;
+        /** 是否走真实动画时钟（配置了 AnimSequence 且加载/播放成功） */
+        bool bRealClock = false;
+        /** 真实动画剪辑长度（秒），bRealClock 时有效 */
+        float RealAnimLength = 0.f;
+        /** 真实播放用的组件/资产（弱引用，避免拖住资产生命周期） */
+        TWeakObjectPtr<class USkeletalMeshComponent> SkelComp;
+        TWeakObjectPtr<class UAnimSequence> LoadedAnim;
+        TWeakObjectPtr<class UAnimSequence> LoadedIdle;
+        /** 真实动画开始播放的世界时间 */
+        float PlayStartTime = -1.f;
+        /** 最近一次用于 animNorm 的已播放时长（秒） */
+        float LastPlayedTime = 0.f;
+        /** 该时长是否来自真实动画实例（UAnimSingleNodeInstance::GetCurrentTime） */
+        bool bPlayedFromAnimInstance = false;
+        /** 是否真的在 SkeletalMeshComponent 上调用了 PlayAnimation */
+        bool bAnimPlayed = false;
+        /** 本次施放是否真的播放了 idle 动画 */
+        bool bIdlePlayed = false;
+        /** "真实动画没在走"的告警只打一次 */
+        bool bAnimStallWarned = false;
         /** 收招“切回 idle”请求提交时刻 */
         float IdleRequestTime = -1.f;
         /** 真正切回 idle 时的动画进度（-1 = 本次施放还没切回） */
@@ -119,9 +143,57 @@ EBTNodeResult::Type UBTTask_CastSkill::ExecuteTask(UBehaviorTreeComponent& Owner
     Memory->LastSwitchNorm = -1.f;
     ++Memory->CastIndex;
 
-    // animEnd 动画时钟：AnimLength<=0 时按 Duration / AnimEnd 反推，保证技能正好覆盖到 animEnd
+    // ---- 动画时钟选择：优先真实动画（AnimSequence 软引用），否则回退模拟时钟 ----
+    Memory->bRealClock = false;
+    Memory->RealAnimLength = 0.f;
+    Memory->SkelComp = nullptr;
+    Memory->LoadedAnim = nullptr;
+    Memory->LoadedIdle = nullptr;
+    Memory->PlayStartTime = -1.f;
+    Memory->LastPlayedTime = 0.f;
+    Memory->bPlayedFromAnimInstance = false;
+    Memory->bAnimPlayed = false;
+    Memory->bIdlePlayed = false;
+    Memory->bAnimStallWarned = false;
+
     Memory->AnimEnd = FMath::Clamp(AnimEnd, 0.f, 1.f);
-    if (AnimLength > 0.f)
+
+    if (!AnimSequence.IsNull())
+    {
+        UAnimSequence* Seq = AnimSequence.LoadSynchronous();
+        USkeletalMeshComponent* Skel = Pawn->FindComponentByClass<USkeletalMeshComponent>();
+        const bool bSkelUsable = Skel && Skel->GetSkeletalMeshAsset();
+        if (Seq && Seq->GetPlayLength() > 0.f && bSkelUsable)
+        {
+            Memory->LoadedAnim = Seq;
+            Memory->RealAnimLength = Seq->GetPlayLength();
+            Memory->bRealClock = true;
+            Memory->SkelComp = Skel;
+            if (!IdleSequence.IsNull())
+            {
+                Memory->LoadedIdle = IdleSequence.LoadSynchronous();
+            }
+            // 在 AI 的骨骼网格组件上真实播放动画（单节点模式）
+            Skel->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+            Skel->PlayAnimation(Seq, false);
+            Memory->bAnimPlayed = true;
+            Memory->PlayStartTime = Now;
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning,
+                TEXT("[BT] animEnd real unavailable id=%s seq=%s loaded=%d len=%.3f skel=%d mesh=%d -> fallback simulated"),
+                *SkillId.ToString(), *AnimSequence.ToString(), Seq ? 1 : 0,
+                Seq ? Seq->GetPlayLength() : -1.f, Skel ? 1 : 0, bSkelUsable ? 1 : 0);
+        }
+    }
+
+    if (Memory->bRealClock)
+    {
+        // real：AnimLength 用剪辑真实长度（不再用配置里的 AnimLength / 反推值）
+        Memory->AnimLength = Memory->RealAnimLength;
+    }
+    else if (AnimLength > 0.f)
     {
         Memory->AnimLength = AnimLength;
     }
@@ -139,11 +211,22 @@ EBTNodeResult::Type UBTTask_CastSkill::ExecuteTask(UBehaviorTreeComponent& Owner
     }
     Memory->AnimNorm = 0.f;
 
+    const TCHAR* ClockText = Memory->bRealClock ? TEXT("real") : TEXT("simulated");
     UE_LOG(LogTemp, Log,
         TEXT("[BT] skill start id=%s cast=%d duration=%.2fs cooldown=%.2fs hitRadius=%.0f dmg=%.0f ")
-        TEXT("animClip=%s animLen=%.3fs animEnd=%.3f retract=%.2fs"),
+        TEXT("animClip=%s animLen=%.3fs animEnd=%.3f retract=%.2fs clock=%s play=%d"),
         *SkillId.ToString(), Memory->CastIndex, Duration, Cooldown, HitRadius, Damage,
-        *ClipNameOrNone(AnimClipName), Memory->AnimLength, Memory->AnimEnd, RetractDuration);
+        *ClipNameOrNone(AnimClipName), Memory->AnimLength, Memory->AnimEnd, RetractDuration,
+        ClockText, Memory->bAnimPlayed ? 1 : 0);
+
+    if (Memory->bRealClock)
+    {
+        // 与 Unity 侧对齐的汇总行：真实剪辑 + 真实长度 + 起始进度
+        UE_LOG(LogTemp, Log,
+            TEXT("[BT] animEnd real seq=%s animLen=%.3fs animNorm=0.000 animEnd=%.3f clock=real ")
+            TEXT("configLen=%.3fs (real 长度覆盖配置值)"),
+            *Memory->LoadedAnim->GetName(), Memory->RealAnimLength, Memory->AnimEnd, AnimLength);
+    }
 
     if (UUTSkillCooldownSubsystem* Cooldowns = GetCooldownSubsystem(Pawn))
     {
@@ -167,9 +250,41 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
     const float Now = Pawn->GetWorld()->GetTimeSeconds();
     const float Elapsed = Now - Memory->StartTime;
 
-    // 可测动画时钟：归一化进度 = 施放经过时间 / 剪辑长度
-    const float AnimNorm = Memory->AnimLength > 0.f ? Elapsed / Memory->AnimLength : 1.f;
+    // 动画时钟：real = 真实播放进度 / 真实剪辑长度；simulated = 施放经过时间 / 配置或反推长度
+    float AnimNorm = 1.f;
+    if (Memory->bRealClock)
+    {
+        float Played = Elapsed;
+        bool bFromAnim = false;
+        if (USkeletalMeshComponent* Skel = Memory->SkelComp.Get())
+        {
+            if (UAnimSingleNodeInstance* Node = Skel->GetSingleNodeInstance())
+            {
+                const float SeqTime = Node->GetCurrentTime();
+                if (SeqTime > 0.f || Elapsed <= 0.05f)
+                {
+                    Played = SeqTime;
+                    bFromAnim = true;
+                }
+            }
+        }
+        if (!bFromAnim && !Memory->bAnimStallWarned && Elapsed > 0.5f)
+        {
+            Memory->bAnimStallWarned = true;
+            UE_LOG(LogTemp, Warning,
+                TEXT("[BT] animEnd real stall id=%s seq=%s elapsed=%.2fs animTime=0 -> fall back to elapsed as played time"),
+                *SkillId.ToString(), *Memory->LoadedAnim->GetName(), Elapsed);
+        }
+        Memory->LastPlayedTime = Played;
+        Memory->bPlayedFromAnimInstance = bFromAnim;
+        AnimNorm = Memory->RealAnimLength > 0.f ? Played / Memory->RealAnimLength : 1.f;
+    }
+    else
+    {
+        AnimNorm = Memory->AnimLength > 0.f ? Elapsed / Memory->AnimLength : 1.f;
+    }
     Memory->AnimNorm = AnimNorm;
+    const TCHAR* ClockText = Memory->bRealClock ? TEXT("real") : TEXT("simulated");
 
     // 判定帧：Duration * 0.6 做一次球形判定（animEnd 不改变命中判定）
     if (!Memory->bHitDone && Elapsed >= Duration * HitPhaseRatio)
@@ -197,9 +312,11 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
             const float DueSeconds = Memory->AnimEnd * Memory->AnimLength;
             UE_LOG(LogTemp, Log,
                 TEXT("[BT] animEnd defer skill=%s cast=%d clip=idle elapsed=%.3fs animNorm=%.3f animEnd=%.3f ")
-                TEXT("due=%.3fs bindLen=%.3fs"),
+                TEXT("due=%.3fs bindLen=%.3fs clock=%s seq=%s played=%.3fs"),
                 *SkillId.ToString(), Memory->CastIndex, Elapsed, AnimNorm, Memory->AnimEnd, DueSeconds,
-                Memory->AnimLength);
+                Memory->AnimLength, ClockText,
+                Memory->bRealClock && Memory->LoadedAnim.IsValid() ? *Memory->LoadedAnim->GetName() : TEXT("None"),
+                Memory->LastPlayedTime);
         }
     }
     else if (Memory->bRetractRequested && !Memory->bIdleSwitchDone
@@ -219,8 +336,10 @@ void UBTTask_CastSkill::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeM
         }
         Memory->bCasting = false;
         Memory->LastEndTime = Now;
-        UE_LOG(LogTemp, Log, TEXT("[BT] skill end id=%s cast=%d elapsed=%.2fs animNorm=%.3f lastSwitchNorm=%.3f"),
-            *SkillId.ToString(), Memory->CastIndex, Elapsed, AnimNorm, Memory->LastSwitchNorm);
+        UE_LOG(LogTemp, Log,
+            TEXT("[BT] skill end id=%s cast=%d elapsed=%.2fs animNorm=%.3f lastSwitchNorm=%.3f clock=%s seq=%s"),
+            *SkillId.ToString(), Memory->CastIndex, Elapsed, AnimNorm, Memory->LastSwitchNorm, ClockText,
+            Memory->bRealClock && Memory->LoadedAnim.IsValid() ? *Memory->LoadedAnim->GetName() : TEXT("None"));
         FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
     }
 }
@@ -235,13 +354,35 @@ void UBTTask_CastSkill::ExecuteIdleSwitch(UBehaviorTreeComponent& OwnerComp, uin
     }
     Memory->bIdleSwitchDone = true;
     Memory->LastSwitchNorm = Memory->AnimNorm;
+    const TCHAR* ClockText = Memory->bRealClock ? TEXT("real") : TEXT("simulated");
 
-    // 模拟“执行 playAnim idle”：记录切回时刻的真实动画进度（UE 侧没有 Animator，用动画时钟代替）
+    // real 时钟：在 AI 的骨骼网格组件上真实播放 idle（配置了 IdleSequence 才播放）
+    if (Memory->bRealClock)
+    {
+        if (USkeletalMeshComponent* Skel = Memory->SkelComp.Get())
+        {
+            if (UAnimSequence* IdleSeq = Memory->LoadedIdle.Get())
+            {
+                Skel->PlayAnimation(IdleSeq, true);
+                Memory->bIdlePlayed = true;
+            }
+        }
+    }
+
+    // 与 Unity/验收口径一致的 real 汇总行：真实剪辑 + 真实长度 + 切回时的真实进度
+    if (Memory->bRealClock && Memory->LoadedAnim.IsValid())
+    {
+        UE_LOG(LogTemp, Log, TEXT("[BT] animEnd real seq=%s animLen=%.3fs animNorm=%.3f animEnd=%.3f"),
+            *Memory->LoadedAnim->GetName(), Memory->RealAnimLength, Memory->AnimNorm, Memory->AnimEnd);
+    }
+
     UE_LOG(LogTemp, Log,
         TEXT("[BT] animEnd switch skill=%s cast=%d clip=idle from=%s elapsed=%.3fs animNorm=%.3f ")
-        TEXT("target=%.3f bindLen=%.3fs reason=%s reached=%d"),
+        TEXT("target=%.3f bindLen=%.3fs reason=%s reached=%d clock=%s seq=%s played=%.3fs animtime=%d playIdle=%d"),
         *SkillId.ToString(), Memory->CastIndex, *ClipNameOrNone(AnimClipName), Elapsed, Memory->AnimNorm,
-        Memory->AnimEnd, Memory->AnimLength, Reason, bReachedTarget ? 1 : 0);
+        Memory->AnimEnd, Memory->AnimLength, Reason, bReachedTarget ? 1 : 0, ClockText,
+        Memory->bRealClock && Memory->LoadedAnim.IsValid() ? *Memory->LoadedAnim->GetName() : TEXT("None"),
+        Memory->LastPlayedTime, Memory->bPlayedFromAnimInstance ? 1 : 0, Memory->bIdlePlayed ? 1 : 0);
 }
 
 void UBTTask_CastSkill::PerformHit(UBehaviorTreeComponent& OwnerComp, AAIController* Controller, APawn* Pawn)

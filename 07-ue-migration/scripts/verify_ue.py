@@ -81,8 +81,12 @@ DEP_BB = "/Game/AI/BT_MonsterFull_BB"                      # 依赖报告里的�
 # 引擎根：优先 ue_env 给出的 root，否则从 UnrealEditor-Cmd 路径反推（.../Engine/Binaries/<平台>/）
 _ue_root = (_ue or {}).get("root")
 if not _ue_root and EDITOR:
-    _ue_root = os.path.dirname(os.path.dirname(os.path.dirname(EDITOR)))
+    # 从 <root>/Engine/Binaries/<platform>/UnrealEditor-Cmd 反推：向上 4 层到 <root>
+    _ue_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(EDITOR))))
 ENGINE_ROOT = _ue_root or ""
+# 归一化：引擎根必须是 UE_x.x，而不是 .../Engine（否则拼出 Engine/Engine/...）
+if ENGINE_ROOT and os.path.basename(ENGINE_ROOT.rstrip("/\\")).lower() == "engine":
+    ENGINE_ROOT = os.path.dirname(ENGINE_ROOT.rstrip("/\\"))
 RUNUAT = os.environ.get("UE_RUNUAT") or os.path.join(
     ENGINE_ROOT, "Engine", "Build", "BatchFiles",
     "RunUAT.bat" if os.name == "nt" else "RunUAT.sh")
@@ -649,9 +653,12 @@ def cook_command(target):
     uproject = project_file(target)
     if not uproject:
         raise RuntimeError("cook 目标缺 .uproject：%s" % target)
+    # 必须带 -build：cook 目标是从源工程复制来的，如果不重新编译，
+    # UAT 的 stage 阶段会因缺少 Binaries/<平台>/<Target>.target 编译凭据而失败
+    # （Error_MissingExecutable 103）——这与"目标工程能否源码重编译"是同一件事。
     argv = [RUNUAT, "BuildCookRun", "-project=" + uproject, "-noP4",
             "-platform=" + COOK_PLATFORM, "-clientconfig=Development",
-            "-cook", "-stage", "-pak", "-map=" + COOK_MAP, "-utf8output"]
+            "-build", "-cook", "-stage", "-pak", "-map=" + COOK_MAP, "-utf8output"]
     if os.name == "nt":            # .bat 需要 cmd /c
         argv = ["cmd", "/c"] + argv
     return argv

@@ -15,8 +15,12 @@
  *   Duration                 返回 Succeeded；若此时还没切回（剪辑比技能短/animEnd 太大），
  *                            在结束前强制切回，日志 reason=skill-end。
  *
- * UE 侧没有真实 Animator：动画时钟用「施放经过时间 / AnimLength」模拟，
- * AnimLength<=0 时按 Duration / AnimEnd 反推（技能正好覆盖到 animEnd 这一段）。
+ * 动画时钟有两种：
+ *   real      —— 配置了 AnimSequence 软引用：在 AI 的 SkeletalMeshComponent 上真实播放动画，
+ *                AnimLength 取剪辑真实长度（GetPlayLength），animNorm = 真实已播放时长 / 真实长度；
+ *   simulated —— 未配置动画资产（或加载/播放失败）：沿用「施放经过时间 / AnimLength」模拟，
+ *                AnimLength<=0 时按 Duration / AnimEnd 反推（技能正好覆盖到 animEnd 这一段）。
+ * 运行期日志用 clock=real|simulated 明确标出当前用的是哪条路径。
  * 语义对齐 Unity 侧 animEnd（见 behavior-skill-v2/docs/animation-alignment.md）：
  * animEnd 只限制终点，不改命中判定。
  */
@@ -77,6 +81,20 @@ public:
     /** 收招时长（秒）：Duration - RetractDuration 起提交“切回 idle”事件。<=0 表示从技能结束才提交 */
     UPROPERTY(EditAnywhere, Category = "CastSkill|Anim")
     float RetractDuration = 0.5f;
+
+    // ------------------------------------------------------------------
+    // 真实动画时钟（v1.9.0）：配置 AnimSequence 后在 AI 的 SkeletalMeshComponent
+    // 上真实播放，animNorm = 真实已播放时长 / 剪辑真实长度；
+    // 未配置（或加载/播放失败）时回退可测模拟时钟，日志用 clock=real|simulated 标明。
+    // ------------------------------------------------------------------
+
+    /** 真实动画剪辑（软引用）。配置后 animEnd 走真实播放时钟；留空回退模拟时钟 */
+    UPROPERTY(EditAnywhere, Category = "CastSkill|Anim")
+    TSoftObjectPtr<class UAnimSequence> AnimSequence;
+
+    /** 切回时真实播放的 idle 动画（软引用，可选；留空则只记录切回事件） */
+    UPROPERTY(EditAnywhere, Category = "CastSkill|Anim")
+    TSoftObjectPtr<class UAnimSequence> IdleSequence;
 
 private:
     void PerformHit(UBehaviorTreeComponent& OwnerComp, class AAIController* Controller, class APawn* Pawn);

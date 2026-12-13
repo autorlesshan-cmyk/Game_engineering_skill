@@ -1,0 +1,441 @@
+{
+  "schema": "skill-verify-kit/1",
+  "tool": {
+    "name": "skill-verify-kit",
+    "version": "1.2",
+    "script": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/verify_all.py"
+  },
+  "generated_at": "2026-12-13T13:24:20+08:00",
+  "generated_at_local": "2026-12-13 13:24:20 +0800",
+  "host": {
+    "os": "macOS",
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64",
+    "python": "3.12.14",
+    "python_executable": "/Users/hanzijian/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3"
+  },
+  "roots": [
+    "/Users/hanzijian/Desktop/游戏技能集/01-代码"
+  ],
+  "environment": {
+    "unity": {
+      "found": true,
+      "component": "Unity",
+      "version": "2022.3.62f3c1",
+      "path": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MacOS/Unity",
+      "install_root": "/Applications/Unity/Hub/Editor/2022.3.62f3c1",
+      "mono_dir": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MonoBleedingEdge/bin",
+      "source": "common",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2/scripts/unity_env.py",
+      "raw": {
+        "ok": true,
+        "platform": "macOS",
+        "platform_id": "darwin",
+        "editor": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MacOS/Unity",
+        "version": "2022.3.62f3c1",
+        "install_root": "/Applications/Unity/Hub/Editor/2022.3.62f3c1",
+        "mono_dir": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MonoBleedingEdge/bin",
+        "mcs": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MonoBleedingEdge/bin/mcs",
+        "mono": "/Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MonoBleedingEdge/bin/mono",
+        "mcs_name": "mcs",
+        "mono_name": "mono",
+        "source": "common"
+      }
+    },
+    "blender": {
+      "found": true,
+      "component": "Blender",
+      "version": "5.3",
+      "path": "/Users/hanzijian/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender",
+      "source": "common",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/natural-language-game-art-v2/scripts/blender_env.py",
+      "raw": {
+        "ok": true,
+        "platform": "macOS",
+        "platform_id": "darwin",
+        "blender": "/Users/hanzijian/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender",
+        "version": "5.3",
+        "source": "common",
+        "hint": "如何手动指定（macOS）：\n  export BLENDER_PATH=\"/Applications/Blender.app/Contents/MacOS/Blender\"\n  python3 scripts/blender_env.py\nBLENDER_PATH 也可以指向 Blender.app 或 Blender 安装目录。\nSteam 安装路径示例：\n  export BLENDER_PATH=\"$HOME/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender\""
+      }
+    },
+    "ue": {
+      "found": true,
+      "component": "Unreal Engine",
+      "version": "5.8",
+      "path": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+      "root": "/Users/Shared/Epic Games/UE_5.8",
+      "source": "common",
+      "probe": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-toolkit/scripts/ue_env.py",
+      "raw": {
+        "ok": true,
+        "platform": "macOS",
+        "platform_id": "darwin",
+        "root": "/Users/Shared/Epic Games/UE_5.8",
+        "version": "5.8",
+        "editor": "/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+        "editor_name": "UnrealEditor-Cmd",
+        "source": "common",
+        "project": null,
+        "scanned": [
+          "/Users/Shared/Epic Games/UE_5.8"
+        ],
+        "notes": [],
+        "hint": "如何手动指定（macOS，任选一种）：\n  export UE_ENGINE_ROOT=\"/Users/Shared/Epic Games/UE_5.8\"\n  export UE_PROJECT=\"/path/to/我的项目/我的项目.uproject\"\n  python3 scripts/ue_env.py\nmacOS 没有注册表；UE_PROJECT 会退回常见安装目录匹配版本号。"
+      }
+    }
+  },
+  "results": [
+    {
+      "package": "behavior-skill-v2",
+      "title": "行为树运行时（六套自测）",
+      "kind": "asserts",
+      "display": "python scripts/run_tests.py",
+      "command": "python scripts/run_tests.py",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2",
+      "expected": 113,
+      "expect_label": "条断言",
+      "exit": 0,
+      "status": "PASS",
+      "duration": 2.3761336669995217,
+      "timed_out": false,
+      "error": null,
+      "summary": "213/213 条断言通过",
+      "synthetic": false,
+      "output_tail": [
+        "  [PASS] [6] 重连后可继续正常施放并造成权威伤害 damage=35",
+        "  [PASS] [6] 重连战斗后仍全部收敛 ",
+        "  ",
+        "  ALL PASS",
+        "",
+        "汇总",
+        "================================================================",
+        "套件                         期望     通过     失败  状态",
+        "----------------------------------------------------------------",
+        "BtSelfTest                 30     30      0  PASS",
+        "SkillSelfTest              12     12      0  PASS",
+        "ReactiveSelfTest            8      8      0  PASS",
+        "TodoSelfTest                9      9      0  PASS",
+        "MultiSkillSelfTest         34     34      0  PASS",
+        "AnimEndSelfTest            20     20      0  PASS",
+        "EditorArtifactSelfTest     14     14      0  PASS",
+        "MultiplayerSelfTest        86     86      0  PASS",
+        "----------------------------------------------------------------",
+        "总计: PASS=213 FAIL=0（期望 213 条）",
+        "结果: ALL PASS（八套共 213 条）"
+      ]
+    },
+    {
+      "package": "monster-complete-migration-v2",
+      "title": "怪物迁移包（安装 / 回滚 / 依赖拒绝）",
+      "kind": "asserts",
+      "display": "python scripts/verify_install.py",
+      "command": "python scripts/verify_install.py",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/monster-complete-migration-v2",
+      "expected": 88,
+      "expect_label": "条断言",
+      "exit": 0,
+      "status": "PASS",
+      "duration": 47.538710583001375,
+      "timed_out": false,
+      "error": null,
+      "summary": "88/88 条断言通过；使用内置合成工程",
+      "synthetic": true,
+      "output_tail": [
+        "ASSERT PASS  收尾：skill_a 伤害 = 10",
+        "",
+        "实验                      通过  失败  结论",
+        "--------------------------------------------------------",
+        "EXP-1 repeat-install      26     0    PASS",
+        "EXP-2 rollback            18     0    PASS",
+        "EXP-3 refuse-missing      15     0    PASS",
+        "EXP-4 assembly-missing    13     0    PASS",
+        "EXP-5 asset-missing       14     0    PASS",
+        "--------------------------------------------------------",
+        "（基线 2 条在实验之外；收尾 2 条计入最后一个实验）",
+        "总断言: PASS=88 FAIL=0",
+        "",
+        "OVERALL PASS（重复安装、回滚、payload/assembly/asset 三类依赖拒绝均通过）",
+        "数据源: 内置最小工程（合成，非真实项目）",
+        "原始日志: /tmp/mig-verify/logs",
+        "总断言数: 88",
+        "    [log] 内置合成工程模式：不覆盖 evidence/ 下的真实工程证据日志",
+        "    [log] 本次完整日志：/tmp/mig-verify/run-20261213-132422/verify_install.log",
+        "    [cleanup] 合成工程保留在 /tmp/mig-verify/synth-20261213-132422（临时目录，可手动删除）"
+      ]
+    },
+    {
+      "package": "plan-to-playable-whitebox-v2",
+      "title": "白盒接口自测",
+      "kind": "cases",
+      "display": "python scripts/selftest.py",
+      "command": "python scripts/selftest.py",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2",
+      "expected": 8,
+      "expect_label": "条用例",
+      "exit": 0,
+      "status": "PASS",
+      "duration": 0.226207040999725,
+      "timed_out": false,
+      "error": null,
+      "summary": "11/11 用例通过",
+      "synthetic": false,
+      "output_tail": [
+        "[PASS] 正常通过  期望 0 实际 0",
+        "[PASS] 漏测  期望 1 实际 1",
+        "[PASS] 额外接口  期望 1 实际 1",
+        "[PASS] 双向不符  期望 1 实际 1",
+        "[PASS] 缺落脚面  期望 1 实际 1",
+        "[PASS] 待核不算通过  期望 1 实际 1",
+        "[PASS] 无证据文件  期望 1 实际 1",
+        "[PASS] 非法输入  期望 2 实际 2",
+        "[PASS] 多层嵌套-正常通过  期望 0 实际 0",
+        "[PASS] 多层嵌套-漏一层  期望 1 实际 1",
+        "[PASS] 多层嵌套-双向不符  期望 1 实际 1",
+        "ALL PASS"
+      ]
+    },
+    {
+      "package": "natural-language-game-art-v2",
+      "title": "自然语言生成美术（配方自测 + Blender 探测）",
+      "kind": "cases",
+      "display": "python scripts/selftest.py",
+      "command": "python scripts/selftest.py",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/natural-language-game-art-v2",
+      "expected": 6,
+      "expect_label": "条用例",
+      "exit": 0,
+      "status": "PASS",
+      "duration": 0.10400325000045996,
+      "timed_out": false,
+      "error": null,
+      "summary": "6/6 用例通过",
+      "synthetic": false,
+      "output_tail": [
+        "[PASS] 正常通过  期望 0 实际 0",
+        "[PASS] 缺字段  期望 1 实际 1",
+        "[PASS] support 类型非法  期望 1 实际 1",
+        "[PASS] hit_frame 超出时长  期望 1 实际 1",
+        "[PASS] 部件重名  期望 1 实际 1",
+        "[PASS] 预算为负  期望 1 实际 1",
+        "ALL PASS"
+      ]
+    },
+    {
+      "package": "ue-toolkit",
+      "title": "UE 工具包（环境探测）",
+      "kind": "ue",
+      "display": "python scripts/ue_env.py",
+      "command": "python scripts/ue_env.py",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-toolkit",
+      "expected": null,
+      "expect_label": "",
+      "exit": 0,
+      "status": "PASS",
+      "duration": 0.02195479100009834,
+      "timed_out": false,
+      "error": null,
+      "summary": "UE 5.8 已找到",
+      "synthetic": false,
+      "output_tail": [
+        "平台:            macOS (darwin)",
+        "UE 根目录:       /Users/Shared/Epic Games/UE_5.8",
+        "版本:            5.8",
+        "UnrealEditor-Cmd: /Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor-Cmd",
+        "来源:            common"
+      ]
+    },
+    {
+      "package": "experiment-env-isolation-skill",
+      "title": "实验环境隔离（两个分发包哈希校验）",
+      "kind": "dist",
+      "display": "python scripts/check_dist.py <分发包>",
+      "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/experiment-env-isolation-skill",
+      "timeout": 600,
+      "expected": null,
+      "expect_label": "",
+      "skip": true,
+      "status": "SKIP",
+      "summary": "未找到分发包目录（实验工具分发包*/）",
+      "error": null,
+      "exit": null,
+      "duration": 0.0,
+      "timed_out": false,
+      "output_tail": [
+        "[跳过] 同级目录下没有带 分发校验清单.json 的“实验工具分发包*”目录。"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "id": "behavior-skill-v2",
+      "title": "行为树运行时（六套自测）",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2",
+      "status": "PASS",
+      "summary": "213/213 条断言通过",
+      "steps": [
+        {
+          "package": "behavior-skill-v2",
+          "title": "行为树运行时（六套自测）",
+          "kind": "asserts",
+          "display": "python scripts/run_tests.py",
+          "command": "python scripts/run_tests.py",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2",
+          "expected": 113,
+          "expect_label": "条断言",
+          "exit": 0,
+          "status": "PASS",
+          "duration": 2.3761336669995217,
+          "timed_out": false,
+          "error": null,
+          "summary": "213/213 条断言通过",
+          "synthetic": false
+        }
+      ]
+    },
+    {
+      "id": "monster-complete-migration-v2",
+      "title": "怪物迁移包（安装 / 回滚 / 依赖拒绝）",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/monster-complete-migration-v2",
+      "status": "PASS",
+      "summary": "88/88 条断言通过；使用内置合成工程",
+      "steps": [
+        {
+          "package": "monster-complete-migration-v2",
+          "title": "怪物迁移包（安装 / 回滚 / 依赖拒绝）",
+          "kind": "asserts",
+          "display": "python scripts/verify_install.py",
+          "command": "python scripts/verify_install.py",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/monster-complete-migration-v2",
+          "expected": 88,
+          "expect_label": "条断言",
+          "exit": 0,
+          "status": "PASS",
+          "duration": 47.538710583001375,
+          "timed_out": false,
+          "error": null,
+          "summary": "88/88 条断言通过；使用内置合成工程",
+          "synthetic": true
+        }
+      ]
+    },
+    {
+      "id": "plan-to-playable-whitebox-v2",
+      "title": "白盒接口自测",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2",
+      "status": "PASS",
+      "summary": "11/11 用例通过",
+      "steps": [
+        {
+          "package": "plan-to-playable-whitebox-v2",
+          "title": "白盒接口自测",
+          "kind": "cases",
+          "display": "python scripts/selftest.py",
+          "command": "python scripts/selftest.py",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2",
+          "expected": 8,
+          "expect_label": "条用例",
+          "exit": 0,
+          "status": "PASS",
+          "duration": 0.226207040999725,
+          "timed_out": false,
+          "error": null,
+          "summary": "11/11 用例通过",
+          "synthetic": false
+        }
+      ]
+    },
+    {
+      "id": "natural-language-game-art-v2",
+      "title": "自然语言生成美术（配方自测 + Blender 探测）",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/natural-language-game-art-v2",
+      "status": "PASS",
+      "summary": "6/6 用例通过",
+      "steps": [
+        {
+          "package": "natural-language-game-art-v2",
+          "title": "自然语言生成美术（配方自测 + Blender 探测）",
+          "kind": "cases",
+          "display": "python scripts/selftest.py",
+          "command": "python scripts/selftest.py",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/natural-language-game-art-v2",
+          "expected": 6,
+          "expect_label": "条用例",
+          "exit": 0,
+          "status": "PASS",
+          "duration": 0.10400325000045996,
+          "timed_out": false,
+          "error": null,
+          "summary": "6/6 用例通过",
+          "synthetic": false
+        }
+      ]
+    },
+    {
+      "id": "ue-toolkit",
+      "title": "UE 工具包（环境探测）",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-toolkit",
+      "status": "PASS",
+      "summary": "UE 5.8 已找到",
+      "steps": [
+        {
+          "package": "ue-toolkit",
+          "title": "UE 工具包（环境探测）",
+          "kind": "ue",
+          "display": "python scripts/ue_env.py",
+          "command": "python scripts/ue_env.py",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/ue-toolkit",
+          "expected": null,
+          "expect_label": "",
+          "exit": 0,
+          "status": "PASS",
+          "duration": 0.02195479100009834,
+          "timed_out": false,
+          "error": null,
+          "summary": "UE 5.8 已找到",
+          "synthetic": false
+        }
+      ]
+    },
+    {
+      "id": "experiment-env-isolation-skill",
+      "title": "实验环境隔离（两个分发包哈希校验）",
+      "dir": "/Users/hanzijian/Desktop/游戏技能集/01-代码/experiment-env-isolation-skill",
+      "status": "SKIP",
+      "summary": "未找到分发包目录（实验工具分发包*/）",
+      "steps": [
+        {
+          "package": "experiment-env-isolation-skill",
+          "title": "实验环境隔离（两个分发包哈希校验）",
+          "kind": "dist",
+          "display": "python scripts/check_dist.py <分发包>",
+          "cwd": "/Users/hanzijian/Desktop/游戏技能集/01-代码/experiment-env-isolation-skill",
+          "timeout": 600,
+          "expected": null,
+          "expect_label": "",
+          "skip": true,
+          "status": "SKIP",
+          "summary": "未找到分发包目录（实验工具分发包*/）",
+          "error": null,
+          "exit": null,
+          "duration": 0.0,
+          "timed_out": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "pass": 5,
+    "fail": 0,
+    "skip": 1,
+    "packages": 6
+  },
+  "ok": true,
+  "exit_code": 0,
+  "duration_sec": 50.336,
+  "report": {
+    "markdown": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/验证报告-macOS-20261213-132420.md",
+    "json": "/Users/hanzijian/Desktop/游戏技能集/01-代码/skill-verify-kit/验证报告-macOS-20261213-132420.json"
+  }
+}

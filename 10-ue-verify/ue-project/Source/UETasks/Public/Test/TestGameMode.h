@@ -24,4 +24,8 @@ public:
     AUTTestGameMode();
 
     virtual void StartPlay() override;
+
+private:
+    /** spawn 一个 RuntimeTestRunnerFull（地图里已有则跳过），Tag 只用于日志。 */
+    void SpawnFullRunner(class UWorld* World, const TCHAR* TreePath, float RunSeconds, const TCHAR* Tag);
 };

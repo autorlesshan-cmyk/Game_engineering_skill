@@ -17,7 +17,8 @@ public class UETasksEditor : ModuleRules
             "DataValidation",        // UEditorValidatorBase / EditorValidatorSubsystem
             "AssetRegistry",         // FAssetRegistryModule
             "MeshDescription",       // UMeshDescriptionBase / FPolygonGroupID
-            "StaticMeshDescription"  // UStaticMeshDescription::CreateCube
+            "StaticMeshDescription", // UStaticMeshDescription::CreateCube
+            "UETasks"                // BTTask_CastSkill（v1.9.0：把真实动画配置写进行为树节点）
         });
     }
 }
