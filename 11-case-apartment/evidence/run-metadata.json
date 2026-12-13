@@ -1,0 +1,31 @@
+{
+  "generated": "2026-12-13 12:42:23",
+  "case": "case-monster-apartment",
+  "version": "1.0.0",
+  "unity": "2022.3.62f3c1",
+  "platform": "OSXPlayer",
+  "sim_seconds": 60.0086,
+  "frames": 3474,
+  "build": {
+    "ok": true,
+    "exit": 0,
+    "wall_seconds": 5.5,
+    "build_result": "BUILD RESULT: Succeeded errors=0 size=93469714 out=/tmp/case-apartment-work/CaseApartment.app",
+    "compile_errors": [],
+    "compile_error_count": 0,
+    "binary": "/tmp/case-apartment-work/CaseApartment.app/Contents/MacOS/case-apartment",
+    "log": "evidence/unity-build.log"
+  },
+  "run": {
+    "ok": true,
+    "exit": 0,
+    "wall_seconds": 60.9,
+    "raw": "/Users/hanzijian/Desktop/游戏技能集/01-代码/case-monster-apartment/output/run/run-raw.json",
+    "player_log": "/tmp/case-apartment-work/player.log",
+    "log": "evidence/player-run.log"
+  },
+  "source_hashes": {
+    "WbRoomsData.cs": "153160c6326610cb43b5712e2acdd06a9f445f2f8f04dad4542c1f628115702b",
+    "plan.json": "19a44c48c9f1626c99c0a0dd73f134e415933374e8aff82986933108e5995ef5"
+  }
+}

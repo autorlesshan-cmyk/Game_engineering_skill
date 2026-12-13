@@ -1,0 +1,3 @@
+# cmd: /Applications/Unity/Hub/Editor/2022.3.62f3c1/Unity.app/Contents/MacOS/Unity -batchmode -nographics -quit -projectPath /tmp/case-apartment-work/proj -executeMethod ApartmentNavProbe.Run -logFile /tmp/case-apartment-work/nav-probe.log
+# started: 2026-12-13 12:41:19
+

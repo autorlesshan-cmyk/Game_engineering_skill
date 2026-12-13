@@ -1,0 +1,34 @@
+{
+  "name": "apartment_hunt",
+  "root": {
+    "type": "ReactiveSelector",
+    "children": [
+      {
+        "type": "Guard",
+        "children": [
+          { "type": "SelectTarget" },
+          {
+            "type": "Sequence",
+            "children": [
+              { "type": "MoveToTarget", "args": { "stopDistance": 1.5 } },
+              {
+                "type": "Selector",
+                "children": [
+                  { "type": "CastBestSkill", "args": { "skills": [ "skill_a" ] } },
+                  { "type": "Wait", "args": { "seconds": 0.4 } }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Sequence",
+        "children": [
+          { "type": "ReturnToSpawn", "args": { "arriveDistance": 0.8 } },
+          { "type": "Patrol", "args": { "arriveDistance": 0.6 } }
+        ]
+      }
+    ]
+  }
+}

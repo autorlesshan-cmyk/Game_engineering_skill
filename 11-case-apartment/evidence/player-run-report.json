@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "exit": 0,
+  "wall_seconds": 60.9,
+  "raw": "/Users/hanzijian/Desktop/游戏技能集/01-代码/case-monster-apartment/output/run/run-raw.json",
+  "player_log": "/tmp/case-apartment-work/player.log",
+  "log": "evidence/player-run.log"
+}

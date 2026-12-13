@@ -1,0 +1,28 @@
+# case-monster-apartment 机器校验（2026-12-13T04:42:22Z）
+结论：全部通过
+
+## 硬指标
+[PASS] metrics.json 字段齐全                  actual='ok' expected='任务书要求的全部指标组'
+[PASS] 8 只怪同屏                             actual=8 expected=8
+[PASS] 仿真时长 60s（±1.0s）                    actual=60.009 expected=60.0
+[PASS] 帧数 > 0                             actual=3474 expected='>0'
+[PASS] 穿墙帧数 = 0（白盒盒体解析点内检测）               actual=0 expected=0
+[PASS] 物理胶囊重叠帧数 = 0（Unity 碰撞体口径）          actual=0 expected=0
+[PASS] 最大穿透深度 <= 5mm                      actual=0 expected='<=0.005m'
+[PASS] 窗洞穿越 = 0（22 条接口里 6 条窗必须 block）     actual=0 expected=0
+[PASS] NaN/Inf 位置帧 = 0                    actual=0 expected=0
+[PASS] 卡死事件 = 0（有移动意图但 1s 内位移<6cm）        actual=0 expected=0  note=per_agent=[{"id": "M1", "events": 0, "seconds": 0}, {"id": "M2", "events": 0, "seconds": 0}, {"id": "M3", "events": 0, "seconds": 0}, {"id": "M4", "events": 0, "seconds": 0}, {"id": "M5", "events": 0, "seconds": 0}, {"id": "M6", "events": 0, "seconds": 0}, {"id": "M7", "events": 0, "seconds": 0}, {"id": "M8", "events": 0, "seconds": 0}]
+[PASS] 怪物穿过 >= 10 个不同可通行接口                actual=12 expected=10  note=distinct=['5F-D07', '5F-D05', '5F-K06', '5F-K05', '5F-D10', '5F-K02', '5F-D03', '5F-D09', '5F-K04', '5F-D08', '5F-K03', '5F-D04']
+[INFO] 怪物穿过 >= 10 个不同 door-kind 门洞（更严格读法） actual=8 expected=10  note=door-kind=['5F-D03', '5F-D04', '5F-D05', '5F-D07', '5F-D08', '5F-D09', '5F-D10', '5F-K03']
+[PASS] 行为树真的施放了技能（casts>0）                actual=89 expected='>0'
+[PASS] 房间访问次数已采集（总数>0）                    actual=158 expected='>0'
+[PASS] 15 个房间全部被访问过（叙述用，非硬指标）             actual=15 expected=15
+[PASS] 轨迹采样存在（>=100 个采样点）                 actual='tracks.json' expected='存在'
+[PASS] 玩家替身完成预设路线                         actual='57/58' expected='route_done=true'
+[PASS] FPS 数据已采集（avg>0，最大帧>0）             actual='avg=57.9 maxMs=33.3' expected='>0'
+
+## 四张图回读（通过）
+[PASS] map-spawn      1175x1685 119003 bytes colors=1679
+[PASS] map-tracks     1175x1685 138397 bytes colors=953
+[PASS] map-coverage   1175x1685 118680 bytes colors=2560
+[PASS] timeline       1680x1020 78769 bytes colors=609

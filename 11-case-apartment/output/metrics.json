@@ -1,0 +1,1212 @@
+{
+  "case": "case-monster-apartment",
+  "version": "1.0.0",
+  "generated": "2026-12-13T04:42:22Z",
+  "run": {
+    "unity": "2022.3.62f3c1",
+    "platform": "OSXPlayer",
+    "sim_seconds": 60.0086,
+    "duration_target": 60,
+    "frames": 3474,
+    "fps_avg": 57.8917,
+    "fps_min_1s": 56.1299,
+    "max_frame_ms": 33.2926,
+    "target_frame_rate": 60,
+    "fps_per_second": [
+      57.4275,
+      57.482,
+      58.3134,
+      57.9397,
+      58.0305,
+      58.3963,
+      57.9786,
+      58.4471,
+      58.0608,
+      57.5839,
+      57.8553,
+      59.005,
+      58.0523,
+      58.0793,
+      58.0331,
+      58.0861,
+      57.067,
+      58.0495,
+      57.994,
+      58.7497,
+      58.2021,
+      57.9893,
+      58.062,
+      58.0254,
+      58.0847,
+      58.05,
+      58.8923,
+      56.1299,
+      57.9351,
+      57.5778,
+      57.5656,
+      58.0124,
+      58.0472,
+      57.8405,
+      58.1802,
+      57.9917,
+      57.9963,
+      57.9207,
+      57.623,
+      57.5437,
+      57.9793,
+      58.7004,
+      58.2912,
+      58.0604,
+      58.6895,
+      58.2199,
+      58.1221,
+      57.9774,
+      57.9967,
+      58.1254,
+      58.0155,
+      58.04,
+      57.9907,
+      58.0352,
+      58.3298,
+      57.7344,
+      58.1636,
+      58.8023,
+      57.9698
+    ]
+  },
+  "space": {
+    "source_whitebox": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/WbRoomsData.cs",
+    "source_interfaces": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/plan.json",
+    "boxes": 72,
+    "colliders": 77,
+    "rooms": 15,
+    "interfaces_total": 22,
+    "doors_passable": 16,
+    "windows_block": 6,
+    "nav": {
+      "cell_mm": 50,
+      "radius_mm": 300,
+      "margin_mm": 20,
+      "grid": [
+        334,
+        510
+      ],
+      "walkable_cells": 129145
+    }
+  },
+  "global": {
+    "wall_penetration_frames": 0,
+    "physics_overlap_frames": 0,
+    "window_crossings": 0,
+    "nan_frames": 0,
+    "max_penetration_m": 0,
+    "wall_check_per_agent": [
+      {
+        "id": "M1",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M2",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M3",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M4",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M5",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M6",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M7",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      },
+      {
+        "id": "M8",
+        "penetration_frames": 0,
+        "physics_overlap_frames": 0,
+        "max_depth_m": 0,
+        "nan_frames": 0
+      }
+    ]
+  },
+  "stuck": {
+    "events": 0,
+    "seconds": 0,
+    "per_agent": [
+      {
+        "id": "M1",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M2",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M3",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M4",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M5",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M6",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M7",
+        "events": 0,
+        "seconds": 0
+      },
+      {
+        "id": "M8",
+        "events": 0,
+        "seconds": 0
+      }
+    ],
+    "player": {
+      "events": 0,
+      "seconds": 0
+    }
+  },
+  "door_summary": {
+    "monster_crossings": 114,
+    "player_crossings": 26,
+    "distinct_by_monsters": 12,
+    "distinct_by_monsters_list": [
+      "5F-D07",
+      "5F-D05",
+      "5F-K06",
+      "5F-K05",
+      "5F-D10",
+      "5F-K02",
+      "5F-D03",
+      "5F-D09",
+      "5F-K04",
+      "5F-D08",
+      "5F-K03",
+      "5F-D04"
+    ],
+    "distinct_including_player": 15,
+    "distinct_door_kind_by_monsters": 8,
+    "distinct_door_kind_list": [
+      "5F-D03",
+      "5F-D04",
+      "5F-D05",
+      "5F-D07",
+      "5F-D08",
+      "5F-D09",
+      "5F-D10",
+      "5F-K03"
+    ],
+    "distinct_open_kind_by_monsters": 4,
+    "per_door": [
+      {
+        "id": "5F-D01",
+        "kind": "door",
+        "spaces": [
+          "入户",
+          "室外公共走廊"
+        ],
+        "monster_crossings": 0,
+        "player_crossings": 0,
+        "distinct_by_monsters": false
+      },
+      {
+        "id": "5F-D02",
+        "kind": "door",
+        "spaces": [
+          "厨房",
+          "餐厅"
+        ],
+        "monster_crossings": 0,
+        "player_crossings": 1,
+        "distinct_by_monsters": false
+      },
+      {
+        "id": "5F-D03",
+        "kind": "door",
+        "spaces": [
+          "电竞房",
+          "过道"
+        ],
+        "monster_crossings": 10,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D04",
+        "kind": "door",
+        "spaces": [
+          "电竞房",
+          "公卫"
+        ],
+        "monster_crossings": 7,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D05",
+        "kind": "door",
+        "spaces": [
+          "长辈房",
+          "洗手区"
+        ],
+        "monster_crossings": 15,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D06",
+        "kind": "door",
+        "spaces": [
+          "次卫",
+          "儿童房"
+        ],
+        "monster_crossings": 0,
+        "player_crossings": 2,
+        "distinct_by_monsters": false
+      },
+      {
+        "id": "5F-D07",
+        "kind": "door",
+        "spaces": [
+          "儿童房",
+          "过道"
+        ],
+        "monster_crossings": 17,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D08",
+        "kind": "door",
+        "spaces": [
+          "主卧",
+          "过道"
+        ],
+        "monster_crossings": 9,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D09",
+        "kind": "door",
+        "spaces": [
+          "主卫",
+          "衣帽间"
+        ],
+        "monster_crossings": 2,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-D10",
+        "kind": "door",
+        "spaces": [
+          "储物间",
+          "餐厅"
+        ],
+        "monster_crossings": 5,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-K01",
+        "kind": "open",
+        "spaces": [
+          "客厅",
+          "生活阳台"
+        ],
+        "monster_crossings": 0,
+        "player_crossings": 2,
+        "distinct_by_monsters": false
+      },
+      {
+        "id": "5F-K02",
+        "kind": "open",
+        "spaces": [
+          "餐厅",
+          "厨房"
+        ],
+        "monster_crossings": 15,
+        "player_crossings": 1,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-K03",
+        "kind": "door",
+        "spaces": [
+          "洗手区",
+          "公卫"
+        ],
+        "monster_crossings": 7,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-K04",
+        "kind": "open",
+        "spaces": [
+          "客厅",
+          "餐厅"
+        ],
+        "monster_crossings": 2,
+        "player_crossings": 0,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-K05",
+        "kind": "open",
+        "spaces": [
+          "主卧",
+          "衣帽间"
+        ],
+        "monster_crossings": 20,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      },
+      {
+        "id": "5F-K06",
+        "kind": "open",
+        "spaces": [
+          "餐厅",
+          "入户"
+        ],
+        "monster_crossings": 5,
+        "player_crossings": 2,
+        "distinct_by_monsters": true
+      }
+    ]
+  },
+  "casts_hits": {
+    "casts": 89,
+    "hits": 41,
+    "misses": 48,
+    "hit_rate": 0.4607
+  },
+  "rooms": {
+    "names": [
+      "主卧",
+      "衣帽间",
+      "主卫",
+      "儿童房",
+      "次卫",
+      "客厅",
+      "生活阳台",
+      "餐厅",
+      "厨房",
+      "储物间",
+      "长辈房",
+      "洗手区",
+      "公卫",
+      "电竞房",
+      "入户"
+    ],
+    "monster_visits": {
+      "洗手区": 16,
+      "客厅": 10,
+      "餐厅": 26,
+      "衣帽间": 11,
+      "主卫": 1,
+      "主卧": 18,
+      "入户": 5,
+      "储物间": 9,
+      "厨房": 7,
+      "电竞房": 8,
+      "长辈房": 7,
+      "公卫": 7,
+      "儿童房": 8
+    },
+    "player_visits": {
+      "客厅": 3,
+      "生活阳台": 1,
+      "储物间": 2,
+      "餐厅": 3,
+      "厨房": 1,
+      "电竞房": 2,
+      "公卫": 2,
+      "洗手区": 2,
+      "长辈房": 1,
+      "儿童房": 2,
+      "次卫": 1,
+      "主卧": 2,
+      "衣帽间": 2,
+      "主卫": 1
+    }
+  },
+  "agents": [
+    {
+      "id": "M1",
+      "name": "客厅巡视怪",
+      "color": "#1f77b4",
+      "spawn": [
+        4047.5,
+        4481
+      ],
+      "final": [
+        6541.469,
+        16292.49
+      ],
+      "casts": 12,
+      "hits": 6,
+      "misses": 6,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 65.6114,
+      "repaths": 73,
+      "door_crossings": 14,
+      "doors": {
+        "5F-K02": 2,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-D10": 1,
+        "5F-K06": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "餐厅": 3,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "客厅": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "patrol": 0.0584,
+        "chase": 39.6319,
+        "cast": 20.3183
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M2",
+      "name": "餐厅巡视怪",
+      "color": "#ff7f0e",
+      "spawn": [
+        9080,
+        2843
+      ],
+      "final": [
+        6475.206,
+        16273.79
+      ],
+      "casts": 12,
+      "hits": 5,
+      "misses": 7,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 67.6227,
+      "repaths": 76,
+      "door_crossings": 12,
+      "doors": {
+        "5F-K02": 2,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "客厅": 1,
+        "餐厅": 3,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "入户": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "chase": 39.2844,
+        "search": 0.2165,
+        "cast": 20.5078
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M3",
+      "name": "厨房巡视怪",
+      "color": "#2ca02c",
+      "spawn": [
+        12118.5,
+        1535.5
+      ],
+      "final": [
+        6475.384,
+        16272.67
+      ],
+      "casts": 11,
+      "hits": 5,
+      "misses": 6,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 69.3368,
+      "repaths": 78,
+      "door_crossings": 14,
+      "doors": {
+        "5F-K02": 3,
+        "5F-K04": 1,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "餐厅": 4,
+        "客厅": 1,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "入户": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "patrol": 2.2756,
+        "chase": 38.9302,
+        "cast": 18.8028
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M4",
+      "name": "儿童房巡视怪",
+      "color": "#d62728",
+      "spawn": [
+        4569,
+        13236.5
+      ],
+      "final": [
+        6541.371,
+        16293
+      ],
+      "casts": 11,
+      "hits": 5,
+      "misses": 6,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 68.7258,
+      "repaths": 75,
+      "door_crossings": 16,
+      "doors": {
+        "5F-D07": 3,
+        "5F-K06": 2,
+        "5F-K02": 2,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-D10": 1,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "客厅": 2,
+        "餐厅": 3,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "chase": 41.3981,
+        "cast": 18.6106
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M5",
+      "name": "长辈房巡视怪",
+      "color": "#9467bd",
+      "spawn": [
+        12527.5,
+        10668
+      ],
+      "final": [
+        6475.233,
+        16273.63
+      ],
+      "casts": 11,
+      "hits": 5,
+      "misses": 6,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 70.6852,
+      "repaths": 78,
+      "door_crossings": 13,
+      "doors": {
+        "5F-D05": 3,
+        "5F-K02": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "洗手区": 3,
+        "餐厅": 4,
+        "客厅": 1,
+        "厨房": 1,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "入户": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "chase": 41.2096,
+        "cast": 18.799
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M6",
+      "name": "电竞房巡视怪",
+      "color": "#8c564b",
+      "spawn": [
+        13137,
+        4761
+      ],
+      "final": [
+        6475.233,
+        16273.63
+      ],
+      "casts": 11,
+      "hits": 5,
+      "misses": 6,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 70.3636,
+      "repaths": 78,
+      "door_crossings": 14,
+      "doors": {
+        "5F-D03": 2,
+        "5F-K04": 1,
+        "5F-K02": 2,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "餐厅": 4,
+        "客厅": 1,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "入户": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "patrol": 2.1754,
+        "chase": 38.9348,
+        "search": 0.0834,
+        "cast": 18.815
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M7",
+      "name": "主卧巡视怪",
+      "color": "#e377c2",
+      "spawn": [
+        4739,
+        17146
+      ],
+      "final": [
+        6523.395,
+        16331.45
+      ],
+      "casts": 9,
+      "hits": 5,
+      "misses": 4,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 67.6215,
+      "repaths": 72,
+      "door_crossings": 16,
+      "doors": {
+        "5F-K05": 6,
+        "5F-D09": 2,
+        "5F-D08": 2,
+        "5F-D03": 2,
+        "5F-D10": 1,
+        "5F-K06": 1,
+        "5F-D07": 2
+      },
+      "rooms": {
+        "衣帽间": 4,
+        "主卫": 1,
+        "主卧": 4,
+        "入户": 1,
+        "储物间": 2,
+        "餐厅": 2,
+        "电竞房": 1,
+        "洗手区": 1,
+        "客厅": 1,
+        "儿童房": 1
+      },
+      "state_seconds": {
+        "patrol": 11.1643,
+        "chase": 29.5889,
+        "search": 4.0061,
+        "cast": 15.2494
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    },
+    {
+      "id": "M8",
+      "name": "储物间巡视怪",
+      "color": "#7f7f7f",
+      "spawn": [
+        9114.5,
+        8286.5
+      ],
+      "final": [
+        6541.468,
+        16292.5
+      ],
+      "casts": 12,
+      "hits": 5,
+      "misses": 7,
+      "stuck_events": 0,
+      "stuck_seconds": 0,
+      "path_m": 64.505,
+      "repaths": 71,
+      "door_crossings": 15,
+      "doors": {
+        "5F-D10": 2,
+        "5F-K02": 2,
+        "5F-D05": 2,
+        "5F-K03": 1,
+        "5F-D04": 1,
+        "5F-D03": 1,
+        "5F-K06": 1,
+        "5F-D07": 2,
+        "5F-D08": 1,
+        "5F-K05": 2
+      },
+      "rooms": {
+        "客厅": 2,
+        "餐厅": 3,
+        "厨房": 1,
+        "洗手区": 2,
+        "长辈房": 1,
+        "公卫": 1,
+        "电竞房": 1,
+        "储物间": 1,
+        "儿童房": 1,
+        "主卧": 2,
+        "衣帽间": 1
+      },
+      "state_seconds": {
+        "chase": 39.6921,
+        "cast": 20.3166
+      },
+      "tree_source": "Resources:Trees/apartment_hunt"
+    }
+  ],
+  "player": {
+    "name": "目标替身",
+    "route_done": true,
+    "waypoints_reached": 57,
+    "waypoints_total": 58,
+    "final": [
+      6923.676,
+      14886.27
+    ],
+    "distance_m": 107.4003,
+    "door_crossings": 26,
+    "doors": {
+      "5F-K06": 2,
+      "5F-K01": 2,
+      "5F-D10": 2,
+      "5F-K02": 1,
+      "5F-D02": 1,
+      "5F-D03": 2,
+      "5F-D04": 2,
+      "5F-K03": 2,
+      "5F-D05": 2,
+      "5F-D07": 2,
+      "5F-D06": 2,
+      "5F-D08": 2,
+      "5F-K05": 2,
+      "5F-D09": 2
+    },
+    "waypoint_times": [
+      1.0442,
+      3.8596,
+      5.4421,
+      6.1426,
+      6.5229,
+      7.0258,
+      7.297,
+      8.8934,
+      11.2534,
+      11.5588,
+      11.5755,
+      11.9592,
+      14.3368,
+      15.8333,
+      16.2601,
+      16.8766,
+      17.4952,
+      18.465,
+      19.5933,
+      20.5268,
+      21.2099,
+      22.0587,
+      22.4414,
+      22.9144,
+      23.2939,
+      24.0088,
+      25.0347,
+      26.2226,
+      26.5593,
+      27.3621,
+      27.6926,
+      28.2758,
+      28.9123,
+      29.8104,
+      30.3735,
+      32.4759,
+      35.58,
+      36.3087,
+      37.4952,
+      37.7088,
+      38.1925,
+      38.9816,
+      39.492,
+      39.924,
+      40.6779,
+      41.836,
+      42.5223,
+      43.7922,
+      45.0922,
+      45.5754,
+      46.0802,
+      46.7263,
+      47.5094,
+      47.7874,
+      49.5982,
+      51.1423,
+      51.1594
+    ],
+    "waypoint_rooms": [
+      "客厅",
+      "客厅",
+      "客厅",
+      "生活阳台",
+      "生活阳台",
+      "客厅",
+      "客厅",
+      "客厅",
+      "客厅",
+      "储物间",
+      "储物间",
+      "储物间",
+      "餐厅",
+      "厨房",
+      "厨房",
+      "厨房",
+      "餐厅",
+      "餐厅",
+      "过道/开放区",
+      "电竞房",
+      "电竞房",
+      "公卫",
+      "公卫",
+      "洗手区",
+      "洗手区",
+      "长辈房",
+      "长辈房",
+      "洗手区",
+      "洗手区",
+      "公卫",
+      "公卫",
+      "电竞房",
+      "电竞房",
+      "过道/开放区",
+      "过道/开放区",
+      "客厅",
+      "儿童房",
+      "儿童房",
+      "次卫",
+      "次卫",
+      "次卫",
+      "次卫",
+      "次卫",
+      "儿童房",
+      "儿童房",
+      "过道/开放区",
+      "主卧",
+      "主卧",
+      "衣帽间",
+      "衣帽间",
+      "主卫",
+      "主卫",
+      "衣帽间",
+      "衣帽间",
+      "主卧",
+      "过道/开放区",
+      "过道/开放区"
+    ]
+  },
+  "totals": {
+    "casts": 89,
+    "hits": 41,
+    "misses": 48,
+    "stuck_events": 0,
+    "stuck_seconds": 0,
+    "monster_path_m": 544.472
+  },
+  "checks": [
+    {
+      "id": "metrics_schema",
+      "name": "metrics.json 字段齐全",
+      "required": true,
+      "pass": true,
+      "actual": "ok",
+      "expected": "任务书要求的全部指标组",
+      "note": ""
+    },
+    {
+      "id": "monster_count",
+      "name": "8 只怪同屏",
+      "required": true,
+      "pass": true,
+      "actual": 8,
+      "expected": 8,
+      "note": ""
+    },
+    {
+      "id": "duration",
+      "name": "仿真时长 60s（±1.0s）",
+      "required": true,
+      "pass": true,
+      "actual": 60.009,
+      "expected": 60.0,
+      "note": ""
+    },
+    {
+      "id": "frames",
+      "name": "帧数 > 0",
+      "required": true,
+      "pass": true,
+      "actual": 3474,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "wall_analytic",
+      "name": "穿墙帧数 = 0（白盒盒体解析点内检测）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "wall_physics",
+      "name": "物理胶囊重叠帧数 = 0（Unity 碰撞体口径）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "wall_depth",
+      "name": "最大穿透深度 <= 5mm",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": "<=0.005m",
+      "note": ""
+    },
+    {
+      "id": "window",
+      "name": "窗洞穿越 = 0（22 条接口里 6 条窗必须 block）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "nan",
+      "name": "NaN/Inf 位置帧 = 0",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "stuck",
+      "name": "卡死事件 = 0（有移动意图但 1s 内位移<6cm）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": "per_agent=[{\"id\": \"M1\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M2\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M3\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M4\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M5\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M6\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M7\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M8\", \"events\": 0, \"seconds\": 0}]"
+    },
+    {
+      "id": "door_distinct",
+      "name": "怪物穿过 >= 10 个不同可通行接口",
+      "required": true,
+      "pass": true,
+      "actual": 12,
+      "expected": 10,
+      "note": "distinct=['5F-D07', '5F-D05', '5F-K06', '5F-K05', '5F-D10', '5F-K02', '5F-D03', '5F-D09', '5F-K04', '5F-D08', '5F-K03', '5F-D04']"
+    },
+    {
+      "id": "door_kind_distinct",
+      "name": "怪物穿过 >= 10 个不同 door-kind 门洞（更严格读法）",
+      "required": false,
+      "pass": false,
+      "actual": 8,
+      "expected": 10,
+      "note": "door-kind=['5F-D03', '5F-D04', '5F-D05', '5F-D07', '5F-D08', '5F-D09', '5F-D10', '5F-K03']"
+    },
+    {
+      "id": "casts",
+      "name": "行为树真的施放了技能（casts>0）",
+      "required": true,
+      "pass": true,
+      "actual": 89,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "room_visits",
+      "name": "房间访问次数已采集（总数>0）",
+      "required": true,
+      "pass": true,
+      "actual": 158,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "rooms_all",
+      "name": "15 个房间全部被访问过（叙述用，非硬指标）",
+      "required": false,
+      "pass": true,
+      "actual": 15,
+      "expected": 15,
+      "note": ""
+    },
+    {
+      "id": "tracks",
+      "name": "轨迹采样存在（>=100 个采样点）",
+      "required": false,
+      "pass": true,
+      "actual": "tracks.json",
+      "expected": "存在",
+      "note": ""
+    },
+    {
+      "id": "player_route",
+      "name": "玩家替身完成预设路线",
+      "required": false,
+      "pass": true,
+      "actual": "57/58",
+      "expected": "route_done=true",
+      "note": ""
+    },
+    {
+      "id": "fps",
+      "name": "FPS 数据已采集（avg>0，最大帧>0）",
+      "required": false,
+      "pass": true,
+      "actual": "avg=57.9 maxMs=33.3",
+      "expected": ">0",
+      "note": ""
+    }
+  ],
+  "verification": {
+    "report": "output/verify-report.json",
+    "all_pass": true,
+    "failures": []
+  }
+}

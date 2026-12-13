@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "exit": 0,
+  "wall_seconds": 5.5,
+  "build_result": "BUILD RESULT: Succeeded errors=0 size=93469714 out=/tmp/case-apartment-work/CaseApartment.app",
+  "compile_errors": [],
+  "compile_error_count": 0,
+  "binary": "/tmp/case-apartment-work/CaseApartment.app/Contents/MacOS/case-apartment",
+  "log": "evidence/unity-build.log"
+}

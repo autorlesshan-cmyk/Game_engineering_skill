@@ -1,0 +1,27 @@
+{
+  "project": "/tmp/case-apartment-work/proj",
+  "generated_utc": "2026-12-13T04:41:13Z",
+  "links": {
+    "BehaviorRuntime": {
+      "target": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2/runtime"
+    },
+    "WbRoomsData.cs": {
+      "target": "/Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2/examples/real-rooms-5f/WbRoomsData.cs"
+    },
+    "Skills": [
+      {
+        "target": "/Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2/skills/skill_a.json"
+      }
+    ]
+  },
+  "case_sources": {
+    "ApartmentAgent.cs": "c08174a9f0145294922b8f58a359b87061ccbf305b1a921b01cfb10804a7fedf",
+    "ApartmentMover.cs": "f93c2ccf361a2b08f389cee5a2713c5f8e45ea5342fd4d38c14feb9575a0385c",
+    "ApartmentNav.cs": "e0e2be9f9bac73fc82e26fe4fc156a4c672897bd1a878d300ec5face96e309f3",
+    "ApartmentRun.cs": "d77ebb0b0b3efb6f51c900f36e458fa0a6af1f49cd09ec7461f941c839839fb3",
+    "ApartmentSpatial.cs": "2b290429a86e5220e0d84fbf16d60d0c58288eadb9b33ea31f0a58feb68bd105",
+    "PlayerProxy.cs": "9694d56451192700a2f05da19963e9a6c64d92d10bd69cbf8defbd3bac966206",
+    "ApartmentBuild.cs": "708520179cc4625c5f9be3b40dac75ba0bd110082e59abaf70e26a229fe07ddd",
+    "ApartmentNavProbe.cs": "644295295177162244966435b63d2bddc7d16e2ad4afb1f9a642c31a5f4a4b2f"
+  }
+}

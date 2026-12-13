@@ -1,0 +1,7 @@
+case-monster-apartment 预检（Python 网格，与 Unity 端同口径）
+白盒包: /Users/hanzijian/Desktop/游戏技能集/01-代码/plan-to-playable-whitebox-v2
+行为树: /Users/hanzijian/Desktop/游戏技能集/01-代码/behavior-skill-v2
+几何: 72 盒体 / 57 挡人墙 / 15 房间 / 22 接口（passable 16）
+路线预演: {"ok": true, "completed": true, "sim_seconds": 56.72, "distance_m": 117.75, "doors": {"5F-D02": 1, "5F-D03": 2, "5F-D04": 2, "5F-D05": 2, "5F-D06": 2, "5F-D07": 2, "5F-D08": 2, "5F-D09": 2, "5F-D10": 2, "5F-K01": 2, "5F-K02": 1, "5F-K03": 2, "5F-K05": 2, "5F-K06": 2}, "distinct_door_kind": 10, "door_kind": ["5F-D02", "5F-D03", "5F-D04", "5F-D05", "5F-D06", "5F-D07", "5F-D08", "5F-D09", "5F-D10", "5F-K03"], "rooms_visited": ["客厅", "生活阳台", "客厅", "储物间", "餐厅", "厨房", "餐厅", "电竞房", "公卫", "洗手区", "长辈房", "洗手区", "公卫", "电竞房", "餐厅", "储物间", "客厅", "儿童房", "次卫", "儿童房", "主卧", "衣帽间", "主卫", "衣帽间", "主卧"], "final_mm": [7000.0, 14850.0]}
+
+预检通过。

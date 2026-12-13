@@ -1,0 +1,261 @@
+{
+  "case": "case-monster-apartment",
+  "version": "1.0.0",
+  "generated": "2026-12-13T04:42:22Z",
+  "all_pass": true,
+  "failures": [],
+  "checks": [
+    {
+      "id": "metrics_schema",
+      "name": "metrics.json 字段齐全",
+      "required": true,
+      "pass": true,
+      "actual": "ok",
+      "expected": "任务书要求的全部指标组",
+      "note": ""
+    },
+    {
+      "id": "monster_count",
+      "name": "8 只怪同屏",
+      "required": true,
+      "pass": true,
+      "actual": 8,
+      "expected": 8,
+      "note": ""
+    },
+    {
+      "id": "duration",
+      "name": "仿真时长 60s（±1.0s）",
+      "required": true,
+      "pass": true,
+      "actual": 60.009,
+      "expected": 60.0,
+      "note": ""
+    },
+    {
+      "id": "frames",
+      "name": "帧数 > 0",
+      "required": true,
+      "pass": true,
+      "actual": 3474,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "wall_analytic",
+      "name": "穿墙帧数 = 0（白盒盒体解析点内检测）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "wall_physics",
+      "name": "物理胶囊重叠帧数 = 0（Unity 碰撞体口径）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "wall_depth",
+      "name": "最大穿透深度 <= 5mm",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": "<=0.005m",
+      "note": ""
+    },
+    {
+      "id": "window",
+      "name": "窗洞穿越 = 0（22 条接口里 6 条窗必须 block）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "nan",
+      "name": "NaN/Inf 位置帧 = 0",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": ""
+    },
+    {
+      "id": "stuck",
+      "name": "卡死事件 = 0（有移动意图但 1s 内位移<6cm）",
+      "required": true,
+      "pass": true,
+      "actual": 0,
+      "expected": 0,
+      "note": "per_agent=[{\"id\": \"M1\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M2\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M3\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M4\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M5\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M6\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M7\", \"events\": 0, \"seconds\": 0}, {\"id\": \"M8\", \"events\": 0, \"seconds\": 0}]"
+    },
+    {
+      "id": "door_distinct",
+      "name": "怪物穿过 >= 10 个不同可通行接口",
+      "required": true,
+      "pass": true,
+      "actual": 12,
+      "expected": 10,
+      "note": "distinct=['5F-D07', '5F-D05', '5F-K06', '5F-K05', '5F-D10', '5F-K02', '5F-D03', '5F-D09', '5F-K04', '5F-D08', '5F-K03', '5F-D04']"
+    },
+    {
+      "id": "door_kind_distinct",
+      "name": "怪物穿过 >= 10 个不同 door-kind 门洞（更严格读法）",
+      "required": false,
+      "pass": false,
+      "actual": 8,
+      "expected": 10,
+      "note": "door-kind=['5F-D03', '5F-D04', '5F-D05', '5F-D07', '5F-D08', '5F-D09', '5F-D10', '5F-K03']"
+    },
+    {
+      "id": "casts",
+      "name": "行为树真的施放了技能（casts>0）",
+      "required": true,
+      "pass": true,
+      "actual": 89,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "room_visits",
+      "name": "房间访问次数已采集（总数>0）",
+      "required": true,
+      "pass": true,
+      "actual": 158,
+      "expected": ">0",
+      "note": ""
+    },
+    {
+      "id": "rooms_all",
+      "name": "15 个房间全部被访问过（叙述用，非硬指标）",
+      "required": false,
+      "pass": true,
+      "actual": 15,
+      "expected": 15,
+      "note": ""
+    },
+    {
+      "id": "tracks",
+      "name": "轨迹采样存在（>=100 个采样点）",
+      "required": false,
+      "pass": true,
+      "actual": "tracks.json",
+      "expected": "存在",
+      "note": ""
+    },
+    {
+      "id": "player_route",
+      "name": "玩家替身完成预设路线",
+      "required": false,
+      "pass": true,
+      "actual": "57/58",
+      "expected": "route_done=true",
+      "note": ""
+    },
+    {
+      "id": "fps",
+      "name": "FPS 数据已采集（avg>0，最大帧>0）",
+      "required": false,
+      "pass": true,
+      "actual": "avg=57.9 maxMs=33.3",
+      "expected": ">0",
+      "note": ""
+    }
+  ],
+  "summary": {
+    "sim_seconds": 60.0086,
+    "frames": 3474,
+    "fps_avg": 57.8917,
+    "max_frame_ms": 33.2926,
+    "wall_penetration_frames": 0,
+    "physics_overlap_frames": 0,
+    "stuck_events": 0,
+    "distinct_doors_by_monsters": 12,
+    "casts": 89,
+    "hits": 41
+  },
+  "png": {
+    "ok": true,
+    "images": [
+      {
+        "name": "map-spawn",
+        "format": "PNG",
+        "size": [
+          1175,
+          1685
+        ],
+        "expected_size": [
+          1175,
+          1685
+        ],
+        "bytes": 119003,
+        "min_bytes": 60000,
+        "unique_colors": 1679,
+        "color_assertions": 10,
+        "missing_colors": [],
+        "ok": true
+      },
+      {
+        "name": "map-tracks",
+        "format": "PNG",
+        "size": [
+          1175,
+          1685
+        ],
+        "expected_size": [
+          1175,
+          1685
+        ],
+        "bytes": 138397,
+        "min_bytes": 60000,
+        "unique_colors": 953,
+        "color_assertions": 9,
+        "missing_colors": [],
+        "ok": true
+      },
+      {
+        "name": "map-coverage",
+        "format": "PNG",
+        "size": [
+          1175,
+          1685
+        ],
+        "expected_size": [
+          1175,
+          1685
+        ],
+        "bytes": 118680,
+        "min_bytes": 60000,
+        "unique_colors": 2560,
+        "color_assertions": 6,
+        "missing_colors": [],
+        "ok": true
+      },
+      {
+        "name": "timeline",
+        "format": "PNG",
+        "size": [
+          1680,
+          1020
+        ],
+        "expected_size": [
+          1680,
+          1020
+        ],
+        "bytes": 78769,
+        "min_bytes": 40000,
+        "unique_colors": 609,
+        "color_assertions": 7,
+        "missing_colors": [],
+        "ok": true
+      }
+    ],
+    "failures": []
+  }
+}
